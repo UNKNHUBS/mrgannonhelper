@@ -166,6 +166,10 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}tr.me{ba
 .pcell small{color:var(--muted)}
 @media(max-width:480px){.podium{gap:6px}.pod .step{font-size:26px}}
 #xcloud{position:fixed;left:10px;bottom:10px;z-index:50;font:600 12px var(--font);padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--muted);pointer-events:none;opacity:.9}#xcloud[data-s=err]{color:#B45309;border-color:#B45309}#xcloud:empty{display:none}
+.guestbox{max-width:420px;margin:14px auto 0}.guestbox p{font-size:13px;margin:8px 0 0}
+.guestbox .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:6px 0}.guestbox .or:before,.guestbox .or:after{content:"";flex:1;height:1px;background:var(--border)}
+#guestBar{display:none;background:var(--tile);border-bottom:1px solid var(--border);padding:8px 18px;font-size:14px;text-align:center}
+body.guest #guestBar{display:block}body.guest .noguest{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap"><style>/* ===== PLUS LAYER ===== */
 body[data-theme=scholar]{--page:#FAF6E8;--header:#0E3320;--panel:#FFFDF7;--tile:#F1EDDD;--border:#E6E0CC;--text:#24352B;--muted:#667267;--heading:#0E3320;--button:#0F5A36;--button-hover:#0B4629;--option:#FFFDF7;--correct:#D6EDDB;--head:'Fraunces','Source Serif 4',Georgia,serif;--font:'Nunito','Plus Jakarta Sans',sans-serif;--acc:#F9D45C}
@@ -307,9 +311,9 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <button class="gray" id="menuButton" aria-label="Open course menu">☰</button>
   <div class="brand"><span class="logo">G</span><span>Mr. Gannon Test Helper</span></div>
   <nav class="topnav">
-  <button class="text-link signedin" data-go="board">Leaderboard</button>
+  <button class="text-link signedin noguest" data-go="board">Leaderboard</button>
   <button class="text-link signedin" data-go="progress">My Progress</button>
-  <button class="text-link signedin" id="myProfile">My Profile</button>
+  <button class="text-link signedin noguest" id="myProfile">My Profile</button>
   <button class="text-link hidden" id="adminLink" data-go="admin">Admin</button>
   <button class="text-link" data-go="credits">Credits</button>
   <button class="text-link signedin" id="logout">Sign Out</button>
@@ -331,6 +335,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <details><summary>Unit 3 · To Kill a Mockingbird</summary><p class="muted">Coming soon!</p></details>
 </aside>
 <div class="scrim" id="scrim"></div>
+<div id="guestBar" role="note">👤 <b>Guest mode.</b> Progress saves on this device only. Leaderboard, profile, friends, duels and People need an account. <button class="text-link" id="guestUp" type="button">Create an account</button></div>
 <main>
 <div class="stats hidden" id="stats"></div>
 <section id="login" class="panel center">
@@ -345,6 +350,9 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <input id="pass2Input" class="wide signup hidden" type="password" placeholder="Type the password again" autocomplete="new-password">
     <div><button id="authButton">Sign In</button></div>
   </form>
+  <div class="guestbox"><div class="or"><span>or</span></div>
+    <button type="button" class="gray" id="guestBtn">Continue without an account</button>
+    <p class="muted">Guests can study, but some features are limited: no leaderboard, profile, friends, duels or People list, and progress is saved only on this device.</p></div>
   <p id="authError" role="alert"></p>
   <button class="text-link" id="authSwitch">New here? Create an account</button>
   <button class="text-link" id="forgotButton">Forgot password?</button>
@@ -358,8 +366,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <button id="resetButton">Reset Password</button>
     <p id="resetMsg" role="alert"></p>
   </div>
-  <p class="muted">Accounts are saved only in this browser.</p>
-  <label class="text-link">Restore from a backup file<input type="file" id="restoreInput" accept=".json" class="hidden"></label>
+  <p class="muted">Accounts are saved online, so you can sign in on any device.</p>
   <p class="muted" id="saveWarning"></p>
 </section>
 
@@ -388,8 +395,6 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <h2>My Progress</h2>
   <p id="accountInfo"></p>
   <div class="table-wrap" id="historyTable"></div>
-  <p><button id="backupButton">Download Backup</button></p>
-  <p class="muted">A backup lets you move your account to another computer or get it back if browser data is cleared. Keep the file private.</p>
 </section>
 
 <section id="profile" class="panel hidden">
@@ -501,7 +506,8 @@ try{let s=localStorage.getItem(KEY);if(s){try{db=JSON.parse(s)}catch(_){s=null}}
 if(!s||!Object.keys(db.users||{}).length){const b=localStorage.getItem(KEY+".bak");if(b){try{const d=JSON.parse(b);if(Object.keys(d.users||{}).length)db=d}catch(_){}}}
 if(!db.users)db.users={};localStorage.setItem(KEY,JSON.stringify(db));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}}catch(e){canSave=false;}
 function save(){try{const j=JSON.stringify(db);localStorage.setItem(KEY,j);if(Object.keys(db.users).length)try{localStorage.setItem(KEY+".bak",j)}catch(_){}}catch(e){canSave=false;$("saveWarning").textContent="This browser is blocking saving.";alert("Could not save. Browser storage may be full or blocked.");}}
-const me=()=>db.users[db.current];
+const GUEST="guest:local";
+const me=()=>db.current===GUEST?db.guest:db.users[db.current];
 const nameOf=u=>u.username||u.name;
 
 function dayString(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
@@ -611,25 +617,9 @@ $("loginForm").onsubmit=async e=>{
   save();setMode(false);show("home");
 };
 $("logout").onclick=()=>{db.current=null;save();setMode(false);show("login");};
+$("guestBtn").onclick=()=>{if(!db.guest)db.guest={...blank(),username:"Guest",section:"No account",guest:true,page:"home"};db.current=GUEST;save();setMode(false);show("home");};
+$("guestUp").onclick=()=>{db.current=null;save();setMode(true);show("login");};
 
-/* ---------- BACKUP ---------- */
-$("backupButton").onclick=()=>{
-  const a=el("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({gannonBackup:1,user:me()})],{type:"application/json"}));
-  a.download=`gannon-backup-${me().username}.json`;a.click();URL.revokeObjectURL(a.href);
-};
-$("restoreInput").onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;e.target.value="";
-  try{
-    const data=JSON.parse(await file.text()),u=data.user;
-    if(data.gannonBackup!==1||!u.email||!u.username||!u.hash||!u.salt)throw 0;
-    const key=findUser(u.email)||findUser(u.username.toLowerCase());
-    if(key&&db.users[key].hash!==u.hash)return $("authError").textContent="A different account with that email or display name is already here.";
-    if(!safeImg(u.pfp))delete u.pfp;if(!safeImg(u.banner))delete u.banner;
-    db.users[u.email]={...blank(),...u};save();
-    $("authError").textContent="Backup restored. Now sign in.";
-  }catch(err){$("authError").textContent="That is not a valid backup file.";}
-};
 function drawProgress(){
   const u=me();
   $("accountInfo").textContent=`${u.username} · ${u.email} · Section ${u.section}`;
@@ -1377,7 +1367,7 @@ katexJs.onload=()=>katex.render("x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",$("mathSam
 document.head.append(katexCss,katexJs);
 
 Object.values(db.users).forEach(u=>["vocab","fill"].forEach(c=>{if(/Igbo metal gong|the ___, calling|struck the ___|beat the ___/.test(JSON.stringify(u.rounds?.[c]||"")))delete u.rounds[c];}));
-if(db.current&&!me()?.hash)db.current=null;
+if(db.current===GUEST?!db.guest:(db.current&&!me()?.hash))db.current=null;
 applyTheme();
 if(me()?.page==="round"&&me().rounds[me().active])startRound(me().active);
 else show(me()?.page==="round"?"home":me()?.page||"home");
@@ -1408,7 +1398,7 @@ const BOOKS=[{t:"Things Fall Apart: Study Companion",ch:[
 /* ---------- people (real accounts on this browser) ---------- */
 const mastOf=u=>Math.round(Object.values(u.skills||{}).reduce((a,b)=>a+b,0)/((vocabulary.length+15)*4)*100);
 const accOf=u=>{const h=u.history||[],t=h.reduce((a,x)=>a+x.total,0);return t?h.reduce((a,x)=>a+x.score,0)/t:0};
-function P2(k){const u=db.users[k]||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+Math.floor(p.rd.secs/60)*3,streak:dailyStreak(u),read:Math.round(p.rd.secs/60),mast:mastOf(u),chap:Object.keys(p.rd.done).length,hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
+function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+Math.floor(p.rd.secs/60)*3,streak:dailyStreak(u),read:Math.round(p.rd.secs/60),mast:mastOf(u),chap:Object.keys(p.rd.done).length,hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
 const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
@@ -1567,7 +1557,7 @@ const TOS=`<h2>Rules &amp; Terms of Use</h2><p class="muted">Short and plain. By
 <li><b>Your account.</b> Make a new password just for this site. Never use your school Google password. Don't share your password or log in as someone else.</li>
 <li><b>Be respectful.</b> Display names, bios, pictures and notes must be school-appropriate. No bullying, hate, spam, or pretending to be someone else.</li>
 <li><b>Play fair.</b> Scores, the leaderboard and duels should come from honest studying. Don't edit saved data or use tricks to fake results. Don't use this site to cheat on graded work.</li>
-<li><b>Privacy.</b> Your account is saved in your own browser. Friends can see your name, picture, section and email, so don't post phone numbers, addresses or other private info. Clearing your browser data erases your account, so download a backup.</li>
+<li><b>Privacy.</b> Your account is saved in your own browser. Friends can see your name, picture, section and email, so don't post phone numbers, addresses or other private info. Your account is saved online, so you can sign in on any device. Guest progress is saved only on that device.</li>
 <li><b>Friends and duels.</b> Only add people you know. You can decline or remove a friend any time. Keep duels friendly.</li>
 <li><b>No guarantees.</b> Study material may contain mistakes, so check it against your class materials. The site is provided as is, may change or go offline, and the creators are not responsible for lost data or grades.</li>
 <li><b>If rules are broken.</b> Content may be removed, scores reset, or an account deleted.</li>
@@ -1605,10 +1595,10 @@ $("logout").addEventListener("click",()=>{goOff();if(me())U().off=true},true);
 
 /* ---------- wiring ---------- */
 const nav=q(".topnav"),cr=q("[data-go=credits]");
-[["📖 Reader",()=>show("xreader")],["📊 Stats",()=>show("xdash")],["⚔️ Duels",()=>show("xduel")],["🌐 People",()=>show("xpeople")],["👥 Friends",openFR,"xfb"],["🖍 Highlights",openHL],["📜 Rules",()=>show("xterms")]].forEach(([t,f,id])=>{const b=el("button","text-link signedin",t);if(id)b.id=id;b.onclick=f;nav.insertBefore(b,cr)});
+[["📖 Reader",()=>show("xreader")],["📊 Stats",()=>show("xdash")],["⚔️ Duels",()=>show("xduel")],["🌐 People",()=>show("xpeople")],["👥 Friends",openFR,"xfb"],["🖍 Highlights",openHL],["📜 Rules",()=>show("xterms")]].forEach(([t,f,id])=>{const b=el("button","text-link signedin"+(/People|Friends|Duels/.test(t)?" noguest":""),t);if(id)b.id=id;b.onclick=f;nav.insertBefore(b,cr)});
 const _s=show;
 show=function(p){if(D&&p!=="xduel"){clearT();D=null}_s(p);if(!me())return;closeDr();({xreader:drawReader,xdash:drawDash,xduel:drawDuel,xpeople:drawPeople,notes:()=>paint($("notes"))}[p]||(()=>{}))();badge();document.querySelectorAll(".skills .skill").forEach((s,i)=>s.style.animationDelay=Math.min(i*22,700)+"ms");if(p==="xdash")document.querySelectorAll(".kpi b").forEach(countUp);tosCheck()};
-addEventListener("keydown",e=>{if(!me()||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest("input,textarea,select,dialog")))return;const k=e.key,pg=me().page;
+addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"pfd".includes(e.key))||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest("input,textarea,select,dialog")))return;const k=e.key,pg=me().page;
   if(k==="Escape")return closeDr();
   if(D&&D.phase==="play"&&pg==="xduel"&&/^[1-4]$/.test(k))return ans(+k-1);
   if(pg==="xreader"&&(k==="ArrowRight"||k==="ArrowLeft"))return chap(k==="ArrowRight"?1:-1);
@@ -1634,8 +1624,8 @@ function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","m
   if(c===null||c<RESET_EPOCH){await Promise.all(["users","plus","fr","presence"].map(p=>cj("PUT",p,null)));await cj("PUT","meta/epoch",RESET_EPOCH);return true}
   if(c>RESET_EPOCH){chip.textContent="⚠ Old version – refresh the page";chip.dataset.s="err";return false}
   return true}catch(e){epochP=null;return false}})();return epochP}
-function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},1200)}
-async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m)return;
+function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},1200)}
+async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return;
   try{if(!await epochCheck())return;const u=db.users[m];
     if(u&&u.hash){const sn=usnap(u);if(sent.u[m]!==sn){u.upd=Date.now();await cj("PUT","users/"+enc(m),{j:JSON.stringify(u)});sent.u[m]=sn}}
     const p=P[m];if(p){const sn=JSON.stringify(stripP(p));if(sent.p[m]!==sn){await cj("PUT","plus/"+enc(m),{j:sn});sent.p[m]=sn}}
@@ -1655,7 +1645,7 @@ function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cp
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
       const o=P[k]||{};P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
     save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
-async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
+async function cloudTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;const m=db.current;
   try{if(!await epochCheck())return;await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
     const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
@@ -1667,8 +1657,11 @@ async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
 const _lf=$("loginForm").onsubmit;
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();$("authError").textContent="";return _lf(e)};
 const _sv=save;save=function(){_sv();cloudDirty()};
-const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
-const offNow=()=>{try{if(CLOUD_ON&&db.current)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
+const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&db.current!==GUEST&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
+const _sg=show;show=function(p){const g=db.current===GUEST;
+  if(g&&["board","profile","xpeople","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
+  _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
+const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
 if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,5000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},30000)}
 if(me()){show(me().page||"home");tosCheck()}
