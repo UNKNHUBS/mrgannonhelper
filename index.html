@@ -398,7 +398,28 @@ body[data-theme=chalkboard] #padTools button[aria-pressed=true]:not(.ptc){color:
 #padTools .pt-grip{cursor:grab;touch-action:none;user-select:none;padding:0 6px;font-size:20px;color:var(--muted);line-height:1}
 #padTools .pt-grip:active{cursor:grabbing}
 #padTools #ptDone{margin-left:2px}
-</style></head>
+</style><style>/* ===== UNIT 3: POEM HELPER + RIDDLES ===== */
+.gp-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.gp-head button{margin:0}.gp-head b{font-family:var(--head);font-size:18px}
+.gp-meter{height:10px;border-radius:6px;background:var(--tile);overflow:hidden;border:1px solid var(--border);margin:6px 0 12px}.gp-meter i{display:block;height:100%;background:var(--button);transition:width .3s}
+.gp-ctx{background:var(--tile);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:10px 0}
+.gp-l{font-family:var(--head);font-size:18px;line-height:1.6}
+.gp-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.gp-row button{margin:0}
+.gp-in{flex:1;min-width:200px;font-size:17px;padding:12px;margin:0}
+.gp-w{padding:1px 4px;border-radius:5px;display:inline-block;margin:1px 0}.gp-w.ok{background:rgba(46,160,90,.28)}.gp-w.bad{background:rgba(220,70,70,.32);text-decoration:underline wavy}
+.gp-card{border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--tile)}
+.gp-card .btns{margin-top:6px}
+.gp-fb{margin-top:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--tile)}
+.gp-fb h3{margin:0 0 6px}
+.gp-big{font-size:34px;font-weight:700;font-family:var(--head)}
+.gp-bl{width:auto;min-width:64px;margin:0 2px;padding:4px 8px;text-align:center;font-size:16px}.gp-bl.ok{background:rgba(46,160,90,.28)}.gp-bl.bad{background:rgba(220,70,70,.32)}
+.gp-fill{font-family:var(--head);font-size:19px;line-height:2.3;margin:10px 0}
+.gp-poem{font-family:var(--head);font-size:20px;line-height:1.7;border-left:4px solid var(--button);background:var(--tile);padding:14px 20px;border-radius:0 12px 12px 0;margin:12px 0}
+.gp-stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.gp-stats div{flex:1;min-width:110px;background:var(--tile);border:1px solid var(--border);border-radius:12px;padding:8px 12px;text-align:center}.gp-stats b{display:block;font-size:22px;font-family:var(--head)}
+.gp-lvl button{margin:2px}.gp-lvl .on{outline:2px solid var(--heading)}
+#gpMic.on,.gp-mic.on{background:#c0392b}
+.gp-tile3{border-top:3px solid var(--button)}
+</style>
+</head>
 <body>
 
 <header class="topbar">
@@ -427,6 +448,7 @@ body[data-theme=chalkboard] #padTools button[aria-pressed=true]:not(.ptc){color:
   <button class="item" data-go="home"><span aria-hidden="true">⌂</span>Course Overview</button>
   <details open><summary>Unit 2 · Grammar</summary><button class="item" data-go="notes"><span aria-hidden="true">📄</span>Study Notes</button><button class="item" data-start="pos"><span aria-hidden="true">✎</span>Parts of Speech</button><button class="item" data-start="types"><span aria-hidden="true">✎</span>Sentence Types</button><button class="item" data-start="errors"><span aria-hidden="true">✎</span>Sentence Errors</button></details>
   <details><summary>Unit 3 · To Kill a Mockingbird</summary><p class="muted">Coming soon!</p></details>
+  <details open><summary>Unit 4 · Poetry</summary><button class="item" data-go="poem"><span aria-hidden="true">🎭</span>Poem Helper</button><button class="item" data-go="riddle"><span aria-hidden="true">🧩</span>Riddle Poems</button></details>
   <details class="oldcat"><summary>📦 Outdated <span class="oldtag">still usable</span></summary><p class="muted oldhint">Older material. It still works, it just isn't the current unit.</p><details class="sub" open><summary>Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details></details>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -474,6 +496,8 @@ body[data-theme=chalkboard] #padTools button[aria-pressed=true]:not(.ptc){color:
   </div>
   <div class="panel"><h2>Unit 2: Grammar</h2><p class="muted">15 grammar skills</p><div class="skills" id="gridGrammar"></div>
     <div class="tile-grid"><button class="tile" data-start="pos"><h3>Parts of Speech</h3><p>Find every word</p></button><button class="tile" data-start="types"><h3>Sentence Types</h3><p>10 questions</p></button><button class="tile" data-start="errors"><h3>Sentence Errors</h3><p>10 questions</p></button><button class="tile" data-go="notes"><h3>Study Notes</h3><p>Review the rules</p></button></div></div>
+  <div class="panel gp-tile3"><h2>Unit 4: Poetry</h2><p class="muted">Poem practice and riddle poems</p>
+    <div class="tile-grid"><button class="tile" data-go="poem"><h3>🎭 Poem Helper</h3><p>Paste a poem and recite it line by line</p></button><button class="tile" data-go="riddle"><h3>🧩 Riddle Poems</h3><p>Solve the riddle, get an accuracy score</p></button></div></div>
   <div class="panel oldpanel"><h2>📦 Unit 1: Things Fall Apart <span class="oldtag">Outdated</span></h2><p class="oldnote">⚠️ <b>Outdated.</b> This unit is old, but you can still study it and your progress still counts.</p><p class="muted">24 vocabulary skills</p><div class="skills" id="gridVocab"></div>
     <div class="tile-grid"><button class="tile" data-go="cards"><h3>Flashcards</h3><p>All 24 words</p></button><button class="tile" data-start="vocab"><h3>Vocabulary Quiz</h3><p>24 questions</p></button><button class="tile" data-start="fill"><h3>Drop the Word</h3><p>10 sentences</p></button></div></div>
 </section>
@@ -551,6 +575,9 @@ body[data-theme=chalkboard] #padTools button[aria-pressed=true]:not(.ptc){color:
   <h3>Parts of Speech</h3>
   <p><b>Noun:</b> person, place, thing, or idea. <b>Articles:</b> in this class, "the", "a" and "an" are always adjectives.<br><b>Pronoun:</b> stands in for a noun (including her, his, their). <b>Verb:</b> action or state, including helping verbs. <b>Adjective:</b> describes a noun or pronoun. <b>Adverb:</b> describes a verb, adjective, or adverb. <b>Preposition:</b> shows a relationship such as place or time. <b>Conjunction:</b> connects words or clauses.</p>
 </section>
+
+<section id="poem" class="panel hidden"></section>
+<section id="riddle" class="panel hidden"></section>
 
 <section id="round" class="panel hidden">
   <button class="gray" id="boardToggle" style="float:right">Chalkboard</button>
@@ -682,7 +709,7 @@ function countAnswer(right,key,hinted){
 }
 
 /* ---------- NAVIGATION ---------- */
-const PAGES=["login","home","preview","progress","profile","admin","cards","notes","round","board","credits","settings"];
+const PAGES=["login","home","preview","progress","profile","admin","cards","notes","round","board","credits","settings","poem","riddle"];
 let timer=null;
 function show(page){
   if(!me())page="login";
@@ -1685,7 +1712,8 @@ $("xreader").addEventListener("change",e=>{const R=U().rd;if(e.target.id==="rb")
 $("xreader").addEventListener("input",e=>{const R=U().rd;if(e.target.id==="rs")R.size=+e.target.value;else if(e.target.id==="rl")R.lh=e.target.value/10;else return;S();applyRS()});
 
 /* ---------- friends ---------- */
-const okF=k=>db.users[k]&&k!==db.current&&nameOf(db.users[k]).toLowerCase()!==nameOf(me()).toLowerCase();
+const blks=()=>(U().blk=U().blk||[]),isBlk=k=>blks().includes(k);
+const okF=k=>db.users[k]&&k!==db.current&&!isBlk(k)&&nameOf(db.users[k]).toLowerCase()!==nameOf(me()).toLowerCase();
 let ft="friends",fq="";
 let rmK=null,seenRows=new Set();
 function dedupe(a,key){const s=new Set();return a.filter(x=>{const k=key?key(x):x;if(s.has(k))return false;s.add(k);return true})}
@@ -1698,14 +1726,15 @@ function paintFR(b,html){if(b.__h===html)return;b.__h=html;
 function rFR(b){clean();const fr=U().fr;if(rmK&&!fr.list.includes(rmK))rmK=null;if(ft!=="friends")rmK=null;
   const fresh=k=>{const n=!seenRows.has(ft+k);seenRows.add(ft+k);return n?" fresh":""};
   const row=(k,btns,x)=>`<div class="frow${fresh(k)}${x||""}" data-k="${esc(k)}">${who(P2(k))}<span class="grow"></span>${btns}</div>`;
-  let h=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
+  let h=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"],["blocked",`Blocked (${blks().length})`]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
   if(ft==="friends")h+=fr.list.length?fr.list.map(k=>rmK===k
       ?row(k,`<span class="ask">Remove friend?</span><button class="danger" data-rmy="${esc(k)}">Yes, remove</button><button class="gray" data-rmn="1">Cancel</button>`," confirm")
-      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button><button class="gray" data-cmp="${esc(k)}">Compare</button><button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button>`)).join("")
+      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button><button class="gray" data-cmp="${esc(k)}">Compare</button><button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")
     :`<div class="fempty"><p class="muted">No friends yet. Use Find to add classmates who have an account on this site.</p><button data-ft="find">Find friends</button></div>`;
-  if(ft==="req")h+=(fr.inc.map(k=>row(k,`<button data-acc="${esc(k)}">Accept</button><button class="gray" data-dec="${esc(k)}">Decline</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
+  if(ft==="req")h+=(fr.inc.map(k=>row(k,`<button data-acc="${esc(k)}">Accept</button><button class="gray" data-dec="${esc(k)}">Decline</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
   if(ft==="find"){const t=fq.toLowerCase(),all=Object.keys(db.users).filter(k=>okF(k)&&!fr.list.includes(k)&&!fr.out.some(o=>o.k===k)&&!fr.inc.includes(k)&&(!t||(P2(k).n+" "+P2(k).email).toLowerCase().includes(t)));
-    h+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${esc(k)}">Add</button>`)).join("")||`<p class="muted">No one found.</p>`)}
+    h+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${esc(k)}">Add</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")||`<p class="muted">No one found.</p>`)}
+  if(ft==="blocked")h+=blks().filter(k=>db.users[k]).map(k=>row(k,`<button class="gray" data-unblk="${esc(k)}">Unblock</button>`)).join("")||`<p class="muted">You haven't blocked anyone. Blocked people can't chat, duel or send you friend requests, and they don't show up in Find.</p>`;
   paintFR(b,h)}
 /* remove a friendship for BOTH people (local + cloud) */
 function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
@@ -1715,15 +1744,22 @@ function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
   if(sent.f[k]===undefined)sent.f[k]="pending";   /* make sure their side is pushed, and not overwritten by a stale pull */
   S();if(CLOUD_ON){clearTimeout(ctimer);ctimer=0;cloudPush()}
   toast("Removed "+name+" from your friends")}
+/* ---------- blocking ---------- */
+function doBlock(k){if(!db.users[k]||k===db.current)return;
+  if(String(db.users[k].email||k).toLowerCase()===TEACHER_EMAIL)return toast("You can't block your teacher.");
+  const name=P2(k).n;if(!confirm("Block "+name+"?\n\nThey will be removed from your friends and won't be able to chat with you, duel you or send you friend requests. You can unblock them anytime in Friends → Blocked."))return;
+  const wasChat=CH&&CH.k===k,b=blks();if(!b.includes(k))b.push(k);
+  unfriend(k);S();toast("Blocked "+name);if(wasChat)openFR()}
+function doUnblock(k){const b=blks(),i=b.indexOf(k);if(i>-1)b.splice(i,1);S();toast("Unblocked "+P2(k).n)}
 const openFR=()=>openDr("Friends",rFR);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const fr=U().fr,d=b.dataset,M=db.current,th=k=>U(k).fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.ft){ft=d.ft;fq=""}else if(d.add){if(!fr.out.some(o=>o.k===d.add))fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);toast("Request sent to "+P2(d.add).n)}
   else if(d.acc){fr.inc=fr.inc.filter(k=>k!==d.acc);add(fr.list,d.acc);const t=th(d.acc);t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.acc).n)}
   else if(d.dec){fr.inc=fr.inc.filter(k=>k!==d.dec);const t=th(d.dec);t.out=t.out.filter(o=>o.k!==M)}
   else if(d.rm){rmK=d.rm}else if(d.rmn){rmK=null}else if(d.rmy){rmK=null;unfriend(d.rmy)}
-  else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
+  else if(d.blk){doBlock(d.blk)}else if(d.unblk){doUnblock(d.unblk)}else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
 $("xdb").addEventListener("input",e=>{if(e.target.id==="fq"){fq=e.target.value;rFR($("xdb"))}});
-function badge(){const n=me()?U().fr.inc.length:0,c=unreadN();$("xfb").textContent="👥 Friends"+(n?` (${n})`:"")+(c?` 💬${c}`:"")}
+function badge(){const n=me()?U().fr.inc.filter(k=>!isBlk(k)).length:0,c=unreadN();$("xfb").textContent="👥 Friends"+(n?` (${n})`:"")+(c?` 💬${c}`:"")}
 
 /* ---------- stats ---------- */
 let cmp=null;
@@ -1775,7 +1811,7 @@ function startBot(lv){if(lv>botLv())return toast("Beat the previous level first"
   D=newD({mode:"bot",lv,p:{n:b[1]+" "+b[0]+" Bot (Lv "+(lv+1)+")",gacc:b[2],gspd:b[3]},qs:mkQs()});drawDuel();countdown()}
 /* --- live friend --- */
 const lid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-async function startDuel(k){if(!CLOUD_ON)return toast("Live duels need the online server to be set up");if(!okF(k))return toast("You can't duel yourself");if(stOf(P2(k))!=="online")return toast(P2(k).n+" is offline right now");clearT();
+async function startDuel(k){if(!CLOUD_ON)return toast("Live duels need the online server to be set up");if(isBlk(k))return toast("You blocked "+P2(k).n+". Unblock them to duel.");if(!okF(k))return toast("You can't duel yourself");if(stOf(P2(k))!=="online")return toast(P2(k).n+" is offline right now");clearT();
   const id=lid(),qs=mkQs();D=newD({mode:"live",id,k,side:"a",p:P2(k),qs,msg:"Inviting "+P2(k).n+"…"});drawDuel();
   try{await cj("PUT","duels/"+id+"/meta",{j:JSON.stringify({qs})});await cj("PUT","invites/"+enc(k),{j:JSON.stringify({id,from:db.current,name:nameOf(me()),t:Date.now()})})}catch(e){D=null;drawDuel();return toast("Couldn't reach the server")}
   const t0=Date.now();D.pv=setInterval(async()=>{const d=D;if(!d||d.id!==id||d.phase!=="lobby")return;
@@ -1879,17 +1915,17 @@ document.addEventListener("pointerdown",e=>{if(cfg().ripple===false||cfg().motio
 /* ---------- people directory ---------- */
 pg("xpeople");let pf="all",pq="";
 const ago=t=>{if(!t)return"never";const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" d ago"};
-const rel=k=>k===db.current?"me":!okF(k)?"same":U().fr.list.includes(k)?"friend":U().fr.out.some(o=>o.k===k)?"out":U().fr.inc.includes(k)?"inc":"none";
+const rel=k=>k===db.current?"me":isBlk(k)?"blk":!okF(k)?"same":U().fr.list.includes(k)?"friend":U().fr.out.some(o=>o.k===k)?"out":U().fr.inc.includes(k)?"inc":"none";
 function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users).map(P2),on=all.filter(p=>stOf(p)==="online").length,t=pq.toLowerCase();
   $("pcount").innerHTML=`<b>${all.length}</b> accounts · <b style="color:#16A34A">${on}</b> online · <b>${all.length-on}</b> offline`;
   const list=all.filter(p=>(pf==="all"||stOf(p)===pf)&&(!t||(p.n+" "+p.email+" "+p.sec).toLowerCase().includes(t))).sort((a,b)=>(stOf(b)==="online")-(stOf(a)==="online")||a.n.localeCompare(b.n));
-  L.innerHTML=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}</div>`}).join(""):`<p class="muted">No accounts match.</p>`}
+  L.innerHTML=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`,blk:`<span class="muted">🚫 Blocked</span><button class="gray" data-unblk="${p.k}">Unblock</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}${["friend","out","inc","none"].includes(rel(p.k))&&db.current!==GUEST?`<button class="gray" data-blk="${p.k}" aria-label="Block ${esc(p.n)}">🚫 Block</button>`:""}</div>`}).join(""):`<p class="muted">No accounts match.</p>`}
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
 $("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.pf){pf=d.pf;return drawPeople()}
   if(d.padd&&okF(d.padd)){if(!fr.out.some(o=>o.k===d.padd))fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);toast("Request sent to "+P2(d.padd).n)}
   else if(d.pacc){fr.inc=fr.inc.filter(k=>k!==d.pacc);add(fr.list,d.pacc);const t=U(d.pacc).fr;t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.pacc).n)}
-  else if(d.duel){show("xduel");return startDuel(d.duel)}else return;S();plist();badge()});
+  else if(d.blk)doBlock(d.blk);else if(d.unblk)doUnblock(d.unblk);else if(d.duel){show("xduel");return startDuel(d.duel)}else return;S();plist();badge()});
 $("xpeople").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;plist()}});
 addEventListener("storage",e=>{try{if(e.key===PK&&e.newValue)P=JSON.parse(e.newValue);else if(e.key===KEY&&e.newValue){const n=JSON.parse(e.newValue);Object.keys(n.users||{}).forEach(k=>{if(!db.users[k])db.users[k]=n.users[k]})}}catch(_){}if(me()){if(me().page==="xpeople")plist();badge()}});
 const goOff=()=>{try{const k=db.current,f=JSON.parse(localStorage.getItem(PK)||"{}");if(k&&f[k]){f[k].off=true;localStorage.setItem(PK,JSON.stringify(f))}}catch(_){}};
@@ -1990,7 +2026,7 @@ const csOf=()=>(U().cs=U().cs||{});
 function unreadN(){if(!me()||db.current===GUEST)return 0;const cs=csOf();return U().fr.list.filter(k=>inbox[k]&&inbox[k].t>(cs[k]||0)).length}
 function drawThr(){const t=$("cthr");if(!t||!CH)return;const M=db.current;
   t.innerHTML=CH.msgs.length?CH.msgs.map(m=>`<div class="cm ${m.f===M?"me":"ot"}">${esc(cTxt(m))}<small>${new Date(m.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small></div>`).join(""):`<p class="muted center">No messages yet. Tap a quick reply below.</p>`;t.scrollTop=t.scrollHeight}
-function rChat(b){b.innerHTML=`<div class="chead"><button class="gray" data-cb="1">← Friends</button><button data-cduel="${esc(CH.k)}">⚔️ Duel</button></div><div id="cthr" aria-live="polite"></div><div class="cq">${QC.map((t,i)=>`<button class="gray chip2" data-cq="${i}">${esc(t)}</button>`).join("")}</div><div class="cnum"><input id="cnum" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Type a number, like a test score"><button data-cnum="1">Send</button></div>`;drawThr();pollChat()}
+function rChat(b){b.innerHTML=`<div class="chead"><button class="gray" data-cb="1">← Friends</button><button data-cduel="${esc(CH.k)}">⚔️ Duel</button><button class="gray" data-blk="${esc(CH.k)}">🚫 Block</button></div><div id="cthr" aria-live="polite"></div><div class="cq">${QC.map((t,i)=>`<button class="gray chip2" data-cq="${i}">${esc(t)}</button>`).join("")}</div><div class="cnum"><input id="cnum" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Type a number, like a test score"><button data-cnum="1">Send</button></div>`;drawThr();pollChat()}
 function openChat(k){CH={k,msgs:[]};openDr("💬 "+P2(k).n,rChat)}
 async function pollChat(){const c=CH;if(!c||fn!==rChat||!CLOUD_ON)return;
   try{const r=await cj("GET","chat/"+pid(c.k)+"?orderBy=%22%24key%22&limitToLast=40");if(CH!==c||fn!==rChat)return;const M=db.current;
@@ -2273,6 +2309,166 @@ const _s3=show;
 show=function(p){_s3(p);const a=me()?me().page:"login";if(me()&&a==="settings")drawSettings();document.title=(TITLES[a]?TITLES[a]+" · ":"")+"Mr. Gannon Test Helper"};
 applySettings();
 if(me()&&me().page==="settings")drawSettings();
+})();
+</script>
+<script>(()=>{
+const $=id=>document.getElementById(id);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>{try{return (db&&db.current)||"guest"}catch(_){return "guest"}};
+const KP=()=>"mgth.poem.v1."+uid(),KR=()=>"mgth.riddle.v1."+uid();
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const norm=s=>String(s).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/'/g,"").replace(/\s+/g," ").trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{a=norm(a);b=norm(b);const L=Math.max(a.length,b.length);return L?Math.round((1-lev(a,b)/L)*100):100};
+function diff(target,typed){const T=target.split(/\s+/).filter(Boolean),tn=T.map(norm),U=norm(typed).split(" ").filter(Boolean),m=tn.length,n=U.length,d=Array.from({length:m+1},()=>Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)d[i][j]=tn[i]===U[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const hit=tn.map(w=>w==="");let i=0,j=0;while(i<m&&j<n){if(tn[i]===U[j]){hit[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ return T.map((w,k)=>`<span class="gp-w ${hit[k]?"ok":"bad"}">${E(w)}</span>`).join(" ")}
+const verdict=a=>a>=90?"🌟 Nailed it!":a>=70?"👍 So close":a>=40?"🤔 Getting there":"🔁 Not yet";
+const meter=a=>`<div class="gp-meter"><i style="width:${a}%"></i></div>`;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function mic(btn,inp){if(!btn)return;if(!SR){btn.remove();return}
+ btn.onclick=()=>{try{const r=new SR();r.lang="en-US";r.interimResults=false;r.onresult=e=>{inp.value=e.results[0][0].transcript;inp.focus()};r.onend=()=>btn.classList.remove("on");r.onerror=()=>btn.classList.remove("on");btn.classList.add("on");r.start()}catch(_){btn.classList.remove("on")}}}
+
+/* =============== POEM HELPER =============== */
+const box=$("poem");let PS=null,editId=null;
+const poems=()=>load(KP(),[]),savePoems=a=>put(KP(),a);
+const toLines=t=>t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const rid=()=>Math.random().toString(36).slice(2,9);
+
+function listView(){const a=poems();
+ box.innerHTML=`<h2>🎭 Poem Helper</h2><p class="muted">Paste a poem, then practice reciting it from memory. Poems are saved on this device only.</p>
+ <input id="pTitle" style="width:100%;max-width:420px" maxlength="60" placeholder="Poem title (optional)">
+ <textarea id="pText" rows="8" placeholder="Paste or type your poem here (one line of the poem per line)..."></textarea>
+ <div class="gp-row"><button data-act="save">💾 ${editId?"Save changes":"Save poem"}</button>${editId?'<button class="gray" data-act="cancel">Cancel edit</button>':""}<span id="pMsg" class="muted"></span></div>
+ <h3>My poems</h3>${a.length?a.map(p=>{const n=toLines(p.text).length,b=p.best||{};const bs=Object.keys(b).length?" · best: "+Object.entries(b).map(([k,v])=>({next:"next-line",fill:"blanks",full:"recite"}[k]+" "+v+"%")).join(", "):"";
+ return`<div class="gp-card" data-id="${p.id}"><b>${E(p.title)}</b> <span class="muted">${n} lines${bs}</span><div class="btns"><button data-act="start" data-m="next">✍️ Next-line quiz</button><button data-act="start" data-m="fill">🔤 Fill the blanks</button><button data-act="start" data-m="full">🧠 Recite it all</button><button class="gray" data-act="edit">✏️ Edit</button><button class="gray" data-act="del">🗑 Delete</button></div></div>`}).join(""):'<p class="muted">No poems yet. Paste one above and press Save.</p>'}
+ <details><summary>How the modes work</summary><p><b>Next-line quiz:</b> you see the lines before, then type the next line. <b>Fill the blanks:</b> missing words in each line (pick how many). <b>Recite it all:</b> type the whole poem from memory and get a line-by-line score. Every answer gets an accuracy %. Wrong words are marked in red. Typos only cost a little.</p></details>`;
+ if(editId){const p=a.find(x=>x.id===editId);if(p){$("pTitle").value=p.title;$("pText").value=p.text}}}
+
+function savePoem(){const t=$("pText").value.trim(),L=toLines(t);if(L.length<2){$("pMsg").textContent="Add at least 2 lines of poem first.";return}
+ const title=$("pTitle").value.trim()||L[0].slice(0,40),a=poems();
+ if(editId){const p=a.find(x=>x.id===editId);if(p){p.title=title;p.text=t}}else a.unshift({id:rid(),title,text:t,best:{},runs:0});
+ savePoems(a);editId=null;listView()}
+
+function start(id,mode){const p=poems().find(x=>x.id===id);if(!p)return;const L=toLines(p.text);
+ PS={id,mode,title:p.title,L,order:L.map((_,i)=>i),k:0,res:{},hints:0,tries:0,lvl:2,done:false};draw()}
+
+const hdr=()=>{const n=PS.order.length;return`<div class="gp-head"><button class="gray" data-act="back">← My poems</button><b>${E(PS.title)}</b><span class="muted">${PS.mode==="full"?"Recite it all":"Line "+(PS.k+1)+" of "+n}</span></div>${PS.mode==="full"?"":meter(Math.round(PS.k/n*100))}`};
+const cur=()=>PS.order[PS.k];
+function hintText(line,lvl){const W=line.split(/\s+/);if(lvl<=1)return W[0]+" …";if(lvl===2)return W.map(w=>w[0]+"_".repeat(Math.max(0,w.length-1))).join(" ");return W.slice(0,Math.ceil(W.length/2)).join(" ")+" …"}
+
+function nextView(){const i=cur(),L=PS.L;
+ const ctx=i>0?L.slice(Math.max(0,i-2),i).map(l=>`<div class="gp-l">${E(l)}</div>`).join(""):`<div class="muted">Beginning of <b>${E(PS.title)}</b>. Type the very first line.</div>`;
+ box.innerHTML=hdr()+`<div class="gp-ctx">${ctx}</div><p><b>What is line ${i+1}?</b></p><div class="gp-row"><input id="pIn" class="gp-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type it from memory"><button class="gray gp-mic" id="pMic" title="Say it out loud">🎤</button></div>
+ <div id="pHint" class="muted"></div><div class="gp-row"><button data-act="check">Check</button><button class="gray" data-act="hint">💡 Hint</button><button class="gray" data-act="show">👀 Show line</button></div><div id="pFb"></div>`;
+ mic($("pMic"),$("pIn"));$("pIn").focus()}
+
+function fbHTML(acc,tg,typed,extra){const pass=acc>=90;return`<div class="gp-fb"><div class="gp-big">${acc}%</div>${meter(acc)}<h3>${verdict(acc)}</h3>${typed!==undefined?`<p>${diff(tg,typed)}</p>`:""}${pass?"":`<p class="muted">Correct line: <b>${E(tg)}</b></p>`}<div class="gp-row">${extra}</div></div>`}
+
+function doCheck(){const i=cur(),tg=PS.L[i],v=$("pIn").value;if(!v.trim())return;const acc=sim(tg,v);PS.tries++;
+ if(!PS.res[i])PS.res[i]={acc,typed:v,hints:PS.hints};
+ const pass=acc>=90;$("pFb").innerHTML=fbHTML(acc,tg,v,pass?'<button data-act="next" id="pNext">Next line ▶</button>':'<button data-act="retry">Try again</button><button class="gray" data-act="next" id="pNext">Skip to next ▶</button>');
+ if(pass)$("pNext").focus()}
+function doHint(){PS.hints++;$("pHint").innerHTML="💡 "+E(hintText(PS.L[cur()],Math.min(PS.hints,3)))}
+function doShow(){const i=cur();if(!PS.res[i])PS.res[i]={acc:0,typed:"",hints:PS.hints,shown:true};$("pFb").innerHTML=`<div class="gp-fb"><p class="gp-l">${E(PS.L[i])}</p><div class="gp-row"><button data-act="next" id="pNext">Next line ▶</button></div></div>`;$("pNext").focus()}
+function advance(){PS.k++;PS.hints=0;PS.tries=0;PS.k>=PS.order.length?finish():draw()}
+
+function blanksFor(line,i,lvl){const W=line.split(/\s+/),el=W.map((_,k)=>k).filter(k=>norm(W[k]).length>=3),pool=el.length?el:W.map((_,k)=>k),f=[.25,.5,1][lvl-1],n=Math.max(1,Math.ceil(pool.length*f));
+ let s=i*7919+line.length*31+1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;return{W,set:new Set(pool.slice().sort(()=>rnd()-.5).slice(0,n))}}
+function fillView(){const i=cur(),line=PS.L[i],{W,set}=blanksFor(line,i,PS.lvl);
+ const html=W.map((w,k)=>{if(!set.has(k))return E(w);const m=w.match(/^([^\w']*)(.*?)([^\w']*)$/);return E(m[1])+`<input class="gp-bl" data-k="${k}" data-a="${E(m[2])}" size="${Math.max(3,m[2].length)}" autocomplete="off" autocapitalize="off" spellcheck="false">`+E(m[3])}).join(" ");
+ box.innerHTML=hdr()+`<div class="gp-row gp-lvl"><span class="muted">Blanks:</span>${[["Few",1],["Half",2],["Most",3]].map(([t,v])=>`<button class="gray ${PS.lvl===v?"on":""}" data-act="lvl" data-v="${v}">${t}</button>`).join("")}</div><div class="gp-fill" id="pFill">${html}</div>
+ <div class="gp-row"><button data-act="check">Check</button><button class="gray" data-act="show">👀 Show line</button></div><div id="pFb"></div>`;
+ const f=box.querySelector(".gp-bl");if(f)f.focus()}
+function fillCheck(){const i=cur(),ins=[...box.querySelectorAll(".gp-bl")];if(ins.every(x=>!x.value.trim()))return;let tot=0;
+ ins.forEach(x=>{const s=sim(x.value,x.dataset.a);tot+=s;x.classList.add(s>=85?"ok":"bad");if(s<85)x.value=x.value+" → "+x.dataset.a;x.readOnly=true});
+ const acc=Math.round(tot/ins.length);if(!PS.res[i])PS.res[i]={acc,typed:ins.map(x=>x.value).join(" "),hints:0,fill:true};
+ $("pFb").innerHTML=`<div class="gp-fb"><div class="gp-big">${acc}%</div>${meter(acc)}<h3>${verdict(acc)}</h3><div class="gp-row"><button data-act="next" id="pNext">Next line ▶</button></div></div>`;$("pNext").focus()}
+
+function fullView(){box.innerHTML=hdr()+`<p>Type the whole poem from memory, one line per line. Don't peek!</p><textarea id="pAll" rows="12" spellcheck="false" autocapitalize="off" placeholder="Start reciting here..."></textarea><div class="gp-row"><button data-act="check">Check my poem</button></div>`;$("pAll").focus()}
+function fullCheck(){const T=$("pAll").value,typed=toLines(T);if(!typed.length)return;let j=0;PS.res={};
+ PS.L.forEach((tg,i)=>{let best=-1,bk=-1;for(let k=j;k<Math.min(typed.length,j+4);k++){const s=sim(tg,typed[k]);if(s>best){best=s;bk=k}}
+  if(bk>=0&&best>=40){PS.res[i]={acc:best,typed:typed[bk],hints:0};j=bk+1}else PS.res[i]={acc:0,typed:"",hints:0,missing:true}});finish()}
+
+function finish(){PS.done=true;const n=PS.order.length,avg=Math.round(PS.order.reduce((s,i)=>s+(PS.res[i]?PS.res[i].acc:0),0)/n);PS.avg=avg;
+ const a=poems(),p=a.find(x=>x.id===PS.id);if(p){p.best=p.best||{};p.runs=(p.runs||0)+1;if(!PS.weak&&(p.best[PS.mode]||0)<avg)p.best[PS.mode]=avg;savePoems(a)}draw()}
+function doneView(){const n=PS.order.length,weak=PS.order.filter(i=>!PS.res[i]||PS.res[i].acc<90),perfect=n-weak.length;
+ box.innerHTML=`<div class="gp-head"><button class="gray" data-act="back">← My poems</button><b>${E(PS.title)}</b></div><div class="gp-fb"><div class="gp-big">${PS.avg}%</div>${meter(PS.avg)}<h3>${PS.avg>=90?"🏆 You know this poem!":PS.avg>=70?"💪 Almost there":"📚 Keep practicing"}</h3><p>${perfect} of ${n} lines at 90% or better.${PS.weak?" (Practice round on tricky lines, so your best score was not changed.)":""}</p>
+ <div class="gp-row">${weak.length?`<button data-act="weak">🎯 Practice ${weak.length} tricky line${weak.length>1?"s":""}</button>`:""}<button class="gray" data-act="again">🔁 Do it again</button></div></div>
+ <h3>Line by line</h3>${PS.order.map(i=>{const r=PS.res[i]||{acc:0,typed:""};return`<div class="gp-card"><b>${r.acc}%</b> · <span class="gp-l">${r.acc>=90||!r.typed||r.fill?E(PS.L[i]):diff(PS.L[i],r.typed)}</span>${r.acc<90&&r.typed&&!r.fill?`<div class="muted">Correct: ${E(PS.L[i])}</div>`:""}${r.shown?'<div class="muted">(you peeked)</div>':""}${r.missing?'<div class="muted">(missing from your recital)</div>':""}</div>`}).join("")}`}
+
+function draw(){if(!PS)return listView();if(PS.done)return doneView();({next:nextView,fill:fillView,full:fullView})[PS.mode]()}
+
+box.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.closest("[data-id]")?.dataset.id;
+ if(a==="save")savePoem();else if(a==="cancel"){editId=null;listView()}
+ else if(a==="start")start(id,b.dataset.m);
+ else if(a==="edit"){editId=id;listView();scrollTo(0,0)}
+ else if(a==="del"){if(b.dataset.sure){savePoems(poems().filter(p=>p.id!==id));listView()}else{b.dataset.sure=1;b.textContent="Tap again to delete"}}
+ else if(a==="back"){PS=null;editId=null;listView()}
+ else if(a==="check")PS.mode==="next"?doCheck():PS.mode==="fill"?fillCheck():fullCheck();
+ else if(a==="hint")doHint();else if(a==="show")doShow();
+ else if(a==="retry"){$("pFb").innerHTML="";$("pIn").select();$("pIn").focus()}
+ else if(a==="next")advance();
+ else if(a==="lvl"){PS.lvl=+b.dataset.v;fillView()}
+ else if(a==="again"){start(PS.id,PS.mode==="full"?"full":PS.mode)}
+ else if(a==="weak"){const w=PS.order.filter(i=>!PS.res[i]||PS.res[i].acc<90);PS={...PS,mode:PS.mode==="full"?"next":PS.mode,order:w,k:0,res:{},hints:0,tries:0,done:false,weak:true};draw()}});
+box.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||!PS||PS.done)return;const t=e.target;
+ if(t.id==="pIn"){e.preventDefault();const n=$("pNext");n?n.click():doCheck()}
+ else if(t.classList&&t.classList.contains("gp-bl")){e.preventDefault();const n=$("pNext");if(n){n.click();return}const all=[...box.querySelectorAll(".gp-bl")],k=all.indexOf(t);k<all.length-1?all[k+1].focus():fillCheck()}});
+function drawPoem(){PS=null;editId=null;listView()}
+
+/* =============== RIDDLE POEMS =============== */
+const RIDDLES=[
+{id:"shadow",p:["I copy every move you make","But I have never made a sound.","I'm short at noon, I'm tall at dusk,","And in the dark I can't be found."],a:["shadow","a shadow","my shadow"],c:"You only see me when there is light.",x:"A shadow copies you, grows long at sunset, and disappears in darkness."},
+{id:"echo",p:["I have no mouth, yet I reply,","I never speak until you do.","In canyons wide and caverns high,","I give your last words back to you."],a:["echo","an echo"],c:"Shout in a canyon and you'll meet me.",x:"An echo repeats your words back to you."},
+{id:"candle",p:["I give you light but lose my height,","I weep hot tears throughout the night.","A little breath can end my day,","And only smoke and wax will stay."],a:["candle","a candle"],c:"Think birthday cake.",x:"A candle melts shorter as it burns and a puff of breath blows it out."},
+{id:"mirror",p:["I show your face but have none mine,","I copy each move, every line.","Your left is right when you look in me;","Break me, and bad luck is what you'll see."],a:["mirror","a mirror"],c:"Check yourself before you leave.",x:"A mirror reverses left and right, and breaking one is said to bring bad luck."},
+{id:"map",p:["Mountains rise but never stand,","Rivers flow through paper land.","Cities, roads, and oceans blue,","Fold me up and I'll guide you."],a:["map","a map"],c:"Helps you find your way.",x:"A map shows land features on paper and can be folded."},
+{id:"egg",p:["No door, no lock, no hinge, no key,","Yet golden treasure hides in me.","Crack my shell for a morning meal,","Or wait, and a chick I will reveal."],a:["egg","an egg"],c:"Breakfast food.",x:"An egg has a yolk inside and can hatch a chick."},
+{id:"book",p:["I have a spine but cannot stand,","I have pages but no trees on land.","Open me and worlds appear;","Close me and they disappear."],a:["book","a book"],c:"You are doing a lot of this in English class.",x:"A book has a spine and pages, and its story world opens and closes with the cover."},
+{id:"wind",p:["I bend the trees and lift the kites,","I howl through cracks on winter nights.","You've never seen me, though I'm near,","Yet feel me blow against your ear."],a:["wind","the wind","a wind"],c:"Invisible, but you can feel it.",x:"Wind is moving air: unseen, but felt and heard."},
+{id:"silence",p:["The moment you say my name, I break.","I live in libraries, still as a lake.","Whisper a word and I disappear,","I'm what you hear when nothing is near."],a:["silence","quiet","the silence"],c:"The opposite of noise.",x:"Saying the word 'silence' breaks it."},
+{id:"cloud",p:["I have no wings, yet drift on high,","I weep with no eyes across the sky.","I'm white when light and gray when deep,","And lightning wakes me from my sleep."],a:["cloud","a cloud","clouds"],c:"Look up on a rainy day.",x:"Clouds float, produce rain, and turn gray when full of water."},
+{id:"time",p:["You can't hold me, can't save or keep,","I march along while you're asleep.","I fly when you're having fun, they say,","And crawl in class, then slip away."],a:["time","the time"],c:"A clock tries to count me.",x:"Time passes whether we like it or not, and seems fast or slow depending on the moment."},
+{id:"mockingbird",p:["I sing no song that's mine alone,","I borrow every tune I've known.","It's a sin to kill me, Atticus said,","For all I do is sing instead."],a:["mockingbird","mocking bird","a mockingbird","the mockingbird"],c:"Unit 3 title bird.",x:"Atticus tells Jem and Scout it's a sin to kill a mockingbird, because they only make music for us to enjoy."},
+{id:"boo",p:["An oak's old knothole hides a prize:","Gum and pennies, soap dolls, a watch.","A gentle neighbor, rarely seen,","Left them there. Who could he have been?"],a:["boo radley","boo","arthur radley","arthur boo radley","radley"],c:"Unit 3. He lives on the Radley Place.",x:"Boo Radley leaves small gifts for Scout and Jem in the knothole of the oak tree."},
+{id:"atticus",p:["A lawyer calm who tells no lies,","Who sees through other people's eyes.","A dead-shot who won't touch his gun,","He's Scout and Jem's dad. Name the one."],a:["atticus","atticus finch","finch","mr finch"],c:"Unit 3. He defends Tom Robinson.",x:"Atticus Finch teaches his children to walk around in another person's skin."}
+];
+const rbox=$("riddle");let RS={cur:null,tries:0,hint:0,done:false,msg:""};
+const rst=()=>Object.assign({att:0,first:0,solved:0,sum:0,seen:[]},load(KR(),{}));
+function rmatch(g,ans){g=norm(g).replace(/^(a|an|the) /,"");let best=0,ok=false;for(const a of ans){const n=norm(a);best=Math.max(best,sim(g,n));const tol=n.length<=4?0:n.length<=7?1:2;if(g&&(g===n||g.replace(/s$/,"")===n||lev(g,n)<=tol||(" "+g+" ").includes(" "+n+" ")))ok=true}return{ok,best}}
+function pick(){const s=rst();let pool=RIDDLES.filter(r=>!s.seen.includes(r.id));if(!pool.length){s.seen=[];pool=RIDDLES.slice()}const r=pool[Math.floor(Math.random()*pool.length)];s.seen.push(r.id);put(KR(),s);RS={cur:r,tries:0,hint:0,done:false,msg:""}}
+const score=()=>Math.max(0,100-30*(RS.tries-1)-15*RS.hint);
+function drawRiddle(){if(!RS.cur)pick();const r=RS.cur,s=rst(),avg=s.att?Math.round(s.sum/s.att):0;
+ rbox.innerHTML=`<h2>🧩 Riddle Poems</h2><p class="muted">Read the poem and work out what it describes. Fewer guesses and fewer hints = higher accuracy.</p>
+ <div class="gp-stats"><div><b>${s.att?avg+"%":"--"}</b>avg accuracy</div><div><b>${s.first}/${s.att}</b>first try</div><div><b>${s.solved}/${s.att}</b>solved</div></div>
+ <div class="gp-poem">${r.p.map(E).join("<br>")}</div>
+ ${RS.hint>=1?`<p>💡 <b>Clue:</b> ${E(r.c)}</p>`:""}${RS.hint>=2?`<p>💡 <b>Answer starts with:</b> ${E(r.a[0][0].toUpperCase())}  (${r.a[0].replace(/^(a|an|the) /,"").length} letters)</p>`:""}
+ ${RS.done?"":`<div class="gp-row"><input id="rIn" class="gp-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="What am I?"><button class="gray gp-mic" id="rMic" title="Say it out loud">🎤</button><button data-r="guess">Guess</button></div>
+ <div class="gp-row"><button class="gray" data-r="hint">💡 Hint${RS.hint?" ("+RS.hint+"/2)":""}</button><button class="gray" data-r="give">🏳️ Give up</button></div>`}
+ <div id="rFb">${RS.msg}</div>
+ ${RS.done?'<div class="gp-row"><button data-r="next">Next riddle ▶</button></div>':""}
+ <p><button class="text-link" data-r="reset">Reset my riddle stats</button></p>`;
+ if(!RS.done){mic($("rMic"),$("rIn"));$("rIn").focus()}}
+function resolve(solved,sc){const s=rst();s.att++;s.sum+=sc;if(solved){s.solved++;if(RS.tries===1&&RS.hint===0)s.first++}put(KR(),s);RS.done=true}
+rbox.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r,r=RS.cur;
+ if(a==="guess"){const v=$("rIn").value;if(!v.trim())return;RS.tries++;const m=rmatch(v,r.a);
+  if(m.ok){const sc=score();resolve(true,sc);RS.msg=`<div class="gp-fb"><div class="gp-big">${sc}%</div>${meter(sc)}<h3>🎉 Correct! It's ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p><p class="muted">Solved in ${RS.tries} guess${RS.tries>1?"es":""} with ${RS.hint} hint${RS.hint===1?"":"s"}.</p></div>`}
+  else RS.msg=`<div class="gp-fb"><h3>❌ Not quite</h3><p>Your guess is about <b>${m.best}%</b> close.</p>${meter(m.best)}<p class="muted">Guesses so far: ${RS.tries}. Try again or take a hint.</p></div>`;
+  drawRiddle();if(!RS.done){$("rIn").focus()}}
+ else if(a==="hint"){if(RS.hint<2)RS.hint++;drawRiddle()}
+ else if(a==="give"){resolve(false,0);RS.msg=`<div class="gp-fb"><div class="gp-big">0%</div><h3>The answer was ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p></div>`;drawRiddle()}
+ else if(a==="next"){pick();drawRiddle()}
+ else if(a==="reset"){if(b.dataset.sure){put(KR(),{att:0,first:0,solved:0,sum:0,seen:[]});RS={cur:null,tries:0,hint:0,done:false,msg:""};drawRiddle()}else{b.dataset.sure=1;b.textContent="Tap again to reset"}}});
+rbox.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="rIn"){e.preventDefault();rbox.querySelector('[data-r="guess"]').click()}});
+
+/* =============== WIRING =============== */
+const _sp=show;show=function(p){_sp(p);let a=null;try{a=me()&&me().page}catch(_){}
+ if(a==="poem"){drawPoem();document.title="Poem Helper · Mr. Gannon Test Helper"}
+ else if(a==="riddle"){drawRiddle();document.title="Riddle Poems · Mr. Gannon Test Helper"}};
+try{const a=me()&&me().page;if(a==="poem")drawPoem();else if(a==="riddle")drawRiddle()}catch(_){}
 })();
 </script>
 </body>
