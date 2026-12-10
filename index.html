@@ -409,6 +409,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <h3>Edit Profile</h3>
     <p><label>Profile picture <input type="file" id="pfpInput" accept="image/*"></label><br>
     <label>Banner <input type="file" id="bannerInput" accept="image/*"></label></p>
+    <p><label>Display name <input id="nameInput" maxlength="20" autocomplete="off"></label> <button id="saveName">Change name</button><br><small class="muted" id="nameMsg">3 to 20 characters. Letters, numbers, dots, underscores and single spaces. Keep it school appropriate.</small></p>
     <p><label>Name font <select id="fontSelect"></select></label></p>
     <textarea id="bioInput" maxlength="160" placeholder="Write a short bio (160 characters)"></textarea>
     <button id="saveBio">Save Bio</button><button class="gray" id="removePics">Remove Pictures</button>
@@ -611,6 +612,7 @@ $("loginForm").onsubmit=async e=>{
     const email=$("emailInput").value.trim().toLowerCase(),username=$("userInput").value.trim().replace(/\s+/g," "),section=$("sectionInput").value;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Enter your full school email address.");
     if(username.length<3||username.length>20||!/^[A-Za-z0-9_.]+( [A-Za-z0-9_.]+)*$/.test(username))return fail("Display name: 3 to 20 characters. Letters, numbers, dots, underscores and single spaces.");
+    {const bn=badName(username);if(bn)return fail(bn)}
     if(!section)return fail("Pick your section.");
     if(password.length<6)return fail("Password needs at least 6 characters.");
     if(password!==$("pass2Input").value)return fail("Passwords do not match.");
@@ -671,6 +673,21 @@ function avatar(u,big){
 let viewing=null;
 function openProfile(key){me().viewing=key;show("profile");}
 $("myProfile").onclick=()=>me()?openProfile(db.current):show("login");
+/* ---------- username filter ---------- */
+const BAD_STRONG=["fuck","shit","bitch","nigg","whore","slut","pussy","retard","nazi","hitler","porn","asshole","bastard","dildo","molest","pedo","killyourself","terrorist","jihad","chink","wetback","tranny","vagina","penis"];
+const BAD_WHOLE=["ass","tit","tits","fap","fu","wtf","stfu","gay","hoe","dumb","stupid","idiot","cunt","dick","cock","sex","cum","anus","rape","rapist","fag","kkk","isis","kys","coon","paki","spic","kike","negro","incest","boob","boobs","suicide"];
+const RESERVED=["admin","administrator","moderator","mod","teacher","mrgannon","gannon","mr gannon","staff","owner","guest","system","anonymous","null","undefined","support"];
+function badName(n){const low=n.toLowerCase(),map={"0":"o","1":"i","!":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","8":"b","9":"g","+":"t"},
+  leet=[...low].map(c=>map[c]||c).join(""),flat=leet.replace(/[^a-z]/g,""),flat2=flat.replace(/(.)\1+/g,"$1"),words=leet.split(/[^a-z]+/).filter(Boolean);
+  if(RESERVED.includes(low.trim())||RESERVED.includes(flat))return"That name is reserved.";
+  if(BAD_STRONG.some(w=>flat.includes(w)||flat2.includes(w.replace(/(.)\1+/g,"$1"))))return"That name isn't allowed. Pick something school appropriate.";
+  if(words.some(w=>BAD_WHOLE.includes(w)))return"That name isn't allowed. Pick something school appropriate.";
+  return""}
+const NAME_RE=/^[A-Za-z0-9_.]+( [A-Za-z0-9_.]+)*$/;
+$("saveName").onclick=()=>{const u=me(),msg=$("nameMsg"),n=$("nameInput").value.trim().replace(/\s+/g," ");
+  const bad=n.length<3||n.length>20||!NAME_RE.test(n)?"Display name: 3 to 20 characters. Letters, numbers, dots, underscores and single spaces.":n===u.username?"That's already your name.":badName(n)||((k=>k&&k!==db.current?"That display name is taken.":"")(findUser(n.toLowerCase())));
+  if(bad){msg.textContent=bad;return}
+  u.username=n;save();msg.textContent="Name changed to "+n+".";drawProfile();showStats()};
 function drawProfile(){
   viewing=db.users[me().viewing]?me().viewing:db.current;
   const u=db.users[viewing],box=$("profileView");box.innerHTML="";
@@ -684,7 +701,7 @@ function drawProfile(){
   box.append(banner,head);
   const own=viewing===db.current;
   $("profileEdit").classList.toggle("hidden",!own);
-  if(own){$("bioInput").value=u.bio||"";$("fontSelect").value=NAME_FONTS[u.nameFont]?u.nameFont:"Theme default";}
+  if(own){$("bioInput").value=u.bio||"";$("nameInput").value=u.username;$("nameMsg").textContent="3 to 20 characters. Letters, numbers, dots, underscores and single spaces. Keep it school appropriate.";$("fontSelect").value=NAME_FONTS[u.nameFont]?u.nameFont:"Theme default";}
 }
 function shrink(file,w,h){
   return new Promise((ok,bad)=>{
