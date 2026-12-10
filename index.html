@@ -355,6 +355,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <input id="passInput" class="wide" type="password" placeholder="Site password (not your Google one)">
     <input id="pass2Input" class="wide signup hidden" type="password" placeholder="Type the password again" autocomplete="new-password">
     <div><button id="authButton">Sign In</button></div>
+    <div><button type="button" class="gray hidden" id="googleBtn">🔵 Sign in with Google</button></div>
   </form>
   <div class="guestbox"><div class="or"><span>or</span></div>
     <button type="button" class="gray" id="guestBtn">Continue without an account</button>
@@ -423,7 +424,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <div id="adminLock"><p>Choose your admin key file to unlock.</p><input type="file" id="keyInput" accept=".json"></div>
   <div id="adminTools" class="hidden">
     <div id="adminReset"><h3>Teacher account</h3>
-    <p class="muted">Mr. Gannon signs in with his Firebase login. Manage his password in the Firebase console under Authentication → Users.</p>
+    <p class="muted">Mr. Gannon signs in with his Google account (or an email login you add in the Firebase console).</p>
     <h3>Reset code for another device</h3>
     <p>Only send the code to the school email on that account.</p>
     <input id="requestInput" class="wide" placeholder="Paste their request code">
@@ -592,7 +593,7 @@ function setTeacher(on){teacherMode=on;signingUp=false;$("loginForm").reset();$(
   document.querySelectorAll(".signup").forEach(x=>x.classList.add("hidden"));$("idInput").classList.remove("hidden");
   ["authSwitch","forgotButton"].forEach(i=>$(i).classList.toggle("hidden",on));$("forgotBox").classList.add("hidden");document.querySelector(".guestbox").classList.toggle("hidden",on);
   $("idInput").placeholder=on?"Teacher email":"School email or display name";$("passInput").placeholder=on?"Teacher password":"Site password (not your Google one)";
-  $("authTitle").textContent=on?"🎓 Teacher Sign In":"Sign In";$("authButton").textContent=on?"Teacher Sign In":"Sign In";$("authSwitch").textContent="New here? Create an account";$("teacherSwitch").textContent=on?"← Back to student login":"🎓 Teacher login"}
+  $("googleBtn").classList.toggle("hidden",!on);$("authTitle").textContent=on?"🎓 Teacher Sign In":"Sign In";$("authButton").textContent=on?"Teacher Sign In":"Sign In";$("authSwitch").textContent="New here? Create an account";$("teacherSwitch").textContent=on?"← Back to student login":"🎓 Teacher login"}
 $("teacherSwitch").onclick=()=>setTeacher(!teacherMode);
 function setMode(up){
   setTeacher(false);signingUp=up;$("loginForm").reset();$("authError").textContent="";
@@ -617,7 +618,8 @@ $("loginForm").onsubmit=async e=>{
   if(!window.crypto?.subtle)return fail("Open this site as a file or with https to sign in.");
   if(!signingUp){
     const idv=$("idInput").value.trim().toLowerCase();
-    if(teacherMode){if(idv!==TEACHER_EMAIL)return fail("That isn't the teacher email.");const er=await teacherLogin(password);if(er)return fail(er);db.current=TEACHER_EMAIL}
+    if(teacherMode){if(idv!==TEACHER_EMAIL)return fail("That isn't the teacher email.");
+      const er=await teacherLogin(password);if(er)return fail(er);db.current=TEACHER_EMAIL}
     else if(idv===TEACHER_EMAIL)return fail("Teachers: use the Teacher login link below.");
     else{const key=findUser($("idInput").value.trim().toLowerCase()),u=db.users[key];
     if(!u||await scramble(password,u.salt)!==u.hash)return fail("Wrong email/display name or password.");
@@ -754,13 +756,23 @@ const TEACHER_EMAIL="mjgannon@philasd.org",FB_KEY="AIzaSyBWMtTTAZsoCgItYnLVbXhfn
 let TA={rt:sessionStorage.getItem("xrt")||"",tok:"",exp:0};
 const isTeacher=()=>me()?.email===TEACHER_EMAIL&&!!TA.rt;
 if(db.current===TEACHER_EMAIL&&!TA.rt)db.current=null;   /* teacher must sign in again each browser session */
-async function teacherLogin(pw){
-  try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:TEACHER_EMAIL,password:pw,returnSecureToken:true})}),j=await r.json();
-    if(!r.ok){return /TOO_MANY/.test((j.error&&j.error.message)||"")?"Too many tries. Wait a few minutes.":"Wrong email/display name or password."}
+async function teacherLogin(pw,up){
+  try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+(up?"signUp":"signInWithPassword")+"?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:TEACHER_EMAIL,password:pw,returnSecureToken:true})}),j=await r.json();
+    if(!r.ok){const m=(j.error&&j.error.message)||"";return /TOO_MANY/.test(m)?"Too many tries. Wait a few minutes.":/EMAIL_EXISTS/.test(m)?"That teacher account already exists. Use Teacher Sign In.":/WEAK_PASSWORD/.test(m)?"Password needs at least 6 characters.":/OPERATION_NOT_ALLOWED/.test(m)?"Teacher sign up is turned off in Firebase.":"Wrong email/display name or password."}
     if(String(j.email||"").toLowerCase()!==TEACHER_EMAIL)return"Wrong email/display name or password.";
     TA={rt:j.refreshToken,tok:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000};sessionStorage.setItem("xrt",TA.rt);
     let u=db.users[TEACHER_EMAIL];if(!u)u=db.users[TEACHER_EMAIL]={...blank(),email:TEACHER_EMAIL,username:"Mr. Gannon",section:"Teacher",page:"home"};
     u.salt="x";u.hash="firebase";return""}catch(e){return"Couldn't reach the sign-in server. Check your connection."}}
+async function loadFB(){if(window.firebase&&firebase.auth)return;for(const n of["app","auth"])await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-"+n+"-compat.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function teacherGoogle(){try{await loadFB();if(!firebase.apps.length)firebase.initializeApp({apiKey:FB_KEY,authDomain:"mrgannonhelper.firebaseapp.com",projectId:"mrgannonhelper"});
+    const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({login_hint:TEACHER_EMAIL});
+    const u=(await firebase.auth().signInWithPopup(pv)).user;
+    if(String(u.email||"").toLowerCase()!==TEACHER_EMAIL||!u.emailVerified){await firebase.auth().signOut();return"That Google account isn't the teacher account."}
+    TA={rt:u.refreshToken,tok:await u.getIdToken(),exp:Date.now()+55*6e4};sessionStorage.setItem("xrt",TA.rt);
+    let t=db.users[TEACHER_EMAIL];if(!t)t=db.users[TEACHER_EMAIL]={...blank(),email:TEACHER_EMAIL,username:"Mr. Gannon",section:"Teacher",page:"home"};
+    t.salt="x";t.hash="firebase";return""}
+  catch(e){const c=e&&e.code;return c==="auth/popup-blocked"?"Your browser blocked the Google pop-up. Allow pop-ups and try again.":c==="auth/popup-closed-by-user"?"Google sign-in was closed.":c==="auth/unauthorized-domain"?"This website isn't allowed in Firebase yet (add it under Authentication → Settings → Authorized domains).":"Google sign-in didn't work here. Your school may block it."}}
+$("googleBtn").onclick=async()=>{const er=await teacherGoogle();if(er)return $("authError").textContent=er;db.current=TEACHER_EMAIL;save();setMode(false);show("home")};
 async function getTok(){if(!TA.rt)return"";if(Date.now()<TA.exp&&TA.tok)return TA.tok;
   try{const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(TA.rt)}),j=await r.json();if(!r.ok)throw 0;
     TA={rt:j.refresh_token,tok:j.id_token,exp:Date.now()+(+j.expires_in-60)*1000};sessionStorage.setItem("xrt",TA.rt);return TA.tok}catch(e){TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt");return""}}
@@ -833,7 +845,7 @@ function drawAdmin(){
   });
   box.appendChild(t);
 }
-$("logout").addEventListener("click",()=>{adminKey=null;TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt")});
+$("logout").addEventListener("click",()=>{adminKey=null;TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt");try{firebase.auth().signOut()}catch(_){}});
 
 /* ---------- VOCABULARY ---------- */
 const vocabulary=[
