@@ -278,7 +278,7 @@ button:not(.skill):not(.dot){position:relative;overflow:hidden}
 .tile:hover{box-shadow:0 18px 40px -16px rgba(10,30,20,.45)}
 aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hover{transform:translateX(4px)}
 .logo{animation:xfloat 4s ease-in-out infinite}@keyframes xfloat{50%{transform:translateY(-3px) rotate(-4deg)}}
-.hcard,.frow{animation:xrise .35s both}
+.hcard{animation:xrise .35s both}.oldtag{font-size:11px;font-weight:700;background:rgba(234,179,8,.25);border:1px solid rgba(234,179,8,.6);border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}.oldpanel{opacity:.92}details.sub{margin-left:6px;border-top:none}.oldhint{font-size:12px;margin:4px 6px}.oldnote{background:rgba(234,179,8,.15);border:1px solid rgba(234,179,8,.5);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.frow.fresh{animation:xrise .35s both}.frow.confirm{background:rgba(220,38,38,.08);border-radius:10px;padding-left:8px;padding-right:8px}.frow .ask{font-weight:700;margin-right:4px}button.danger{background:#B42318;color:#fff}.fempty{text-align:center;padding:24px 8px}.fempty button{margin-top:8px}
 #xtos{border:none;border-radius:20px;padding:22px;width:min(560px,94vw);background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.45);animation:xrise .35s both}
 #xtos::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 .tosbox{max-height:52vh;overflow-y:auto;padding-right:8px}.tosbox h2{margin-top:0}
@@ -337,9 +337,9 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <div class="ring" id="ring"><span id="ringText">0%</span></div>
   <p class="muted center">Course mastery</p>
   <button class="item" data-go="home"><span aria-hidden="true">⌂</span>Course Overview</button>
-  <details open><summary>Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details>
   <details open><summary>Unit 2 · Grammar</summary><button class="item" data-go="notes"><span aria-hidden="true">📄</span>Study Notes</button><button class="item" data-start="pos"><span aria-hidden="true">✎</span>Parts of Speech</button><button class="item" data-start="types"><span aria-hidden="true">✎</span>Sentence Types</button><button class="item" data-start="errors"><span aria-hidden="true">✎</span>Sentence Errors</button></details>
   <details><summary>Unit 3 · To Kill a Mockingbird</summary><p class="muted">Coming soon!</p></details>
+  <details class="oldcat"><summary>📦 Outdated <span class="oldtag">still usable</span></summary><p class="muted oldhint">Older material. It still works, it just isn't the current unit.</p><details class="sub" open><summary>Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details></details>
 </aside>
 <div class="scrim" id="scrim"></div>
 <main>
@@ -383,10 +383,10 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <p>Each square is one skill. Answer it right on the first try, without hints, to level it up.</p>
     <div class="legend"><span><b class="skill"></b>Not started</span><span><b class="skill l1"></b>Attempted</span><span><b class="skill l2"></b>Familiar</span><span><b class="skill l3"></b>Proficient</span><span><b class="skill l4"></b>Mastered</span></div>
   </div>
-  <div class="panel"><h2>Unit 1: Things Fall Apart</h2><p class="muted">24 vocabulary skills</p><div class="skills" id="gridVocab"></div>
-    <div class="tile-grid"><button class="tile" data-go="cards"><h3>Flashcards</h3><p>All 24 words</p></button><button class="tile" data-start="vocab"><h3>Vocabulary Quiz</h3><p>24 questions</p></button><button class="tile" data-start="fill"><h3>Drop the Word</h3><p>10 sentences</p></button></div></div>
   <div class="panel"><h2>Unit 2: Grammar</h2><p class="muted">15 grammar skills</p><div class="skills" id="gridGrammar"></div>
     <div class="tile-grid"><button class="tile" data-start="pos"><h3>Parts of Speech</h3><p>Find every word</p></button><button class="tile" data-start="types"><h3>Sentence Types</h3><p>10 questions</p></button><button class="tile" data-start="errors"><h3>Sentence Errors</h3><p>10 questions</p></button><button class="tile" data-go="notes"><h3>Study Notes</h3><p>Review the rules</p></button></div></div>
+  <div class="panel oldpanel"><h2>📦 Unit 1: Things Fall Apart <span class="oldtag">Outdated</span></h2><p class="oldnote">⚠️ <b>Outdated.</b> This unit is old, but you can still study it and your progress still counts.</p><p class="muted">24 vocabulary skills</p><div class="skills" id="gridVocab"></div>
+    <div class="tile-grid"><button class="tile" data-go="cards"><h3>Flashcards</h3><p>All 24 words</p></button><button class="tile" data-start="vocab"><h3>Vocabulary Quiz</h3><p>24 questions</p></button><button class="tile" data-start="fill"><h3>Drop the Word</h3><p>10 sentences</p></button></div></div>
 </section>
 
 <section id="preview" class="panel hidden">
@@ -1011,7 +1011,7 @@ function startRound(cat,restart){
   }
   u.active=cat;
   show("round");round=u.rounds[cat];
-  $("roundTitle").textContent=CATS[cat][0];
+  $("roundTitle").textContent=CATS[cat][0]+(cat==="vocab"||cat==="fill"?" (outdated)":"");
   timer=setInterval(info,250);
   cat==="fill"?drawFill():drawQuestion();
   info();
@@ -1482,7 +1482,7 @@ const dlg=el("dialog");dlg.id="xdlg";
 dlg.innerHTML=`<form method="dialog"><h3>Note</h3><blockquote id="xqt"></blockquote><textarea id="xn" maxlength="500" placeholder="Write your note…"></textarea><div><button value="ok">Save</button><button class="gray" value="x">Cancel</button></div></form>`;
 document.body.append(sc,dr,dlg);
 let fn=null;
-const openDr=(t,f)=>{fn=f;$("xdt").textContent=t;dr.dataset.open=sc.dataset.open="1";f($("xdb"))};
+const openDr=(t,f)=>{fn=f;$("xdb").__h=null;$("xdt").textContent=t;dr.dataset.open=sc.dataset.open="1";f($("xdb"))};
 const closeDr=()=>{dr.dataset.open=sc.dataset.open="";fn=null};
 const redraw=()=>{if(fn)fn($("xdb"))};
 sc.onclick=$("xdx").onclick=closeDr;
@@ -1569,23 +1569,43 @@ $("xreader").addEventListener("input",e=>{const R=U().rd;if(e.target.id==="rs")R
 
 /* ---------- friends ---------- */
 const okF=k=>db.users[k]&&k!==db.current&&nameOf(db.users[k]).toLowerCase()!==nameOf(me()).toLowerCase();
-function clean(){const fr=U().fr;fr.list=fr.list.filter(okF);fr.inc=fr.inc.filter(okF);fr.out=fr.out.filter(o=>okF(o.k))}
 let ft="friends",fq="";
-function rFR(b){clean();const fr=U().fr;
-  b.innerHTML=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
-  const row=(k,btns)=>`<div class="frow">${who(P2(k))}<span class="grow"></span>${btns}</div>`;
-  if(ft==="friends")b.innerHTML+=fr.list.length?fr.list.map(k=>row(k,`<button class="gray" data-chat="${k}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button><button class="gray" data-cmp="${k}">Compare</button><button data-duel="${k}">Duel</button><button class="gray" data-rm="${k}" aria-label="Remove">✕</button>`)).join(""):`<p class="muted">No friends yet. Use Find to add classmates who have an account on this site.</p>`;
-  if(ft==="req")b.innerHTML+=(fr.inc.map(k=>row(k,`<button data-acc="${k}">Accept</button><button class="gray" data-dec="${k}">Decline</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
+let rmK=null,seenRows=new Set();
+function dedupe(a,key){const s=new Set();return a.filter(x=>{const k=key?key(x):x;if(s.has(k))return false;s.add(k);return true})}
+function clean(){const fr=U().fr;fr.list=dedupe(fr.list.filter(okF));fr.inc=dedupe(fr.inc.filter(okF));fr.out=dedupe(fr.out.filter(o=>okF(o.k)),o=>o.k)}
+/* paint only when the markup changed; keep scroll position and keep focus/caret in the search box */
+function paintFR(b,html){if(b.__h===html)return;b.__h=html;
+  const sy=b.scrollTop,a=document.activeElement,fid=a&&b.contains(a)?a.id:null,ss=fid&&a.selectionStart,se=fid&&a.selectionEnd;
+  b.innerHTML=html;b.scrollTop=sy;
+  if(fid){const n=$(fid);if(n){n.focus();try{n.setSelectionRange(ss,se)}catch(_){}}}}
+function rFR(b){clean();const fr=U().fr;if(rmK&&!fr.list.includes(rmK))rmK=null;if(ft!=="friends")rmK=null;
+  const fresh=k=>{const n=!seenRows.has(ft+k);seenRows.add(ft+k);return n?" fresh":""};
+  const row=(k,btns,x)=>`<div class="frow${fresh(k)}${x||""}" data-k="${esc(k)}">${who(P2(k))}<span class="grow"></span>${btns}</div>`;
+  let h=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
+  if(ft==="friends")h+=fr.list.length?fr.list.map(k=>rmK===k
+      ?row(k,`<span class="ask">Remove friend?</span><button class="danger" data-rmy="${esc(k)}">Yes, remove</button><button class="gray" data-rmn="1">Cancel</button>`," confirm")
+      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button><button class="gray" data-cmp="${esc(k)}">Compare</button><button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button>`)).join("")
+    :`<div class="fempty"><p class="muted">No friends yet. Use Find to add classmates who have an account on this site.</p><button data-ft="find">Find friends</button></div>`;
+  if(ft==="req")h+=(fr.inc.map(k=>row(k,`<button data-acc="${esc(k)}">Accept</button><button class="gray" data-dec="${esc(k)}">Decline</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
   if(ft==="find"){const t=fq.toLowerCase(),all=Object.keys(db.users).filter(k=>okF(k)&&!fr.list.includes(k)&&!fr.out.some(o=>o.k===k)&&!fr.inc.includes(k)&&(!t||(P2(k).n+" "+P2(k).email).toLowerCase().includes(t)));
-    b.innerHTML+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${k}">Add</button>`)).join("")||`<p class="muted">No one found.</p>`)}}
+    h+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${esc(k)}">Add</button>`)).join("")||`<p class="muted">No one found.</p>`)}
+  paintFR(b,h)}
+/* remove a friendship for BOTH people (local + cloud) */
+function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
+  mine.list=mine.list.filter(x=>x!==k);mine.inc=mine.inc.filter(x=>x!==k);mine.out=mine.out.filter(o=>o.k!==k);
+  theirs.list=theirs.list.filter(x=>x!==M);theirs.inc=theirs.inc.filter(x=>x!==M);theirs.out=theirs.out.filter(o=>o.k!==M);
+  delete inbox[k];delete toasted[k];if(CH&&CH.k===k)CH=null;
+  if(sent.f[k]===undefined)sent.f[k]="pending";   /* make sure their side is pushed, and not overwritten by a stale pull */
+  S();if(CLOUD_ON){clearTimeout(ctimer);ctimer=0;cloudPush()}
+  toast("Removed "+name+" from your friends")}
 const openFR=()=>openDr("Friends",rFR);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const fr=U().fr,d=b.dataset,M=db.current,th=k=>U(k).fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
-  if(d.ft){ft=d.ft;fq=""}else if(d.add){fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);toast("Request sent to "+P2(d.add).n)}
+  if(d.ft){ft=d.ft;fq=""}else if(d.add){if(!fr.out.some(o=>o.k===d.add))fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);toast("Request sent to "+P2(d.add).n)}
   else if(d.acc){fr.inc=fr.inc.filter(k=>k!==d.acc);add(fr.list,d.acc);const t=th(d.acc);t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.acc).n)}
   else if(d.dec){fr.inc=fr.inc.filter(k=>k!==d.dec);const t=th(d.dec);t.out=t.out.filter(o=>o.k!==M)}
-  else if(d.rm){if(confirm("Remove this friend?")){fr.list=fr.list.filter(k=>k!==d.rm);const t=th(d.rm);t.list=t.list.filter(k=>k!==M)}}
+  else if(d.rm){rmK=d.rm}else if(d.rmn){rmK=null}else if(d.rmy){rmK=null;unfriend(d.rmy)}
   else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
-$("xdb").addEventListener("input",e=>{if(e.target.id==="fq"){fq=e.target.value;const v=fq;rFR($("xdb"));const i=$("fq");i.focus();i.setSelectionRange(v.length,v.length)}});
+$("xdb").addEventListener("input",e=>{if(e.target.id==="fq"){fq=e.target.value;rFR($("xdb"))}});
 function badge(){const n=me()?U().fr.inc.length:0,c=unreadN();$("xfb").textContent="👥 Friends"+(n?` (${n})`:"")+(c?` 💬${c}`:"")}
 
 /* ---------- stats ---------- */
@@ -1616,7 +1636,21 @@ const clearT=()=>{if(D){D.tm.forEach(clearTimeout);clearInterval(D.iv);clearInte
 const mult=s=>1+Math.min(s,4)*.5;
 const ptsOf=(ok,t,st)=>ok?Math.round((100+(LIM-t)/LIM*60)*mult(st)):0;
 function scoreOf(mr){let sc=0,st=0,best=0;mr.forEach(r=>{if(r.ok){sc+=ptsOf(true,r.t,st);st++;best=Math.max(best,st)}else st=0});return{sc,best}}
-const mkQs=()=>shuffle(vocabulary.slice()).slice(0,ROUNDS).map(v=>{const o=shuffle([v[0],...shuffle(vocabulary.filter(x=>x!==v)).slice(0,3).map(x=>x[0])]);return{d:v[1],o,a:o.indexOf(v[0])}});
+/* duel questions: a mix of every kind of question on the site */
+const dq4=(right,pool)=>{const o=shuffle([right,...shuffle(pool.filter(x=>x!==right)).slice(0,3)]);return{o,a:o.indexOf(right)}};
+const flat=ts=>ts.map(t=>t.w).join(" ").replace(/ ([,.])/g,"$1");
+const DQ={
+  vocab:()=>{const v=rand(vocabulary);return{t:"Vocabulary",d:v[1],...dq4(v[0],vocabulary.map(x=>x[0]))}},
+  fill:()=>{const w=rand(vocabulary)[0];if(!FRAMES[w])return DQ.vocab();const n=rand(NAMES);let m=rand(NAMES);while(m===n)m=rand(NAMES);
+    const text=rand(FRAMES[w]).replaceAll("{n}",n).replaceAll("{m}",m).replaceAll("{p}",rand(PLACES)).replaceAll("{t}",rand(TIMES)).replace("___","_____");
+    return{t:"Drop the Word",d:text,...dq4(w,vocabulary.map(x=>x[0]))}},
+  pos:()=>{const ts=posSentence(),c=ts.filter(t=>t.g!=="x"&&/[A-Za-z]/.test(t.w)),t=rand(c),right=TAGS[t.g];
+    return{t:"Parts of Speech",d:`“${flat(ts)}” — What part of speech is “${t.w}”?`,...dq4(right,Object.values(TAGS))}},
+  types:()=>{const ty=rand(["Simple","Compound","Complex","Compound-Complex"]);return{t:"Sentence Types",d:makeType(ty),...dq4(ty,["Simple","Compound","Complex","Compound-Complex"])}},
+  errors:()=>{const ty=rand(["Fragment","Run-on","Comma Splice","Correct Sentence"]);return{t:"Sentence Errors",d:makeError(ty),...dq4(ty,["Fragment","Run-on","Comma Splice","Correct Sentence"])}}
+};
+const mkQs=()=>{const ks=Object.keys(DQ),order=[];while(order.length<ROUNDS)order.push(...shuffle(ks.slice()));
+  return order.slice(0,ROUNDS).map(k=>DQ[k]())};
 const newD=x=>({i:0,sc:0,os:0,st:0,ost:0,best:0,mr:[],or:[],tm:[],phase:"lobby",...x});
 function countdown(){const d=D;d.msg="Get ready…";[3,2,1].forEach((n,i)=>d.tm.push(setTimeout(()=>{d.msg=String(n);drawDuel()},i*800)));d.tm.push(setTimeout(()=>{d.phase="play";ask()},2400))}
 /* --- bot --- */
@@ -1672,13 +1706,13 @@ function end(){const d=D;clearInterval(d.pv);d.phase="end";if(d.mode==="live")d.
 const avg=a=>a.length?(a.reduce((x,y)=>x+y.t,0)/a.length).toFixed(1)+"s":"–",accp=a=>a.length?Math.round(a.filter(x=>x.ok).length/ROUNDS*100)+"%":"–";
 function drawDuel(){const b=$("xduel"),d=D;
   if(!d){clean();const fl=U().fr.list,bl=botLv();
-    b.innerHTML=`<p class="eyebrow">1v1</p><h2>Study duels</h2><p class="muted">${ROUNDS} rounds of vocabulary. Faster answers score more and streaks build a combo up to ×3. Use keys 1–4 to answer.</p>
+    b.innerHTML=`<p class="eyebrow">1v1</p><h2>Study duels</h2><p class="muted">${ROUNDS} rounds mixing vocabulary, Drop the Word, parts of speech, sentence types and sentence errors. Faster answers score more and streaks build a combo up to ×3. Use keys 1–4 to answer.</p>
     <h3>🤖 Bot battles</h3><p class="muted">Beat a bot to unlock the next level. Higher levels are faster and more accurate, and give more XP.</p>
     <div class="tile-grid">${BOTS.map((x,i)=>`<button class="tile" data-bot="${i}" ${i>bl?"disabled":""}><h3>${x[1]} Level ${i+1}: ${x[0]}</h3><p>${i>bl?"🔒 Beat level "+i+" to unlock":i<bl?"✅ Beaten · play again":"⚔️ Ready to fight"}</p></button>`).join("")}</div>
     <h3 style="margin-top:24px">🧑‍🤝‍🧑 Duel a friend (live)</h3><p class="muted">Your friend gets an invite and you both answer the same questions at the same time. They need to be online.</p>`+
     (!CLOUD_ON?`<p class="muted">Live duels need the online server to be set up.</p>`:fl.length?`<div class="tile-grid">${fl.map(k=>{const p=P2(k),on=stOf(p)==="online";return`<button class="tile" data-duel="${k}" ${on?"":"disabled"}><h3>${who(p)}</h3><p>${on?"🟢 Online · challenge them":"Offline right now"}</p></button>`}).join("")}</div>`:`<p>Add a friend first (they need an account on this site).</p><button id="xof">Open Friends</button>`);return}
   if(d.phase==="lobby"){b.innerHTML=`<div class="center"><p class="eyebrow">Duel lobby</p><h2>You vs ${esc(d.p.n)}</h2><div class="dq">${esc(d.msg)}</div><button class="gray" data-quit="1">Cancel</button></div>`;return}
-  if(d.phase==="play"){const Q=d.qs[d.i];b.innerHTML=`<p class="eyebrow">Round ${d.i+1} of ${ROUNDS}${d.mode==="live"?" · live":""}</p><div class="dscore"><div><span class="muted">You</span><br><b>${d.sc}</b> ${d.st>1?`<span class="combo">×${mult(d.st).toFixed(1)} combo</span>`:""}</div><div><span class="muted">${esc(d.p.n)}</span><br><b>${d.os}</b> ${d.orev?(d.o.ok?"✓":"✗"):d.oans?"<span class='muted'>answered</span>":"<span class='muted'>thinking…</span>"}</div></div><div class="tbar"><i style="transform:scaleX(${d.left/LIM})"></i></div><div class="dq">${esc(Q.d)}</div>${Q.o.map((o,i)=>`<button class="option ${d.ans!==null?(i===Q.a?"correct":i===d.ans?"incorrect":""):""}" data-a="${i}" ${d.ans!==null?"disabled":""}><b>${i+1}</b> ${esc(o)}</button>`).join("")}${d.ans!==null&&d.mode==="live"&&!d.adv?`<p class="muted center">Waiting for ${esc(d.p.n)}…</p>`:""}${d.mode==="live"?`<p class="center"><button class="gray" data-quit="1">Leave duel</button></p>`:""}`;return}
+  if(d.phase==="play"){const Q=d.qs[d.i];b.innerHTML=`<p class="eyebrow">Round ${d.i+1} of ${ROUNDS}${Q.t?" · "+esc(Q.t):""}${d.mode==="live"?" · live":""}</p><div class="dscore"><div><span class="muted">You</span><br><b>${d.sc}</b> ${d.st>1?`<span class="combo">×${mult(d.st).toFixed(1)} combo</span>`:""}</div><div><span class="muted">${esc(d.p.n)}</span><br><b>${d.os}</b> ${d.orev?(d.o.ok?"✓":"✗"):d.oans?"<span class='muted'>answered</span>":"<span class='muted'>thinking…</span>"}</div></div><div class="tbar"><i style="transform:scaleX(${d.left/LIM})"></i></div><div class="dq">${esc(Q.d)}</div>${Q.o.map((o,i)=>`<button class="option ${d.ans!==null?(i===Q.a?"correct":i===d.ans?"incorrect":""):""}" data-a="${i}" ${d.ans!==null?"disabled":""}><b>${i+1}</b> ${esc(o)}</button>`).join("")}${d.ans!==null&&d.mode==="live"&&!d.adv?`<p class="muted center">Waiting for ${esc(d.p.n)}…</p>`:""}${d.mode==="live"?`<p class="center"><button class="gray" data-quit="1">Leave duel</button></p>`:""}`;return}
   const r=[["Score",d.sc,d.os],["Accuracy",accp(d.mr),accp(d.or)],["Avg speed",avg(d.mr),avg(d.or)],["Best combo",d.best,scoreOf(d.or).best||"–"],["XP earned","+"+d.xp,"–"]];
   b.innerHTML=`<div class="center"><p class="eyebrow">Match result</p><h2>${d.w==="win"?"🏆 You won!":d.w==="tie"?"🤝 It's a tie":"💪 Good fight!"}</h2>${d.unlocked?`<p><b>🔓 Level ${d.lv+2} unlocked: ${BOTS[d.lv+1][1]} ${BOTS[d.lv+1][0]}</b></p>`:""}</div><table><tr><th></th><th>You</th><th>${esc(d.p.n)}</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join("")}</table><p class="center"><button data-rematch="1">Rematch</button>${d.unlocked?`<button data-next="1">Next level ▶</button>`:""}<button class="gray" data-quit="1">Back to lobby</button></p>`}
 $("xduel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
@@ -1736,7 +1770,7 @@ function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users)
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
 $("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.pf){pf=d.pf;return drawPeople()}
-  if(d.padd&&okF(d.padd)){fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);toast("Request sent to "+P2(d.padd).n)}
+  if(d.padd&&okF(d.padd)){if(!fr.out.some(o=>o.k===d.padd))fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);toast("Request sent to "+P2(d.padd).n)}
   else if(d.pacc){fr.inc=fr.inc.filter(k=>k!==d.pacc);add(fr.list,d.pacc);const t=U(d.pacc).fr;t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.pacc).n)}
   else if(d.duel){show("xduel");return startDuel(d.duel)}else return;S();plist();badge()});
 $("xpeople").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;plist()}});
@@ -1828,7 +1862,7 @@ async function syncSelf(m){m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.c
   if(ch){save();S();try{drawCourse();showStats()}catch(_){}refresh()}}
 
 /* ---------- quick chat (preset phrases + a number only, no free text) ---------- */
-const QC=["You wanna duel?","GG","What did you get on the test?","sure","nope","Good luck!","Rematch?","Nice one!","lol","Thanks!","Let's study","Ready?","Not right now","Be right back"],NUMRE=/^\d{1,3}(\.\d)?$/;
+const QC=["You wanna duel?","GG","What did you get on the test?","sure","nope","Good luck!","Rematch?","Nice one!","lol","Thanks!","Let's study","Ready?","Not right now","Be right back","I don't know","I'm not sure","Can you help me?","Yes","No","Maybe","That was a hard one","So close!","Good game!","Sorry!","Haha","Wait for me","Let's duel again","I'm studying right now","Can you explain it?","Thanks for the help!","See you in class","Almost had it!","Nice try!","Hold on a sec"],NUMRE=/^\d{1,3}(\.\d)?$/;
 let CH=null,inbox={},toasted={},tFirst=false;
 const pid=k=>[enc(db.current),enc(k)].sort().join("~");
 const cTxt=m=>m&&Number.isInteger(m.p)&&QC[m.p]?QC[m.p]:m&&typeof m.n==="string"&&NUMRE.test(m.n)?m.n:null;
@@ -1859,7 +1893,7 @@ async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;
   try{const r=await cj("GET","inbox/"+enc(db.current)),map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);inbox={};
     for(const key in r||{}){const k=map[key],m=r[key];if(!k||!cTxt(m)||typeof m.t!=="number"||!U().fr.list.includes(k))continue;inbox[k]=m;
       if(toasted[k]!==m.t){const unseen=m.t>(csOf()[k]||0),open=CH&&fn===rChat&&CH.k===k;if(tFirst&&unseen&&!open)toast("💬 "+P2(k).n+": "+cTxt(m));toasted[k]=m.t;if(open)pollChat()}}
-    tFirst=true;badge();if(fn&&$("xdt")&&$("xdt").textContent==="Friends")redraw()}catch(e){}}
+    tFirst=true;badge();if(fn===rFR)redraw()}catch(e){}}
 const _lf=$("loginForm").onsubmit;
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();$("authError").textContent="";return _lf(e)};
 const _sv=save;save=function(){_sv();cloudDirty()};
