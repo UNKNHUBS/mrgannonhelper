@@ -493,7 +493,7 @@ const CATS={vocab:["Vocabulary Quiz",24],fill:["Drop the Word",10],pos:["Parts o
 
 /* ---------- SAVING ---------- */
 /* RESET: bump RESET_EPOCH to log everyone out and wipe all data (this device and the cloud) */
-const RESET_EPOCH=1;
+const RESET_EPOCH=2;
 try{if(localStorage.getItem("gannonEpoch")!==String(RESET_EPOCH)){["gannonHelper.v2","gannonHelper.v2.bak","gannonPlus.v1"].forEach(k=>localStorage.removeItem(k));localStorage.setItem("gannonEpoch",String(RESET_EPOCH))}}catch(_){}
 const KEY="gannonHelper.v2";
 let canSave=true, db={users:{},current:null,light:false};
