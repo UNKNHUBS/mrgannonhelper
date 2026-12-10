@@ -330,7 +330,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <option value="sakura">🌸 Cherry Blossom</option><option value="ocean">🌊 Ocean</option><option value="sunset">🌇 Sunset</option><option value="midnight">🌙 Midnight</option>
   </select>
 </header>
-<div id="guestBar" role="note">👤 <b>Guest mode.</b> Progress saves on this device only. Leaderboard, profile, friends, duels and People need an account. <button class="text-link" id="guestUp" type="button">Create an account</button></div>
+<div id="guestBar" role="note">👤 <b>Guest mode.</b> Progress saves on this device only. Leaderboard, profile, friends and duels need an account. You can look at People, but not add anyone. <button class="text-link" id="guestPeople" type="button">🌐 See who's online</button> · <button class="text-link" id="guestUp" type="button">Create an account</button></div>
 <div class="shell">
 <aside aria-label="Course">
   <h3 style="margin:0">English Study Course</h3>
@@ -358,7 +358,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   </form>
   <div class="guestbox"><div class="or"><span>or</span></div>
     <button type="button" class="gray" id="guestBtn">Continue without an account</button>
-    <p class="muted">Guests can study, but some features are limited: no leaderboard, profile, friends, duels or People list, and progress is saved only on this device.</p></div>
+    <p class="muted">Guests can study, but some features are limited: no leaderboard, profile, friends or duels (you can browse the People list, read-only), and progress is saved only on this device.</p></div>
   <p id="authError" role="alert"></p>
   <button class="text-link" id="authSwitch">New here? Create an account</button>
   <button class="text-link" id="forgotButton">Forgot password?</button>
@@ -1399,7 +1399,8 @@ const BOOKS=[{t:"Things Fall Apart: Study Companion",ch:[
 {t:"Grammar Handbook",ch:[
 ["Sentence Types","A simple sentence has one independent clause. A compound sentence joins two or more independent clauses. A complex sentence adds a dependent clause to one independent clause.\nA compound-complex sentence has two or more independent clauses and at least one dependent clause."],
 ["Sentence Errors","A fragment is not a complete thought. A run-on joins two complete sentences with no punctuation. A comma splice joins them with only a comma.\nFix errors with a period, a semicolon, or a comma plus a conjunction."],
-["Parts of Speech","Nouns name people, places, things, or ideas. Pronouns stand in for nouns. Verbs show action or state. Adjectives describe nouns; in this class the articles the, a, and an count as adjectives.\nAdverbs describe verbs, adjectives, or other adverbs. Prepositions show relationships, and conjunctions join words or clauses."]]}];
+["Parts of Speech","Nouns name people, places, things, or ideas. Pronouns stand in for nouns. Verbs show action or state. Adjectives describe nouns; in this class the articles the, a, and an count as adjectives.\nAdverbs describe verbs, adjectives, or other adverbs. Prepositions show relationships, and conjunctions join words or clauses."]]},
+{t:"Things Fall Apart: Full Text (Scribd)",embed:"https://www.scribd.com/embeds/815442887/content?start_page=1&view_mode=scroll&show_recommendations=false",ch:[["Full text",""]]}];
 
 /* ---------- people (real accounts on this browser) ---------- */
 const mastOf=u=>Math.round(Object.values(u.skills||{}).reduce((a,b)=>a+b,0)/((vocabulary.length+15)*4)*100);
@@ -1468,17 +1469,31 @@ const pg=n=>{const s=document.createElement("section");s.id=n;s.className="panel
 const frac=()=>{const w=$("rwrap");if(!w)return 0;const r=w.getBoundingClientRect(),m=r.height-innerHeight+100;return m<=0?1:Math.min(1,Math.max(0,-r.top/m))};
 function applyRS(){const R=U().rd,w=$("rwrap");if(!w)return;w.className="rw r-"+R.th;w.style.setProperty("--rf",FONTS[R.font]);w.style.setProperty("--rs",R.size+"px");w.style.setProperty("--rl",R.lh);
   document.querySelectorAll("#rpop [data-f],#rpop [data-th]").forEach(b=>b.classList.toggle("on",b.dataset.f===R.font||b.dataset.th===R.th))}
+const sUrl=(b,pg)=>b.embed.replace("view_mode=scroll","view_mode=slideshow").replace(/start_page=\d+/,"start_page="+pg);
+const embedHtml=b=>{const R=U().rd,pg=R.pg||1;requestAnimationFrame(applyZ);return`<div class="chead" style="align-items:center;flex-wrap:wrap"><span><button class="gray" data-sz="-1" aria-label="Zoom out">−</button> <b id="szl">${R.z||100}%</b> <button class="gray" data-sz="1" aria-label="Zoom in">+</button> <button class="gray" data-sz="0">Reset</button> <button class="gray" data-smv="1" id="smv">${R.mv?"✋ Move: ON":"👆 Turn pages"}</button></span><span>Page <input id="spg" type="number" min="1" value="${pg}" style="width:72px"> <button data-sgo="1">Go</button></span></div><div id="sfw" style="overflow:auto;height:74vh;max-width:100%;border:1px solid var(--border);border-radius:12px;background:#bbb"><div id="sfi" style="position:relative;margin:0 auto"><iframe id="sfr" src="${sUrl(b,pg)}" title="Things Fall Apart full text" style="border:0;display:block;background:#fff;transform-origin:0 0" allowfullscreen></iframe><div id="sov" style="position:absolute;inset:0;z-index:2;cursor:grab;touch-action:none;display:${R.mv?"block":"none"}"></div></div></div><p class="muted center"><small>Zoom in, then use <b>Move</b> and drag to look around. Switch back to <b>Turn pages</b> to use the page arrows. If the box stays blank, Scribd is blocked on your browser or network.</small></p>`};
+function applyZ(){const R=U().rd,w=$("sfw"),f=$("sfr"),i=$("sfi");if(!w||!f)return;const z=(R.z||100)/100,W=w.clientWidth,H=w.clientHeight,ow=i.offsetWidth||W,oh=i.offsetHeight||H,rx=(w.scrollLeft+W/2)/ow,ry=(w.scrollTop+H/2)/oh;
+  f.style.width=W+"px";f.style.height=H+"px";f.style.transform=`scale(${z})`;i.style.width=W*z+"px";i.style.height=H*z+"px";$("szl").textContent=Math.round(z*100)+"%";
+  w.scrollLeft=rx*W*z-W/2;w.scrollTop=ry*H*z-H/2}
+addEventListener("resize",()=>{if($("sfr"))applyZ()});
+let pan=null;const xr=$("xreader");
+xr.addEventListener("pointerdown",e=>{if(e.target.id!=="sov")return;const w=$("sfw");pan={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop};e.target.setPointerCapture(e.pointerId);e.target.style.cursor="grabbing"});
+xr.addEventListener("pointermove",e=>{if(!pan)return;const w=$("sfw");w.scrollLeft=pan.l-(e.clientX-pan.x);w.scrollTop=pan.t-(e.clientY-pan.y)});
+["pointerup","pointercancel"].forEach(t=>xr.addEventListener(t,()=>{pan=null;const o=$("sov");if(o)o.style.cursor="grab"}));
+xr.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const R=U().rd,f=$("sfr");if(!f)return;
+  if(b.dataset.sz!==undefined){const d=+b.dataset.sz;R.z=d===0?100:Math.min(300,Math.max(50,(R.z||100)+d*25));if(d>0&&!R.mv){R.mv=1;$("sov").style.display="block";$("smv").textContent="✋ Move: ON"}applyZ();S()}
+  else if(b.dataset.smv){R.mv=R.mv?0:1;$("sov").style.display=R.mv?"block":"none";b.textContent=R.mv?"✋ Move: ON":"👆 Turn pages";S()}
+  else if(b.dataset.sgo){const n=Math.max(1,parseInt($("spg").value)||1);R.pg=n;f.src=sUrl(BOOKS[R.b],n);S()}});
 function drawReader(){const R=U().rd,bk=BOOKS[R.b],ch=bk.ch[R.c],open=!$("rpop")?.classList.contains("hidden");
   $("xreader").innerHTML=`<div id="rwrap" class="rw"><div class="rbar"><select id="rb" aria-label="Book">${BOOKS.map((b,i)=>`<option value="${i}" ${i===R.b?"selected":""}>${esc(b.t)}</option>`).join("")}</select><select id="rc" aria-label="Chapter">${bk.ch.map((c,i)=>`<option value="${i}" ${i===R.c?"selected":""}>${i+1}. ${esc(c[0])}</option>`).join("")}</select><button class="gray" id="rset" aria-label="Reading settings">Aa</button></div>
   <div id="rpop" class="rpop ${open?"":"hidden"}"><div>${["serif","sans","mono"].map(f=>`<button data-f="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}${["light","sepia","dark"].map(t=>`<button data-th="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
   <label>Size <input type="range" id="rs" min="14" max="30" value="${R.size}"></label><label>Spacing <input type="range" id="rl" min="12" max="24" value="${R.lh*10}"></label></div>
-  <div class="rprog" id="rprog"><i></i></div><article id="rbody" data-hl="r:${R.b}:${R.c}"><h2>${esc(ch[0])}</h2>${ch[1].split("\n").map(p=>`<p>${esc(p)}</p>`).join("")}</article>
+  <div class="rprog" id="rprog"><i></i></div><article id="rbody" data-hl="r:${R.b}:${R.c}"><h2>${esc(ch[0])}</h2>${bk.embed?embedHtml(bk):ch[1].split("\n").map(p=>`<p>${esc(p)}</p>`).join("")}</article>
   <div class="rnav"><button class="gray" id="rprev">← Previous</button><span class="muted" id="rpct"></span><button id="rnext">Next →</button></div></div>`;
   applyRS();paint($("rbody"));
   requestAnimationFrame(()=>{const w=$("rwrap"),m=Math.max(0,w.offsetHeight-innerHeight+100);scrollTo(0,w.getBoundingClientRect().top+scrollY+(R.pos[R.b+":"+R.c]||0)*m);upd()})}
 function upd(){const R=U().rd,n=BOOKS[R.b].ch.length,f=frac(),k=R.b+":"+R.c;if(!$("rprog"))return;
   q("#rprog i").style.setProperty("--p",((R.c+f)/n).toFixed(3));$("rpct").textContent=Math.round((R.c+f)/n*100)+"% of book";R.pos[k]=f;
-  if(f>.96&&!R.done[k]){R.done[k]=1;bump(2);toast("Chapter complete 🎉")}S()}
+  if(f>.96&&!R.done[k]&&!BOOKS[R.b].embed){R.done[k]=1;bump(2);toast("Chapter complete 🎉")}S()}
 let st;addEventListener("scroll",()=>{if(me()?.page==="xreader"){clearTimeout(st);st=setTimeout(upd,150)}},{passive:true});
 function chap(d){const R=U().rd,nc=R.c+d;if(nc<0||nc>=BOOKS[R.b].ch.length)return toast(d>0?"You've reached the end of this book":"This is the first chapter");R.c=nc;S();drawReader()}
 $("xreader").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const R=U().rd;
@@ -1640,9 +1655,9 @@ const rel=k=>k===db.current?"me":!okF(k)?"same":U().fr.list.includes(k)?"friend"
 function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users).map(P2),on=all.filter(p=>stOf(p)==="online").length,t=pq.toLowerCase();
   $("pcount").innerHTML=`<b>${all.length}</b> accounts · <b style="color:#16A34A">${on}</b> online · <b>${all.length-on}</b> offline`;
   const list=all.filter(p=>(pf==="all"||stOf(p)===pf)&&(!t||(p.n+" "+p.email+" "+p.sec).toLowerCase().includes(t))).sort((a,b)=>(stOf(b)==="online")-(stOf(a)==="online")||a.n.localeCompare(b.n));
-  L.innerHTML=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`}[rel(p.k)];return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}</div>`}).join(""):`<p class="muted">No accounts match.</p>`}
+  L.innerHTML=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}</div>`}).join(""):`<p class="muted">No accounts match.</p>`}
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
-$("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
+$("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.pf){pf=d.pf;return drawPeople()}
   if(d.padd&&okF(d.padd)){fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);toast("Request sent to "+P2(d.padd).n)}
   else if(d.pacc){fr.inc=fr.inc.filter(k=>k!==d.pacc);add(fr.list,d.pacc);const t=U(d.pacc).fr;t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.pacc).n)}
@@ -1655,10 +1670,10 @@ $("logout").addEventListener("click",()=>{goOff();if(me())U().off=true},true);
 
 /* ---------- wiring ---------- */
 const nav=q(".topnav"),cr=q("[data-go=credits]");
-[["📖 Reader",()=>show("xreader")],["📊 Stats",()=>show("xdash")],["⚔️ Duels",()=>show("xduel")],["🌐 People",()=>show("xpeople")],["👥 Friends",openFR,"xfb"],["🖍 Highlights",openHL],["📜 Rules",()=>show("xterms")]].forEach(([t,f,id])=>{const b=el("button","text-link signedin"+(/People|Friends|Duels/.test(t)?" noguest":""),t);if(id)b.id=id;b.onclick=f;nav.insertBefore(b,cr)});
+[["📖 Reader",()=>show("xreader")],["📊 Stats",()=>show("xdash")],["⚔️ Duels",()=>show("xduel")],["🌐 People",()=>show("xpeople")],["👥 Friends",openFR,"xfb"],["🖍 Highlights",openHL],["📜 Rules",()=>show("xterms")]].forEach(([t,f,id])=>{const b=el("button","text-link signedin"+(/Friends|Duels/.test(t)?" noguest":""),t);if(id)b.id=id;b.onclick=f;nav.insertBefore(b,cr)});
 const _s=show;
 show=function(p){if(D&&p!=="xduel"){clearT();D=null}_s(p);if(!me())return;closeDr();({xreader:drawReader,xdash:drawDash,xduel:drawDuel,xpeople:drawPeople,notes:()=>paint($("notes"))}[p]||(()=>{}))();badge();document.querySelectorAll(".skills .skill").forEach((s,i)=>s.style.animationDelay=Math.min(i*22,700)+"ms");if(p==="xdash")document.querySelectorAll(".kpi b").forEach(countUp);tosCheck()};
-addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"pfd".includes(e.key))||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest("input,textarea,select,dialog")))return;const k=e.key,pg=me().page;
+addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.key))||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest("input,textarea,select,dialog")))return;const k=e.key,pg=me().page;
   if(k==="Escape")return closeDr();
   if(D&&D.phase==="play"&&pg==="xduel"&&/^[1-4]$/.test(k))return ans(+k-1);
   if(pg==="xreader"&&(k==="ArrowRight"||k==="ArrowLeft"))return chap(k==="ArrowRight"?1:-1);
@@ -1705,11 +1720,11 @@ function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cp
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
       const o=P[k]||{};P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
     save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
-async function cloudTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;const m=db.current;
-  try{if(!await epochCheck())return;await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
+async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
+  try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
     const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
-    for(const key in fr||{}){const k=map[key];if(!k)continue;let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
+    for(const key in (m===GUEST?{}:fr||{})){const k=map[key];if(!k)continue;let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
       if(sent.f[k]!==undefined&&frOf(k)!==sent.f[k])continue;   /* unsynced local change: keep it */
       if(sent.f[k]===undefined&&frOf(k)!==JSON.stringify({list:[],out:[],inc:[]}))continue;
       U(k).fr={list:f.list||[],out:f.out||[],inc:f.inc||[]};sent.f[k]=frOf(k)}
@@ -1769,9 +1784,9 @@ async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;
 const _lf=$("loginForm").onsubmit;
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();$("authError").textContent="";return _lf(e)};
 const _sv=save;save=function(){_sv();cloudDirty()};
-const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&db.current!==GUEST&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
+const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
 const _sg=show;show=function(p){const g=db.current===GUEST;
-  if(g&&["board","profile","xpeople","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
+  if(g&&["board","profile","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
   _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
 const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
@@ -1780,6 +1795,7 @@ if(CLOUD_ON){const st=()=>{if(me()&&db.current!==GUEST&&!document.hidden)syncSel
   setInterval(st,7000);setInterval(chatTick,3000);setInterval(pollChat,2500);addEventListener("focus",st);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ctimer){clearTimeout(ctimer);ctimer=0}cloudPush()}else{st();cloudTick();chatTick()}});
   chip.onclick=async()=>{chip.textContent="☁ Syncing…";await cloudPush();await syncSelf().catch(()=>{});await cloudPull();await cloudTick();if(chip.textContent.includes("Syncing"))setChip("ok")}}
+$("guestPeople").onclick=()=>show("xpeople");
 if(me()){show(me().page||"home");tosCheck()}
 })();
 </script>
