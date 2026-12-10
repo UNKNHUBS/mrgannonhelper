@@ -349,7 +349,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <p class="explanation">This is a class study site, <b>not Google</b>. Make a new password just for this site. <b>Never type your school Google password here.</b></p>
   <form id="loginForm">
     <input id="idInput" class="wide" placeholder="School email or display name" autocomplete="username">
-    <input id="emailInput" class="wide signup hidden" placeholder="School Gmail address" autocomplete="email">
+    <input id="emailInput" class="wide signup hidden" placeholder="Email (@philasd.org or @gmail.com)" autocomplete="email">
     <input id="userInput" class="wide signup hidden" maxlength="20" placeholder="Display name (spaces allowed)" autocomplete="off">
     <select id="sectionInput" class="wide signup hidden"><option value="">Section</option><option>211</option><option>212</option><option>213</option></select>
     <input id="passInput" class="wide" type="password" placeholder="Site password (not your Google one)">
@@ -361,6 +361,7 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
     <p class="muted">Guests can study, but some features are limited: no leaderboard, profile, friends or duels (you can browse the People list, read-only), and progress is saved only on this device.</p></div>
   <p id="authError" role="alert"></p>
   <button class="text-link" id="authSwitch">New here? Create an account</button>
+  <button class="text-link" id="teacherSwitch" type="button">🎓 Teacher login</button>
   <button class="text-link" id="forgotButton">Forgot password?</button>
   <div id="forgotBox" class="explanation hidden">
     <p><b>Password reset</b><br>1. Type your email or display name and get a request code.<br>2. Email the code to <a id="mailLink" href="mailto:tylerliao20@gmail.com">tylerliao20@gmail.com</a>.<br>3. Paste the reset code you get back and pick a new password.</p>
@@ -421,11 +422,13 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <h2>🛠 Admin Panel</h2>
   <div id="adminLock"><p>Choose your admin key file to unlock.</p><input type="file" id="keyInput" accept=".json"></div>
   <div id="adminTools" class="hidden">
+    <div id="adminReset"><h3>Teacher account</h3>
+    <p class="muted">Mr. Gannon signs in with his Firebase login. Manage his password in the Firebase console under Authentication → Users.</p>
     <h3>Reset code for another device</h3>
     <p>Only send the code to the school email on that account.</p>
     <input id="requestInput" class="wide" placeholder="Paste their request code">
     <button id="makeCode">Make Reset Code</button>
-    <p id="codeFor"></p><p class="code hidden" id="codeOut"></p>
+    <p id="codeFor"></p><p class="code hidden" id="codeOut"></p></div>
     <h3>Accounts on this device</h3>
     <div class="table-wrap" id="adminTable"></div>
   </div>
@@ -484,6 +487,8 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <h1>Mr. Gannon Test Helper</h1>
   <h3>Created by</h3>
   <ul class="credits"><li>Tyler Liao · Section 211</li><li>Vakhob Egamov · Section 212</li></ul>
+  <h3>Helper</h3>
+  <ul class="credits"><li>Amy</li></ul>
   <h3>Why we made this site</h3>
   <p class="explanation">We built this site to help Mr. Gannon's students. It puts vocabulary, grammar and reading practice for his class in one place, so you can study, track your progress, and learn together with your classmates.</p>
   <p><button class="gray" id="rulesLink">Rules &amp; Terms of Use</button></p>
@@ -556,7 +561,7 @@ const PAGES=["login","home","preview","progress","profile","admin","cards","note
 let timer=null;
 function show(page){
   if(!me())page="login";
-  if(page==="admin"&&!isAdmin())page="home";
+  if(page==="admin"&&!isAdmin()&&!isTeacher())page="home";
   if(page!=="round"){clearInterval(timer);round=null;}
   PAGES.forEach(p=>$(p).classList.toggle("hidden",p!==page));
   if(me()){me().page=page;save();}
@@ -569,7 +574,7 @@ function show(page){
   if(page==="profile")drawProfile();
   if(page==="admin")drawAdmin();
   if(page==="home"){$("welcome").textContent=`Welcome, ${nameOf(me())}!`;markResume();}
-  applyTheme();$("adminLink").classList.toggle("hidden",!isAdmin());
+  applyTheme();$("adminLink").classList.toggle("hidden",!isAdmin()&&!isTeacher());$("adminLink").textContent=isTeacher()?"Teacher":"Admin";
   showStats();window.scrollTo(0,0);
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -582,9 +587,15 @@ function markResume(){
 }
 
 /* ---------- ACCOUNTS ---------- */
-let signingUp=false;
+let signingUp=false,teacherMode=false;
+function setTeacher(on){teacherMode=on;signingUp=false;$("loginForm").reset();$("authError").textContent="";
+  document.querySelectorAll(".signup").forEach(x=>x.classList.add("hidden"));$("idInput").classList.remove("hidden");
+  ["authSwitch","forgotButton"].forEach(i=>$(i).classList.toggle("hidden",on));$("forgotBox").classList.add("hidden");document.querySelector(".guestbox").classList.toggle("hidden",on);
+  $("idInput").placeholder=on?"Teacher email":"School email or display name";$("passInput").placeholder=on?"Teacher password":"Site password (not your Google one)";
+  $("authTitle").textContent=on?"🎓 Teacher Sign In":"Sign In";$("authButton").textContent=on?"Teacher Sign In":"Sign In";$("authSwitch").textContent="New here? Create an account";$("teacherSwitch").textContent=on?"← Back to student login":"🎓 Teacher login"}
+$("teacherSwitch").onclick=()=>setTeacher(!teacherMode);
 function setMode(up){
-  signingUp=up;$("loginForm").reset();$("authError").textContent="";
+  setTeacher(false);signingUp=up;$("loginForm").reset();$("authError").textContent="";
   document.querySelectorAll(".signup").forEach(x=>x.classList.toggle("hidden",!up));
   $("idInput").classList.toggle("hidden",up);
   $("authTitle").textContent=up?"Create Account":"Sign In";
@@ -605,18 +616,25 @@ $("loginForm").onsubmit=async e=>{
   const password=$("passInput").value;
   if(!window.crypto?.subtle)return fail("Open this site as a file or with https to sign in.");
   if(!signingUp){
-    const key=findUser($("idInput").value.trim().toLowerCase()),u=db.users[key];
+    const idv=$("idInput").value.trim().toLowerCase();
+    if(teacherMode){if(idv!==TEACHER_EMAIL)return fail("That isn't the teacher email.");const er=await teacherLogin(password);if(er)return fail(er);db.current=TEACHER_EMAIL}
+    else if(idv===TEACHER_EMAIL)return fail("Teachers: use the Teacher login link below.");
+    else{const key=findUser($("idInput").value.trim().toLowerCase()),u=db.users[key];
     if(!u||await scramble(password,u.salt)!==u.hash)return fail("Wrong email/display name or password.");
-    db.current=key;
+    db.current=key}
   }else{
     const email=$("emailInput").value.trim().toLowerCase(),username=$("userInput").value.trim().replace(/\s+/g," "),section=$("sectionInput").value;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Enter your full school email address.");
+    if(!/@(philasd\.org|gmail\.com)$/.test(email))return fail("Only @philasd.org or @gmail.com emails can sign up.");
+    if(email===TEACHER_EMAIL)return fail("That email is reserved for the teacher account.");
     if(username.length<3||username.length>20||!/^[A-Za-z0-9_.]+( [A-Za-z0-9_.]+)*$/.test(username))return fail("Display name: 3 to 20 characters. Letters, numbers, dots, underscores and single spaces.");
     {const bn=badName(username);if(bn)return fail(bn)}
     if(!section)return fail("Pick your section.");
     if(password.length<6)return fail("Password needs at least 6 characters.");
     if(password!==$("pass2Input").value)return fail("Passwords do not match.");
     if(findUser(email)||findUser(username.toLowerCase()))return fail("That email or display name already has an account here.");
+    {let L=[];try{L=JSON.parse(localStorage.getItem("xsu")||"[]").filter(t=>Date.now()-t<36e5)}catch(_){}
+     if(L.length>=3)return fail("Too many new accounts from this device. Try again in an hour.");L.push(Date.now());try{localStorage.setItem("xsu",JSON.stringify(L))}catch(_){}}
     const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await scramble(password,salt);
     const old=section+":"+username.toLowerCase();   /* keeps progress from the earlier version */
     db.users[email]={...blank(),...db.users[old],email,username,section,salt,hash,page:"home"};
@@ -658,7 +676,7 @@ $("themeSelect").onchange=e=>{db.theme=e.target.value;if(me())me().theme=db.them
 /* ---------- PROFILES ---------- */
 const NAME_FONTS={"Theme default":"","Pacifico":"cursive","Bangers":"fantasy","Press Start 2P":"monospace","Caveat":"cursive","Lobster":"cursive","Permanent Marker":"fantasy","Orbitron":"monospace","Playfair Display":"serif"};
 function nameTag(u){
-  const e=el("span","",nameOf(u));
+  const e=el("span","",nameOf(u));if(u.email===TEACHER_EMAIL)e.append(" (Teacher)");
   if(NAME_FONTS[u.nameFont])e.style.fontFamily=`'${u.nameFont}',${NAME_FONTS[u.nameFont]}`;
   return e;
 }
@@ -732,6 +750,20 @@ const bytes=t=>new TextEncoder().encode(t);
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const isAdmin=()=>me()?.email===ADMIN_EMAIL;
+const TEACHER_EMAIL="mjgannon@philasd.org",FB_KEY="AIzaSyBWMtTTAZsoCgItYnLVbXhfniAuVWiU4R8";
+let TA={rt:sessionStorage.getItem("xrt")||"",tok:"",exp:0};
+const isTeacher=()=>me()?.email===TEACHER_EMAIL&&!!TA.rt;
+if(db.current===TEACHER_EMAIL&&!TA.rt)db.current=null;   /* teacher must sign in again each browser session */
+async function teacherLogin(pw){
+  try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:TEACHER_EMAIL,password:pw,returnSecureToken:true})}),j=await r.json();
+    if(!r.ok){return /TOO_MANY/.test((j.error&&j.error.message)||"")?"Too many tries. Wait a few minutes.":"Wrong email/display name or password."}
+    if(String(j.email||"").toLowerCase()!==TEACHER_EMAIL)return"Wrong email/display name or password.";
+    TA={rt:j.refreshToken,tok:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000};sessionStorage.setItem("xrt",TA.rt);
+    let u=db.users[TEACHER_EMAIL];if(!u)u=db.users[TEACHER_EMAIL]={...blank(),email:TEACHER_EMAIL,username:"Mr. Gannon",section:"Teacher",page:"home"};
+    u.salt="x";u.hash="firebase";return""}catch(e){return"Couldn't reach the sign-in server. Check your connection."}}
+async function getTok(){if(!TA.rt)return"";if(Date.now()<TA.exp&&TA.tok)return TA.tok;
+  try{const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(TA.rt)}),j=await r.json();if(!r.ok)throw 0;
+    TA={rt:j.refresh_token,tok:j.id_token,exp:Date.now()+(+j.expires_in-60)*1000};sessionStorage.setItem("xrt",TA.rt);return TA.tok}catch(e){TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt");return""}}
 async function setPassword(u,password){u.salt=hex(crypto.getRandomValues(new Uint8Array(16)));u.hash=await scramble(password,u.salt);delete u.resetNonce;save();}
 $("forgotButton").onclick=()=>$("forgotBox").classList.toggle("hidden");
 $("requestButton").onclick=()=>{
@@ -775,12 +807,16 @@ $("makeCode").onclick=async()=>{
   }catch(err){$("adminMsg").textContent="That request code is not valid.";}
 };
 function drawAdmin(){
-  $("adminLock").classList.toggle("hidden",!!adminKey);
-  $("adminTools").classList.toggle("hidden",!adminKey);
+  const teach=isTeacher()&&!adminKey;
+  $("adminLock").classList.toggle("hidden",!!adminKey||teach);
+  $("adminTools").classList.toggle("hidden",!adminKey&&!teach);
+  $("adminReset").classList.toggle("hidden",teach);
   const box=$("adminTable");box.innerHTML="";
-  if(!adminKey)return;
+  if(!adminKey&&!teach)return;
+  const pushU=(k,u)=>{if(window.cloudPutUser)cloudPutUser(k).catch(()=>{})};
   const t=el("table");
   Object.entries(db.users).forEach(([key,u])=>{
+    if(teach&&(u.email===ADMIN_EMAIL||u.email===TEACHER_EMAIL||!u.hash))return;
     const tr=t.insertRow();
     const who=tr.insertCell();who.append(avatar(u),`${nameOf(u)} · ${u.section||""} · ${u.email||"old account"}`);
     const act=tr.insertCell();
@@ -789,15 +825,15 @@ function drawAdmin(){
       const p=prompt(`New password for ${nameOf(u)} (6+ characters)`);
       if(p===null)return;
       if(p.length<6)return alert("Too short.");
-      await setPassword(u,p);alert("Password changed.");
+      await setPassword(u,p);pushU(key,u);alert("Password changed.");
     });
-    add("Clear Profile",()=>{delete u.pfp;delete u.banner;delete u.bio;save();drawAdmin();showStats();});
-    add("Reset Scores",()=>{if(confirm(`Reset scores for ${nameOf(u)}?`)){u.totals={};u.best={};u.history=[];u.skills={};u.recent=[];save();}});
-    if(key!==db.current)add("Delete",()=>{if(confirm(`Delete ${nameOf(u)}? This cannot be undone.`)){delete db.users[key];save();drawAdmin();}});
+    add("Clear Profile",()=>{delete u.pfp;delete u.banner;delete u.bio;save();pushU(key,u);drawAdmin();showStats();});
+    add("Reset Scores",()=>{if(confirm(`Reset scores for ${nameOf(u)}?`)){u.totals={};u.best={};u.history=[];u.skills={};u.recent=[];save();pushU(key,u);}});
+    if(key!==db.current)add("Delete",()=>{if(confirm(`Delete ${nameOf(u)}? This cannot be undone.`)){delete db.users[key];save();drawAdmin();if(window.cloudDelUser)cloudDelUser(key).catch(()=>{});}});
   });
   box.appendChild(t);
 }
-$("logout").addEventListener("click",()=>{adminKey=null;});
+$("logout").addEventListener("click",()=>{adminKey=null;TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt")});
 
 /* ---------- VOCABULARY ---------- */
 const vocabulary=[
@@ -1717,7 +1753,7 @@ var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
 const CLOUD_URL="https://mrgannonhelper-default-rtdb.firebaseio.com";
 CLOUD_ON=!/YOUR-PROJECT/.test(CLOUD_URL);
 const enc=k=>String(k).replace(/[.#$\[\]\/]/g,c=>"_"+c.charCodeAt(0)+"_");
-const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:""),{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
 const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
 const usnap=u=>{const{upd,page,viewing,...r}=u;return JSON.stringify(r)};
@@ -1805,6 +1841,8 @@ $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.cb)openFR();else if(d.cduel){closeDr();show("xduel");startDuel(d.cduel)}});
 $("xdb").addEventListener("input",e=>{if(e.target.id==="cnum")e.target.value=e.target.value.replace(/[^\d.]/g,"")});
 $("xdb").addEventListener("keydown",e=>{if(e.target.id==="cnum"&&e.key==="Enter"){e.preventDefault();q("[data-cnum]").click()}});
+window.cloudDelUser=async k=>{if(!CLOUD_ON)return;await Promise.all(["users","plus","presence"].map(n=>cj("PUT",n+"/"+enc(k),null)))};
+window.cloudPutUser=async k=>{const u=db.users[k];if(!CLOUD_ON||!u)return;u.upd=Date.now();await cj("PUT","users/"+enc(k),{j:JSON.stringify(u)})};
 async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;
   try{const r=await cj("GET","inbox/"+enc(db.current)),map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);inbox={};
     for(const key in r||{}){const k=map[key],m=r[key];if(!k||!cTxt(m)||typeof m.t!=="number"||!U().fr.list.includes(k))continue;inbox[k]=m;
