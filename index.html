@@ -130,6 +130,42 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}tr.me{ba
  .panel{padding:18px}.actionbar{margin:20px -18px -8px;padding:10px 14px}.sentence{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.petal,.confetti{display:none}.correct,.shake{animation:none}aside{transition:none}}
+.lbh{margin:26px 0 10px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:22px auto 18px;max-width:560px}
+.pod{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;animation:podIn .5s ease both}
+.pod.p1{order:2}.pod.p2{order:1}.pod.p3{order:3}
+.pod.p2{animation-delay:.12s}.pod.p1{animation-delay:.02s}.pod.p3{animation-delay:.22s}
+@keyframes podIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.pod .crown{font-size:30px;height:34px;line-height:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.pod .pfp{width:56px!important;height:56px!important;font-size:22px;border:3px solid var(--medal,var(--border))}
+.pod.p1 .pfp{width:72px!important;height:72px!important;font-size:28px}
+.pod .pn{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;padding:0 4px}
+.pod .ps{font-size:12px;color:var(--muted)}
+.pod .pv{font-weight:700;font-size:15px;margin:2px 0 6px;color:var(--heading)}
+.pod .step{width:100%;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--medal),color-mix(in srgb,var(--medal) 55%,var(--panel)));display:flex;align-items:flex-start;justify-content:center;font:700 34px var(--head);color:rgba(0,0,0,.55);padding-top:8px;box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+.pod.p1{--medal:#F5B301}.pod.p1 .step{height:130px}
+.pod.p2{--medal:#A8B2C1}.pod.p2 .step{height:96px}
+.pod.p3{--medal:#C7803E}.pod.p3 .step{height:70px}
+.pod.empty{opacity:.4;cursor:default}
+.pod:hover:not(.empty) .pn{text-decoration:underline}
+.ranklist{max-width:640px;margin:0 auto}
+.rrow{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--border);background:var(--tile);border-radius:12px;margin:7px 0;cursor:pointer;position:relative;overflow:hidden}
+.rrow:hover{border-color:var(--button)}
+.rrow .rb{position:absolute;left:0;top:0;bottom:0;background:var(--button);opacity:.13;z-index:0}
+.rrow>*{position:relative;z-index:1}
+.rrow .rk{width:30px;text-align:center;font-weight:700;color:var(--muted)}
+.rrow .rn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .rn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.rrow .rv{font-weight:700;white-space:nowrap}
+.rrow.me{border-color:var(--button);box-shadow:0 0 0 2px color-mix(in srgb,var(--button) 30%,transparent)}
+#yourRank{max-width:640px;margin:8px auto}
+.yr{padding:10px 14px;border-radius:12px;background:var(--tile);border:1px dashed var(--button);text-align:center;font-weight:600}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border:1px solid var(--border);border-radius:12px;background:var(--tile);cursor:pointer;text-align:center;min-height:0;margin:0;color:var(--text)}
+.pcell:hover{border-color:var(--button);background:var(--tile)}
+.pcell small{color:var(--muted)}
+@media(max-width:480px){.podium{gap:6px}.pod .step{font-size:26px}}
+#xcloud{position:fixed;left:10px;bottom:10px;z-index:50;font:600 12px var(--font);padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--muted);pointer-events:none;opacity:.9}#xcloud[data-s=err]{color:#B45309;border-color:#B45309}#xcloud:empty{display:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap"><style>/* ===== PLUS LAYER ===== */
 body[data-theme=scholar]{--page:#FAF6E8;--header:#0E3320;--panel:#FFFDF7;--tile:#F1EDDD;--border:#E6E0CC;--text:#24352B;--muted:#667267;--heading:#0E3320;--button:#0F5A36;--button-hover:#0B4629;--option:#FFFDF7;--correct:#D6EDDB;--head:'Fraunces','Source Serif 4',Georgia,serif;--font:'Nunito','Plus Jakarta Sans',sans-serif;--acc:#F9D45C}
@@ -301,9 +337,9 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <h2 id="authTitle">Sign In</h2>
   <p class="explanation">This is a class study site, <b>not Google</b>. Make a new password just for this site. <b>Never type your school Google password here.</b></p>
   <form id="loginForm">
-    <input id="idInput" class="wide" placeholder="School email or username" autocomplete="username">
+    <input id="idInput" class="wide" placeholder="School email or display name" autocomplete="username">
     <input id="emailInput" class="wide signup hidden" placeholder="School Gmail address" autocomplete="email">
-    <input id="userInput" class="wide signup hidden" maxlength="20" placeholder="Username (shown on leaderboard)" autocomplete="off">
+    <input id="userInput" class="wide signup hidden" maxlength="20" placeholder="Display name (spaces allowed)" autocomplete="off">
     <select id="sectionInput" class="wide signup hidden"><option value="">Section</option><option>211</option><option>212</option><option>213</option></select>
     <input id="passInput" class="wide" type="password" placeholder="Site password (not your Google one)">
     <input id="pass2Input" class="wide signup hidden" type="password" placeholder="Type the password again" autocomplete="new-password">
@@ -313,8 +349,8 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <button class="text-link" id="authSwitch">New here? Create an account</button>
   <button class="text-link" id="forgotButton">Forgot password?</button>
   <div id="forgotBox" class="explanation hidden">
-    <p><b>Password reset</b><br>1. Type your email or username and get a request code.<br>2. Email the code to <a id="mailLink" href="mailto:tylerliao20@gmail.com">tylerliao20@gmail.com</a>.<br>3. Paste the reset code you get back and pick a new password.</p>
-    <input id="forgotId" class="wide" placeholder="Email or username">
+    <p><b>Password reset</b><br>1. Type your email or display name and get a request code.<br>2. Email the code to <a id="mailLink" href="mailto:tylerliao20@gmail.com">tylerliao20@gmail.com</a>.<br>3. Paste the reset code you get back and pick a new password.</p>
+    <input id="forgotId" class="wide" placeholder="Email or display name">
     <button id="requestButton">Get Request Code</button>
     <p class="code hidden" id="requestCode"></p>
     <input id="resetCode" class="wide" placeholder="Reset code from admin" autocomplete="off">
@@ -422,10 +458,13 @@ aside .item{transition:transform .2s,background .2s,padding .2s}aside .item:hove
   <h2>🏆 Leaderboard</h2>
   <div class="tabs" id="catTabs"></div>
   <div class="tabs" id="secTabs"></div>
-  <h3>Most Correct (all rounds)</h3><div class="table-wrap" id="mostTable"></div>
-  <h3>Fastest Round (80%+ needed)</h3><div class="table-wrap" id="timeTable"></div>
-  <h3>People</h3><div id="people"></div>
-  <p class="muted"><b>How it works:</b> Most Correct adds up your right answers from finished rounds. Fastest Round keeps your best time with 80% or higher. Click a name to see a profile. Only accounts saved in this browser appear.</p>
+  <div class="tabs" id="metricTabs"></div>
+  <div id="podium" class="podium"></div>
+  <div id="yourRank"></div>
+  <div id="rankList" class="ranklist"></div>
+  <h3 class="lbh">👥 Everyone <span class="muted" id="peopleCount"></span></h3>
+  <div id="people" class="pgrid"></div>
+  <p class="muted"><b>How it works:</b> Most Correct adds up your right answers from finished rounds. Fastest Round keeps your best time with 80% or higher. Click a name to see a profile. Only accounts saved in this browser appear, because the site has no shared server.</p>
 </section>
 
 <section id="credits" class="panel hidden center">
@@ -453,10 +492,15 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const CATS={vocab:["Vocabulary Quiz",24],fill:["Drop the Word",10],pos:["Parts of Speech",10],types:["Sentence Types",10],errors:["Sentence Errors",10]};
 
 /* ---------- SAVING ---------- */
+/* RESET: bump RESET_EPOCH to log everyone out and wipe all data (this device and the cloud) */
+const RESET_EPOCH=1;
+try{if(localStorage.getItem("gannonEpoch")!==String(RESET_EPOCH)){["gannonHelper.v2","gannonHelper.v2.bak","gannonPlus.v1"].forEach(k=>localStorage.removeItem(k));localStorage.setItem("gannonEpoch",String(RESET_EPOCH))}}catch(_){}
 const KEY="gannonHelper.v2";
 let canSave=true, db={users:{},current:null,light:false};
-try{const s=localStorage.getItem(KEY);if(s)db=JSON.parse(s);localStorage.setItem(KEY,JSON.stringify(db));}catch(e){canSave=false;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){canSave=false;$("saveWarning").textContent="This browser is blocking saving.";alert("Could not save. Browser storage may be full or blocked.");}}
+try{let s=localStorage.getItem(KEY);if(s){try{db=JSON.parse(s)}catch(_){s=null}}
+if(!s||!Object.keys(db.users||{}).length){const b=localStorage.getItem(KEY+".bak");if(b){try{const d=JSON.parse(b);if(Object.keys(d.users||{}).length)db=d}catch(_){}}}
+if(!db.users)db.users={};localStorage.setItem(KEY,JSON.stringify(db));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}}catch(e){canSave=false;}
+function save(){try{const j=JSON.stringify(db);localStorage.setItem(KEY,j);if(Object.keys(db.users).length)try{localStorage.setItem(KEY+".bak",j)}catch(_){}}catch(e){canSave=false;$("saveWarning").textContent="This browser is blocking saving.";alert("Could not save. Browser storage may be full or blocked.");}}
 const me=()=>db.users[db.current];
 const nameOf=u=>u.username||u.name;
 
@@ -549,16 +593,16 @@ $("loginForm").onsubmit=async e=>{
   if(!window.crypto?.subtle)return fail("Open this site as a file or with https to sign in.");
   if(!signingUp){
     const key=findUser($("idInput").value.trim().toLowerCase()),u=db.users[key];
-    if(!u||await scramble(password,u.salt)!==u.hash)return fail("Wrong email/username or password.");
+    if(!u||await scramble(password,u.salt)!==u.hash)return fail("Wrong email/display name or password.");
     db.current=key;
   }else{
-    const email=$("emailInput").value.trim().toLowerCase(),username=$("userInput").value.trim(),section=$("sectionInput").value;
+    const email=$("emailInput").value.trim().toLowerCase(),username=$("userInput").value.trim().replace(/\s+/g," "),section=$("sectionInput").value;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Enter your full school email address.");
-    if(!/^[A-Za-z0-9_.]{3,20}$/.test(username))return fail("Username: 3 to 20 letters, numbers, dots or underscores.");
+    if(username.length<3||username.length>20||!/^[A-Za-z0-9_.]+( [A-Za-z0-9_.]+)*$/.test(username))return fail("Display name: 3 to 20 characters. Letters, numbers, dots, underscores and single spaces.");
     if(!section)return fail("Pick your section.");
     if(password.length<6)return fail("Password needs at least 6 characters.");
     if(password!==$("pass2Input").value)return fail("Passwords do not match.");
-    if(findUser(email)||findUser(username.toLowerCase()))return fail("That email or username already has an account here.");
+    if(findUser(email)||findUser(username.toLowerCase()))return fail("That email or display name already has an account here.");
     const salt=hex(crypto.getRandomValues(new Uint8Array(16))),hash=await scramble(password,salt);
     const old=section+":"+username.toLowerCase();   /* keeps progress from the earlier version */
     db.users[email]={...blank(),...db.users[old],email,username,section,salt,hash,page:"home"};
@@ -580,7 +624,7 @@ $("restoreInput").onchange=async e=>{
     const data=JSON.parse(await file.text()),u=data.user;
     if(data.gannonBackup!==1||!u.email||!u.username||!u.hash||!u.salt)throw 0;
     const key=findUser(u.email)||findUser(u.username.toLowerCase());
-    if(key&&db.users[key].hash!==u.hash)return $("authError").textContent="A different account with that email or username is already here.";
+    if(key&&db.users[key].hash!==u.hash)return $("authError").textContent="A different account with that email or display name is already here.";
     if(!safeImg(u.pfp))delete u.pfp;if(!safeImg(u.banner))delete u.banner;
     db.users[u.email]={...blank(),...u};save();
     $("authError").textContent="Backup restored. Now sign in.";
@@ -679,7 +723,7 @@ async function setPassword(u,password){u.salt=hex(crypto.getRandomValues(new Uin
 $("forgotButton").onclick=()=>$("forgotBox").classList.toggle("hidden");
 $("requestButton").onclick=()=>{
   const u=db.users[findUser($("forgotId").value.trim().toLowerCase())];
-  if(!u)return $("resetMsg").textContent="No account with that email or username in this browser.";
+  if(!u)return $("resetMsg").textContent="No account with that email or display name in this browser.";
   u.resetNonce=u.resetNonce||hex(crypto.getRandomValues(new Uint8Array(8)));save();
   const code=btoa(`${u.email}|${u.resetNonce}`);
   $("requestCode").textContent=code;$("requestCode").classList.remove("hidden");$("resetMsg").textContent="";
@@ -1200,29 +1244,52 @@ function tabs(id,items,active,pick){
   $(id).innerHTML="";
   items.forEach(([value,label])=>{const b=el("button",value===active?"active":"",label);b.onclick=()=>{pick(value);drawBoard();};$(id).appendChild(b);});
 }
-function person(u){
-  const b=el("button","text-link");b.append(avatar(u),nameTag(u));
-  b.onclick=()=>openProfile(Object.keys(db.users).find(k=>db.users[k]===u));return b;
-}
-function table(id,head,rows){
-  const box=$(id);box.innerHTML="";
-  if(!rows.length){box.appendChild(el("p","muted","No scores yet."));return;}
-  const t=el("table"),h=t.insertRow();
-  ["#","Name","Section",head].forEach(x=>h.appendChild(el("th","",x)));
-  rows.slice(0,10).forEach((r,i)=>{
-    const tr=t.insertRow();if(r.u===me())tr.className="me";
-    [["🥇","🥈","🥉"][i]||i+1,null,r.u.section,r.label].forEach(x=>{const c=tr.insertCell();if(x===null)c.append(person(r.u));else c.textContent=x;});
-  });
-  box.appendChild(t);
-}
+function keyOf(u){return Object.keys(db.users).find(k=>db.users[k]===u);}
+let boardMetric=db.boardMetric||"correct";
 function drawBoard(){
-  db.boardCat=boardCat;db.boardSec=boardSec;save();
+  db.boardCat=boardCat;db.boardSec=boardSec;db.boardMetric=boardMetric;save();
   tabs("catTabs",Object.entries(CATS).map(([k,v])=>[k,v[0]]),boardCat,v=>boardCat=v);
-  tabs("secTabs",["All","211","212","213"].map(s=>[s,s==="All"?"All Sections":s]),boardSec,v=>boardSec=v);
+  tabs("secTabs",["All","211","212","213"].map(s=>[s,s==="All"?"All Sections":"Section "+s]),boardSec,v=>boardSec=v);
+  tabs("metricTabs",[["correct","🎯 Most Correct"],["fast","⚡ Fastest Round"]],boardMetric,v=>boardMetric=v);
   const users=Object.values(db.users).filter(u=>boardSec==="All"||u.section===boardSec);
-  $("people").innerHTML="";users.forEach(u=>$("people").appendChild(person(u)));
-  table("mostTable","Correct",users.filter(u=>u.totals[boardCat]).sort((a,b)=>b.totals[boardCat]-a.totals[boardCat]).map(u=>({u,label:u.totals[boardCat]})));
-  table("timeTable","Time",users.filter(u=>u.best[boardCat]).sort((a,b)=>a.best[boardCat].time-b.best[boardCat].time).map(u=>{const x=u.best[boardCat];return {u,label:`${x.time.toFixed(1)}s (${x.score}/${x.total})`};}));
+  let rows;
+  if(boardMetric==="correct")rows=users.filter(u=>(u.totals||{})[boardCat]).sort((a,b)=>b.totals[boardCat]-a.totals[boardCat]).map(u=>({u,label:u.totals[boardCat]+" correct",val:u.totals[boardCat],sub:""}));
+  else rows=users.filter(u=>(u.best||{})[boardCat]).sort((a,b)=>a.best[boardCat].time-b.best[boardCat].time).map(u=>{const x=u.best[boardCat];return{u,label:x.time.toFixed(1)+"s",val:x.time,sub:x.score+"/"+x.total};});
+  rows.forEach((r,i)=>r.rank=i+1);
+  const open=u=>openProfile(keyOf(u));
+  /* podium */
+  const pod=$("podium");pod.innerHTML="";
+  if(!rows.length){pod.style.minHeight="0";pod.appendChild(el("p","muted","No scores yet. Finish a round to take the first spot!"));}
+  else{
+    pod.style.minHeight="";
+    [0,1,2].forEach(i=>{
+      const r=rows[i],d=el("div","pod p"+(i+1)+(r?"":" empty"));
+      d.appendChild(el("div","crown",r?["👑","🥈","🥉"][i]:""));
+      if(r){const av=avatar(r.u);d.appendChild(av);const n=el("div","pn");n.appendChild(nameTag(r.u));d.appendChild(n);
+        d.appendChild(el("div","ps","Section "+(r.u.section||"?")+(r.sub?" · "+r.sub:"")));d.appendChild(el("div","pv",r.label));d.onclick=()=>open(r.u);}
+      else{d.appendChild(el("div","pn","—"));d.appendChild(el("div","pv"," "));}
+      d.appendChild(el("div","step",String(i+1)));pod.appendChild(d);
+    });
+  }
+  /* your rank */
+  const yr=$("yourRank");yr.innerHTML="";const mine=rows.find(r=>r.u===me());
+  if(rows.length){const b=el("div","yr",mine?(mine.rank<=3?"You're on the podium! 🎉 #"+mine.rank:"You're ranked #"+mine.rank+" of "+rows.length):"You're not ranked here yet. Finish a round to get on the board.");yr.appendChild(b);}
+  /* ranks 4+ */
+  const list=$("rankList");list.innerHTML="";
+  const top=rows.length?rows[0].val:1;
+  rows.slice(3,20).forEach(r=>{
+    const d=el("div","rrow"+(r.u===me()?" me":""));
+    const bar=el("div","rb");const pct=boardMetric==="correct"?r.val/top:top/r.val;bar.style.width=Math.max(8,Math.round(pct*100))+"%";d.appendChild(bar);
+    d.appendChild(el("span","rk","#"+r.rank));d.appendChild(avatar(r.u));
+    const n=el("div","rn");n.appendChild(nameTag(r.u));n.appendChild(el("small","","Section "+(r.u.section||"?")+(r.sub?" · "+r.sub:"")));d.appendChild(n);
+    d.appendChild(el("span","rv",r.label));d.onclick=()=>open(r.u);list.appendChild(d);
+  });
+  /* everyone */
+  const all=Object.values(db.users).filter(u=>boardSec==="All"||u.section===boardSec);
+  $("peopleCount").textContent="("+all.length+")";
+  const pp=$("people");pp.innerHTML="";
+  if(!all.length)pp.appendChild(el("p","muted","No accounts in this section yet."));
+  all.forEach(u=>{const c=el("button","pcell");c.append(avatar(u));const n=el("b");n.appendChild(nameTag(u));c.append(n,el("small","","Section "+(u.section||"?")));c.onclick=()=>open(u);pp.appendChild(c);});
 }
 
 /* ---------- FLASHCARDS ---------- */
@@ -1319,7 +1386,7 @@ else show(me()?.page==="round"?"home":me()?.page||"home");
 "use strict";
 const PK="gannonPlus.v1",HASKEY=false;
 let P={};try{P=JSON.parse(localStorage.getItem(PK)||"{}")}catch(e){}
-const S=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+const S=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}cloudDirty()};
 const U=(k=db.current||"guest")=>{return P[k]=P[k]||{hl:[],rd:{b:0,c:0,pos:{},font:"serif",size:18,lh:1.7,th:"light",secs:0,done:{}},fr:{list:[],out:[],inc:[]},act:{},duel:[],xp:0}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q=(s,r=document)=>r.querySelector(s);
@@ -1434,7 +1501,7 @@ function rFR(b){clean();const fr=U().fr;
   if(ft==="friends")b.innerHTML+=fr.list.length?fr.list.map(k=>row(k,`<button class="gray" data-cmp="${k}">Compare</button><button data-duel="${k}">Duel</button><button class="gray" data-rm="${k}" aria-label="Remove">✕</button>`)).join(""):`<p class="muted">No friends yet. Use Find to add classmates who have an account on this site.</p>`;
   if(ft==="req")b.innerHTML+=(fr.inc.map(k=>row(k,`<button data-acc="${k}">Accept</button><button class="gray" data-dec="${k}">Decline</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
   if(ft==="find"){const t=fq.toLowerCase(),all=Object.keys(db.users).filter(k=>okF(k)&&!fr.list.includes(k)&&!fr.out.some(o=>o.k===k)&&!fr.inc.includes(k)&&(!t||(P2(k).n+" "+P2(k).email).toLowerCase().includes(t)));
-    b.innerHTML+=`<input id="fq" placeholder="Search by username or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${k}">Add</button>`)).join("")||`<p class="muted">No one found.</p>`)}}
+    b.innerHTML+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${k}">Add</button>`)).join("")||`<p class="muted">No one found.</p>`)}}
 const openFR=()=>openDr("Friends",rFR);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const fr=U().fr,d=b.dataset,M=db.current,th=k=>U(k).fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.ft){ft=d.ft;fq=""}else if(d.add){fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);toast("Request sent to "+P2(d.add).n)}
@@ -1498,7 +1565,7 @@ $("xduel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 const TOS=`<h2>Rules &amp; Terms of Use</h2><p class="muted">Short and plain. By using this site you agree to these rules.</p>
 <ol class="tos"><li><b>What this is.</b> A free study helper for Mr. Gannon's students, made by students (Tyler Liao, Section 211, and Vakhob Egamov, Section 212). Use it to learn and help your classmates.</li>
 <li><b>Your account.</b> Make a new password just for this site. Never use your school Google password. Don't share your password or log in as someone else.</li>
-<li><b>Be respectful.</b> Usernames, bios, pictures and notes must be school-appropriate. No bullying, hate, spam, or pretending to be someone else.</li>
+<li><b>Be respectful.</b> Display names, bios, pictures and notes must be school-appropriate. No bullying, hate, spam, or pretending to be someone else.</li>
 <li><b>Play fair.</b> Scores, the leaderboard and duels should come from honest studying. Don't edit saved data or use tricks to fake results. Don't use this site to cheat on graded work.</li>
 <li><b>Privacy.</b> Your account is saved in your own browser. Friends can see your name, picture, section and email, so don't post phone numbers, addresses or other private info. Clearing your browser data erases your account, so download a backup.</li>
 <li><b>Friends and duels.</b> Only add people you know. You can decline or remove a friend any time. Keep duels friendly.</li>
@@ -1550,6 +1617,60 @@ addEventListener("keydown",e=>{if(!me()||e.ctrlKey||e.metaKey||e.altKey||(e.targ
 setInterval(()=>{if(!me())return;const p=U(),fr=p.fr;
   if(me().page==="xreader"&&!document.hidden){p.rd.secs+=2;if(p.rd.secs%60===0)bump(1);S()}
   p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},2000);
+
+/* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
+var CLOUD_ON=false,sent={u:{},p:{},f:{}},ctimer=0,cpulling=null;
+const CLOUD_URL="https://mrgannonhelper-default-rtdb.firebaseio.com";
+CLOUD_ON=!/YOUR-PROJECT/.test(CLOUD_URL);
+const enc=k=>String(k).replace(/[.#$\[\]\/]/g,c=>"_"+c.charCodeAt(0)+"_");
+const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(CLOUD_URL.replace(/\/$/,"")+"/"+p+".json",{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
+const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
+const usnap=u=>{const{upd,page,viewing,...r}=u;return JSON.stringify(r)};
+const stripP=p=>{const{fr,seen,off,...r}=p;return r};
+const frOf=k=>JSON.stringify((P[k]&&P[k].fr)||{list:[],out:[],inc:[]});
+var epochP=null;
+function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","meta/epoch");
+  if(c===null||c<RESET_EPOCH){await Promise.all(["users","plus","fr","presence"].map(p=>cj("PUT",p,null)));await cj("PUT","meta/epoch",RESET_EPOCH);return true}
+  if(c>RESET_EPOCH){chip.textContent="⚠ Old version – refresh the page";chip.dataset.s="err";return false}
+  return true}catch(e){epochP=null;return false}})();return epochP}
+function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},1200)}
+async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m)return;
+  try{if(!await epochCheck())return;const u=db.users[m];
+    if(u&&u.hash){const sn=usnap(u);if(sent.u[m]!==sn){u.upd=Date.now();await cj("PUT","users/"+enc(m),{j:JSON.stringify(u)});sent.u[m]=sn}}
+    const p=P[m];if(p){const sn=JSON.stringify(stripP(p));if(sent.p[m]!==sn){await cj("PUT","plus/"+enc(m),{j:sn});sent.p[m]=sn}}
+    for(const k of Object.keys(P)){if(!db.users[k])continue;const f=frOf(k),fr=P[k].fr||{};
+      if(sent.f[k]===f)continue;if(sent.f[k]===undefined&&k!==m&&!((fr.list||[]).length+(fr.out||[]).length+(fr.inc||[]).length))continue;
+      await cj("PUT","fr/"+enc(k),{j:f});sent.f[k]=f}
+    setChip("ok")}catch(e){setChip("err")}}
+function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(me())badge()}
+function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;
+  cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl]=await Promise.all([cj("GET","users"),cj("GET","plus")]);
+    const map={};
+    for(const key in us||{}){let r;try{r=JSON.parse(us[key].j)}catch(_){continue}
+      if(!r||!r.email||!r.hash||typeof r.username!=="string")continue;const k=r.email,l=db.users[k];
+      if(k===db.current&&l){map[enc(k)]=k;continue}
+      if(!l||(r.upd||0)>(l.upd||0)){db.users[k]=r;sent.u[k]=usnap(r)}map[enc(k)]=k}
+    Object.keys(db.users).forEach(k=>map[enc(k)]=k);
+    for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
+      const o=P[k]||{};P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
+    save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
+async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
+  try{if(!await epochCheck())return;await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
+    const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
+    for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
+    for(const key in fr||{}){const k=map[key];if(!k)continue;let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
+      if(sent.f[k]!==undefined&&frOf(k)!==sent.f[k])continue;   /* unsynced local change: keep it */
+      if(sent.f[k]===undefined&&frOf(k)!==JSON.stringify({list:[],out:[],inc:[]}))continue;
+      U(k).fr={list:f.list||[],out:f.out||[],inc:f.inc||[]};sent.f[k]=frOf(k)}
+    S();setChip("ok");refresh()}catch(e){setChip("err")}}
+const _lf=$("loginForm").onsubmit;
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();$("authError").textContent="";return _lf(e)};
+const _sv=save;save=function(){_sv();cloudDirty()};
+const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
+const offNow=()=>{try{if(CLOUD_ON&&db.current)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
+addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
+if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,5000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},30000)}
 if(me()){show(me().page||"home");tosCheck()}
 })();
 </script>
