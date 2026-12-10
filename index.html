@@ -1747,16 +1747,18 @@ function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
 /* ---------- blocking ---------- */
 function doBlock(k){if(!db.users[k]||k===db.current)return;
   if(String(db.users[k].email||k).toLowerCase()===TEACHER_EMAIL)return toast("You can't block your teacher.");
-  const name=P2(k).n;if(!confirm("Block "+name+"?\n\nThey will be removed from your friends and won't be able to chat with you, duel you or send you friend requests. You can unblock them anytime in Friends → Blocked."))return;
-  const wasChat=CH&&CH.k===k,b=blks();if(!b.includes(k))b.push(k);
-  unfriend(k);S();toast("Blocked "+name);if(wasChat)openFR()}
-function doUnblock(k){const b=blks(),i=b.indexOf(k);if(i>-1)b.splice(i,1);S();toast("Unblocked "+P2(k).n)}
+  const name=P2(k).n;
+  gpAsk({title:"Block "+name+"?",msg:"They will be removed from your friends and won't be able to chat with you, duel you or send you friend requests. You can unblock them anytime in Friends → Blocked.",ok:"Yes, block"}).then(y=>{if(!y)return;
+    const wasChat=CH&&CH.k===k,b=blks();if(!b.includes(k))b.push(k);
+    unfriend(k);S();toast("Blocked "+name);if(wasChat)openFR();else refreshSocial()})}
+function doUnblock(k){const name=P2(k).n;gpAsk({title:"Unblock "+name+"?",msg:"They will be able to find you and send you friend requests again.",ok:"Yes, unblock",danger:false}).then(y=>{if(!y)return;const b=blks(),i=b.indexOf(k);if(i>-1)b.splice(i,1);S();toast("Unblocked "+name);refreshSocial()})}
+function refreshSocial(){badge();try{plist()}catch(_){}if(fn===rFR)rFR($("xdb"))}
 const openFR=()=>openDr("Friends",rFR);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const fr=U().fr,d=b.dataset,M=db.current,th=k=>U(k).fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.ft){ft=d.ft;fq=""}else if(d.add){if(!fr.out.some(o=>o.k===d.add))fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);toast("Request sent to "+P2(d.add).n)}
   else if(d.acc){fr.inc=fr.inc.filter(k=>k!==d.acc);add(fr.list,d.acc);const t=th(d.acc);t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.acc).n)}
   else if(d.dec){fr.inc=fr.inc.filter(k=>k!==d.dec);const t=th(d.dec);t.out=t.out.filter(o=>o.k!==M)}
-  else if(d.rm){rmK=d.rm}else if(d.rmn){rmK=null}else if(d.rmy){rmK=null;unfriend(d.rmy)}
+  else if(d.rm){const nm=P2(d.rm).n,kk=d.rm;gpAsk({title:"Unfriend "+nm+"?",msg:"You will be removed from each other's friends and won't be able to chat or duel until you add each other again.",ok:"Yes, unfriend"}).then(y=>{if(y){unfriend(kk);S();refreshSocial()}})}else if(d.rmn){rmK=null}else if(d.rmy){rmK=null;unfriend(d.rmy)}
   else if(d.blk){doBlock(d.blk)}else if(d.unblk){doUnblock(d.unblk)}else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
 $("xdb").addEventListener("input",e=>{if(e.target.id==="fq"){fq=e.target.value;rFR($("xdb"))}});
 function badge(){const n=me()?U().fr.inc.filter(k=>!isBlk(k)).length:0,c=unreadN();$("xfb").textContent="👥 Friends"+(n?` (${n})`:"")+(c?` 💬${c}`:"")}
@@ -2469,6 +2471,27 @@ const _sp=show;show=function(p){_sp(p);let a=null;try{a=me()&&me().page}catch(_)
  if(a==="poem"){drawPoem();document.title="Poem Helper · Mr. Gannon Test Helper"}
  else if(a==="riddle"){drawRiddle();document.title="Riddle Poems · Mr. Gannon Test Helper"}};
 try{const a=me()&&me().page;if(a==="poem")drawPoem();else if(a==="riddle")drawRiddle()}catch(_){}
+})();
+</script>
+<script>(()=>{
+const css=document.createElement("style");css.textContent=`#gpAsk{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#gpAsk .box{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:16px;max-width:420px;width:100%;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#gpAsk h3{margin:0 0 8px;font-family:var(--head);color:var(--heading)}#gpAsk p{margin:0 0 16px;line-height:1.5;color:var(--text)}
+#gpAsk .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#gpAsk button{margin:0}#gpAsk .danger{background:#c0392b;color:#fff}`;
+document.head.appendChild(css);
+window.gpAsk=({title,msg,ok="Yes",cancel="Cancel",danger=true})=>new Promise(res=>{
+ const prev=document.activeElement,o=document.createElement("div");o.id="gpAsk";o.setAttribute("role","alertdialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",title);
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ o.innerHTML=`<div class="box"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="gray" data-v="0">${esc(cancel)}</button><button class="${danger?"danger":""}" data-v="1">${esc(ok)}</button></div></div>`;
+ const done=v=>{document.removeEventListener("keydown",key,true);o.remove();try{prev&&prev.focus()}catch(_){}res(v)};
+ const key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(false)}else if(e.key==="Tab"){const b=[...o.querySelectorAll("button")];const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}};
+ o.addEventListener("click",e=>{if(e.target===o)return done(false);const b=e.target.closest("button");if(b)done(b.dataset.v==="1")});
+ document.addEventListener("keydown",key,true);document.body.appendChild(o);o.querySelector('[data-v="0"]').focus()});
+/* sign out / exit guest: ask first (programmatic clicks, like the rules dialog, pass straight through) */
+let go=false;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#logout");if(!b||go||!e.isTrusted)return;
+ e.stopImmediatePropagation();e.preventDefault();const g=/guest/i.test(b.textContent);
+ gpAsk({title:g?"Exit guest mode?":"Sign out?",msg:g?"Guest progress is only saved on this device. Are you sure you want to exit?":"Are you sure you want to sign out? Your progress is saved to your account.",ok:g?"Yes, exit":"Yes, sign out"}).then(y=>{if(y){go=true;b.click();go=false}})},true);
 })();
 </script>
 </body>
