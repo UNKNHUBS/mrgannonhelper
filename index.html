@@ -527,6 +527,134 @@ body[data-theme=chalkboard] .dmode button.on{color:#0b1220}
 .rbar{top:var(--tbh,61px);padding-bottom:16px}
 .rbar .rprog{position:absolute;left:0;right:0;bottom:0;top:auto;height:4px}
 </style>
+<style>
+/* ===== readable top bar ===== */
+.dq{white-space:pre-line}
+.topbar{gap:10px 14px;padding:10px 22px;min-height:64px}
+.brand{font-size:21px;letter-spacing:-.01em;white-space:nowrap}
+.logo{width:36px;height:36px;font-size:18px;box-shadow:0 2px 8px -2px rgba(0,0,0,.35)}
+.topnav{gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--tile) 70%,transparent);border:1px solid var(--border)}
+.topbar .topnav .text-link{font-size:15px;font-weight:600;color:var(--text);padding:8px 14px;min-height:40px;border-radius:10px;margin:0;line-height:1.2;white-space:nowrap}
+.topbar .topnav .text-link:hover{background:var(--panel);color:var(--heading);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.topbar .topnav #shopLink{font-weight:700}
+.topbar .topnav .text-link.on{background:var(--button);color:#fff;font-weight:700;box-shadow:0 2px 8px -3px var(--button)}
+.topbar .topnav .text-link.on:hover{background:var(--button-hover);color:#fff}
+body[data-theme=chalkboard] .topbar .topnav .text-link.on,body[data-theme=matrix] .topbar .topnav .text-link.on,body[data-theme=royal] .topbar .topnav .text-link.on{color:#0b1220}
+.topbar .topnav #logout{color:var(--muted)}
+.topbar #muteButton,.topbar #themeSelect{min-height:42px;border-radius:10px;font-weight:600;margin:0}
+.topbar #muteButton{padding:6px 12px;font-size:17px}
+.topbar #themeSelect{padding:6px 10px;font-size:14px;color:var(--text);background:var(--panel)}
+body[data-theme=scholar] .topbar .topnav{background:#16472E;border-color:#1f5c3d}
+body[data-theme=scholar] .topbar .topnav .text-link{color:#F4F1E2}
+body[data-theme=scholar] .topbar .topnav .text-link:hover{background:#0E3320;color:#fff}
+body[data-theme=scholar] .topbar .topnav .text-link.on,body[data-theme=scholar] .topbar .topnav .text-link.on:hover{background:#F2C14E;color:#1a1200}
+body[data-theme=scholar] .topbar #muteButton{background:#16472E;color:#F4F1E2;border-color:#1f5c3d}
+body[data-theme=scholar] .topbar #themeSelect{background:#16472E;color:#F4F1E2;border-color:#1f5c3d}
+aside{top:var(--tbh,65px);height:calc(100vh - var(--tbh,65px))}
+@media(max-width:820px){.topbar{padding:8px 10px;min-height:0}.brand{font-size:16px}.topnav{border-radius:12px}.topbar .topnav .text-link{font-size:14px;padding:8px 12px}}
+</style>
+<style>
+/* ===== coins leaderboard + modern categories ===== */
+.perk{margin:6px 0 14px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#FFF4C7,#FFE08A);color:#4a3200;border:1px solid #E6B422;font-size:14px;line-height:1.5}
+.lbgroup{margin:12px 0}.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+.tabs.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:0}
+.tabs.cats button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 8px;min-height:78px;border-radius:14px;background:var(--tile);border:1px solid var(--border);color:var(--text);text-align:center;line-height:1.2;transition:transform .15s,box-shadow .15s}
+.tabs.cats button:hover{background:var(--panel);transform:translateY(-2px);box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.tabs.cats .ce{font-size:26px;line-height:1}.tabs.cats .cn{font-size:13px;font-weight:700}
+.tabs.cats button.active{background:var(--button);color:#fff;border-color:var(--button);box-shadow:0 6px 16px -8px var(--button)}
+.tabs.cats button.coinTab{background:linear-gradient(135deg,#FFE08A,#F5B301);color:#3b2600;border-color:#C98F00}
+.tabs.cats button.coinTab.active{box-shadow:0 0 0 3px #fff8,0 8px 20px -6px #F5B301;transform:translateY(-1px)}
+.tabs.mini button{border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;background:var(--tile);color:var(--text);border:1px solid var(--border)}
+.tabs.mini button.active{background:var(--button);color:#fff;border-color:var(--button)}
+/* coin podium (Coins board only) */
+.podium.coins{padding:18px 10px 0;border-radius:20px;background:radial-gradient(circle at 50% 0,rgba(245,179,1,.28),transparent 65%),linear-gradient(180deg,color-mix(in srgb,#16A34A 14%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,#F5B301 55%,var(--border))}
+.podium.coins .pod .step{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 3px,transparent 3px 8px),linear-gradient(180deg,var(--medal),color-mix(in srgb,var(--medal) 55%,#3a2a00));color:#3a2a00;box-shadow:inset 0 3px 0 rgba(255,255,255,.45)}
+.podium.coins .pod .pv{color:#B07A00;font-size:17px}
+.pfp.coinring{border:0!important;position:relative}
+.pfp.coinring.cr1{box-shadow:0 0 0 3px #8a5a00,0 0 0 7px #FFD43B,0 0 0 9px #B07A00,0 0 24px 8px rgba(255,200,0,.65)!important;outline:3px dotted #FFF3B0;outline-offset:10px;animation:coinSpin 3s linear infinite!important}
+.pfp.coinring.cr2{box-shadow:0 0 0 3px #5b6573,0 0 0 7px #E5E9F0,0 0 0 9px #8b95a5,0 0 18px 6px rgba(200,210,225,.6)!important;outline:3px dotted #fff;outline-offset:9px}
+.pfp.coinring.cr3{box-shadow:0 0 0 3px #7a4513,0 0 0 7px #E49A55,0 0 0 9px #9a5a22,0 0 16px 5px rgba(228,154,85,.55)!important;outline:3px dotted #FFD9B0;outline-offset:9px}
+@keyframes coinSpin{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2) saturate(1.2)}}
+.podium.coins .pod{padding-top:14px}
+@media(prefers-reduced-motion:reduce){.pfp.coinring{animation:none!important}}
+/* ===== phones, small screens, Chromebooks ===== */
+html{-webkit-text-size-adjust:100%}
+img,video,canvas{max-width:100%}
+table{display:block;max-width:100%;overflow-x:auto}
+@media(max-width:1180px){aside{width:236px;padding:14px 10px}.topbar{padding:8px 14px}.topbar .topnav .text-link{padding:8px 10px;font-size:14px}.brand{font-size:18px}.panel{padding:22px}}
+@media(max-height:820px) and (min-width:821px){.topbar{min-height:56px;padding-top:6px;padding-bottom:6px}.topbar .topnav .text-link{min-height:36px;padding:6px 12px}.logo{width:32px;height:32px}}
+@media(max-width:820px){
+ body{font-size:16px}
+ h2{font-size:23px}
+ input,select,textarea{font-size:16px}
+ .topbar{gap:6px 8px;padding:8px 10px calc(8px)}
+ .brand{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .topnav{order:5;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+ .topnav::-webkit-scrollbar{display:none}
+ .topnav .text-link{flex:none;scroll-snap-align:start}
+ #themeSelect{max-width:110px}
+ .panel{padding:16px 14px;border-radius:14px}
+ .shell{display:block}
+ .tabs.cats{grid-template-columns:repeat(2,1fr)}
+ .tabs.mini{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tabs.mini::-webkit-scrollbar{display:none}.tabs.mini button{flex:none}
+ .rrow{padding:9px 8px;gap:8px}.rrow .rv{font-size:14px}
+ .pgrid{grid-template-columns:repeat(2,1fr)}
+ .tile-grid{grid-template-columns:1fr!important}
+ .dmode button{flex:1 1 45%}
+ button{min-height:46px}
+ .frow{flex-wrap:wrap}
+}
+@media(max-width:480px){
+ .podium{gap:4px}.pod .pfp{width:46px!important;height:46px!important}.pod.p1 .pfp{width:58px!important;height:58px!important}
+ .pod .pn{font-size:13px}.pod .pv{font-size:13px}.pod .ps{display:none}
+ .podium.coins{padding:14px 4px 0}
+ .pfp.coinring{outline-offset:6px!important}
+ .perk{font-size:13px}
+ .brand span:last-child{font-size:15px}
+}
+</style>
+<style>
+/* ===== coin board v2 ===== */
+.coinstats{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 6px}
+.podium.coins~*{}
+#board:has(.podium.coins) .coinstats{display:grid}
+.coinstats .cs{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,#F5B301 18%,var(--tile)),var(--tile));border:1px solid color-mix(in srgb,#F5B301 40%,var(--border));text-align:center}
+.coinstats .ci{font-size:22px;line-height:1}.coinstats .cl{font-size:12px;color:var(--muted);font-weight:600}.coinstats b{font-size:19px;color:var(--heading)}
+.podium.coins{max-width:680px;gap:14px;padding:34px 18px 0;margin:14px auto 18px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% -10%,rgba(255,213,74,.38),transparent 62%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px),linear-gradient(180deg,#0f3a26,#0a2418);border:2px solid #C98F00;box-shadow:0 0 0 4px rgba(245,179,1,.15),0 18px 40px -20px rgba(245,179,1,.5)}
+.podium.coins .pod .crown{font-size:34px;height:40px;line-height:40px;margin-bottom:6px}
+.podium.coins .pod .pn{color:#FFF6D6;font-size:15px;margin-top:12px;max-width:100%}
+.podium.coins .pod .ps{color:#BFD8C8;font-size:12px;margin-top:2px}
+.podium.coins .pod .pv{color:#FFD43B;font-size:20px;margin:4px 0 10px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.podium.coins .pod.empty .pn{color:#8fb0a0;font-weight:500;font-size:13px}
+.podium.coins .pod .step{border-radius:12px 12px 0 0;font-size:34px;border:2px solid rgba(0,0,0,.18);border-bottom:0}
+.coinwrap{padding:7px;border-radius:50%;display:inline-flex;position:relative}
+.coinwrap .pfp{margin:0!important;border:3px solid rgba(0,0,0,.45)!important;box-shadow:none!important;outline:0!important;animation:none!important}
+.coinwrap::after{content:"🪙";position:absolute;right:-6px;bottom:-4px;font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.coinwrap.cw1{background:conic-gradient(#FFF3B0,#FFD43B,#B07A00,#FFE066,#FFF3B0,#FFD43B,#B07A00,#FFE066,#FFF3B0);box-shadow:0 0 0 3px #8a5a00,0 0 28px 8px rgba(255,200,0,.6);animation:coinGlow 2.6s ease-in-out infinite}
+.coinwrap.cw2{background:conic-gradient(#fff,#cfd6e0,#7b8696,#e9edf3,#fff,#cfd6e0,#7b8696,#e9edf3,#fff);box-shadow:0 0 0 3px #5b6573,0 0 20px 5px rgba(210,220,235,.5)}
+.coinwrap.cw3{background:conic-gradient(#FFD9B0,#E49A55,#8a4a14,#F2B47A,#FFD9B0,#E49A55,#8a4a14,#F2B47A,#FFD9B0);box-shadow:0 0 0 3px #7a4513,0 0 18px 4px rgba(228,154,85,.5)}
+@keyframes coinGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.coinwrap.cw1{animation:none}}
+.whoL{display:inline-flex;align-items:center;cursor:pointer;border-radius:10px;min-width:0}
+.whoL:hover .wh>span{text-decoration:underline}
+.whoL:focus-visible{outline:3px solid var(--button);outline-offset:2px}
+.credit{position:fixed;right:14px;bottom:6px;z-index:25;font-size:11.5px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 10px;border-radius:999px;border:1px solid var(--border);pointer-events:none;backdrop-filter:blur(6px)}
+@media(max-width:820px){.credit{position:static;display:block;text-align:center;margin:14px auto 90px;width:max-content;max-width:92%;pointer-events:auto}.coinstats{gap:6px}.coinstats b{font-size:16px}.coinstats .cl{font-size:11px}}
+@media(max-width:480px){.podium.coins{padding:26px 6px 0;gap:6px}.coinwrap{padding:5px}.podium.coins .pod .pv{font-size:15px}.podium.coins .pod .pn{font-size:13px}.podium.coins .pod .step{font-size:26px}.coinwrap::after{font-size:17px;right:-4px}.podium.coins .pod .crown{font-size:26px;height:30px;line-height:30px}}
+</style>
+<style>
+/* shop v2 */
+.shophead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:6px}.shophead p{margin:0;flex:1;min-width:240px}
+.stabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 16px}
+.stabs button{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;min-height:76px;border-radius:14px;background:var(--tile);color:var(--text);border:1px solid var(--border);font-weight:700}
+.stabs button .se{font-size:24px;line-height:1}.stabs button small{font-weight:500;color:var(--muted);font-size:12px}
+.stabs button:hover{background:var(--panel)}.stabs button.on{background:var(--button);color:#fff;border-color:var(--button)}.stabs button.on small{color:inherit;opacity:.85}
+body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs button.on,body[data-theme=royal] .stabs button.on,body[data-theme=goldrush] .stabs button.on{color:#0b1220}
+.scard{transition:transform .15s,box-shadow .15s}.scard:hover{transform:translateY(-3px);box-shadow:0 10px 22px -14px rgba(0,0,0,.5)}
+.scard .owned{font-size:12px;font-weight:700;color:#16A34A}
+.npv{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:10px;background:var(--panel);border:1px solid var(--border);font-size:22px;padding:8px;overflow:hidden;text-align:center}.npv.big{font-size:38px}
+@media(max-width:820px){.stabs{grid-template-columns:repeat(2,1fr)}.shopgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+</style>
 </head>
 <body>
 
@@ -534,12 +662,12 @@ body[data-theme=chalkboard] .dmode button.on{color:#0b1220}
   <button class="gray" id="menuButton" aria-label="Open course menu">☰</button>
   <div class="brand"><span class="logo">G</span><span>Mr. Gannon Test Helper</span></div>
   <nav class="topnav">
-  <button class="text-link signedin noguest" data-go="board">Leaderboard</button>
+  <button class="text-link signedin noguest" data-go="board">🏆 Leaderboard</button>
   <button class="text-link signedin" id="shopLink" data-go="shop">🪙 Shop</button>
-  <button class="text-link signedin" data-go="progress">My Progress</button>
-  <button class="text-link signedin noguest" id="myProfile">My Profile</button>
-  <button class="text-link hidden" id="adminLink" data-go="admin">Admin</button>
-  <button class="text-link" data-go="credits">Credits</button>
+  <button class="text-link signedin" data-go="progress">📈 My Progress</button>
+  <button class="text-link signedin noguest" id="myProfile">👤 My Profile</button>
+  <button class="text-link hidden" id="adminLink" data-go="admin">🛠 Admin</button>
+  <button class="text-link" data-go="credits">ℹ️ Credits</button>
   <button class="text-link signedin" id="logout">Sign Out</button>
   </nav>
   <button class="gray" id="muteButton" aria-label="Sound on or off">🔊</button>
@@ -555,10 +683,10 @@ body[data-theme=chalkboard] .dmode button.on{color:#0b1220}
   <div class="ring" id="ring"><span id="ringText">0%</span></div>
   <p class="muted center">Course mastery</p>
   <button class="item" data-go="home"><span aria-hidden="true">⌂</span>Course Overview</button>
-  <details open><summary>Unit 2 · Grammar</summary><button class="item" data-go="notes"><span aria-hidden="true">📄</span>Study Notes</button><button class="item" data-start="pos"><span aria-hidden="true">✎</span>Parts of Speech</button><button class="item" data-start="types"><span aria-hidden="true">✎</span>Sentence Types</button><button class="item" data-start="errors"><span aria-hidden="true">✎</span>Sentence Errors</button></details>
-  <details><summary>Unit 3 · To Kill a Mockingbird</summary><p class="muted">Coming soon!</p></details>
-  <details open><summary>Unit 4 · Poetry</summary><button class="item" data-go="poem"><span aria-hidden="true">🎭</span>Poem Helper</button><button class="item" data-go="riddle"><span aria-hidden="true">🧩</span>Riddle Poems</button></details>
-  <details class="oldcat"><summary>📦 Outdated <span class="oldtag">still usable</span></summary><p class="muted oldhint">Older material. It still works, it just isn't the current unit.</p><details class="sub" open><summary>Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details></details>
+  <details open><summary>📝 Unit 2 · Grammar</summary><button class="item" data-go="notes"><span aria-hidden="true">📄</span>Study Notes</button><button class="item" data-start="pos"><span aria-hidden="true">✎</span>Parts of Speech</button><button class="item" data-start="types"><span aria-hidden="true">✎</span>Sentence Types</button><button class="item" data-start="errors"><span aria-hidden="true">✎</span>Sentence Errors</button></details>
+  <details><summary>🐦 Unit 3 · To Kill a Mockingbird</summary><p class="muted">Coming soon!</p></details>
+  <details open><summary>🎭 Unit 4 · Poetry</summary><button class="item" data-go="poem"><span aria-hidden="true">🎭</span>Poem Helper</button><button class="item" data-go="riddle"><span aria-hidden="true">🧩</span>Riddle Poems</button></details>
+  <details class="oldcat"><summary>📦 Outdated <span class="oldtag">still usable</span></summary><p class="muted oldhint">Older material. It still works, it just isn't the current unit.</p><details class="sub" open><summary>📚 Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details></details>
 </aside>
 <div class="scrim" id="scrim"></div>
 <main>
@@ -697,9 +825,11 @@ body[data-theme=chalkboard] .dmode button.on{color:#0b1220}
 
 <section id="board" class="panel hidden">
   <h2>🏆 Leaderboard</h2>
-  <div class="tabs" id="catTabs"></div>
-  <div class="tabs" id="secTabs"></div>
-  <div class="tabs" id="metricTabs"></div>
+  <p class="perk" id="perkNote">🪙 <b>Coin Podium perk:</b> the top 3 on the <b>Coins</b> leaderboard get an exclusive golden coin border and a money theme on the podium. Only the Coins board has it!</p>
+  <div class="lbgroup"><span class="lbl">Category</span><div class="tabs cats" id="catTabs"></div></div>
+  <div class="lbgroup"><span class="lbl">Section</span><div class="tabs mini" id="secTabs"></div></div>
+  <div class="lbgroup"><span class="lbl">Ranked by</span><div class="tabs mini" id="metricTabs"></div></div>
+  <div id="coinStats" class="coinstats"></div>
   <div id="podium" class="podium"></div>
   <div id="yourRank"></div>
   <div id="rankList" class="ranklist"></div>
@@ -943,9 +1073,20 @@ $("themeSelect").onchange=e=>{db.theme=e.target.value;if(me())me().theme=db.them
 
 /* ---------- PROFILES ---------- */
 const NAME_FONTS={"Theme default":"","Pacifico":"cursive","Bangers":"fantasy","Press Start 2P":"monospace","Caveat":"cursive","Lobster":"cursive","Permanent Marker":"fantasy","Orbitron":"monospace","Playfair Display":"serif"};
+const NFX=[
+{id:"gold",n:"Gold",p:35,s:"color:#F2C14E"},{id:"crimson",n:"Crimson",p:35,s:"color:#EF4444"},{id:"sky",n:"Sky Blue",p:35,s:"color:#38BDF8"},{id:"mint",n:"Mint",p:35,s:"color:#34D399"},{id:"violet",n:"Violet",p:35,s:"color:#A78BFA"},{id:"pink",n:"Hot Pink",p:35,s:"color:#F472B6"},
+{id:"neon",n:"Neon Glow",p:80,s:"color:#fff;text-shadow:0 0 4px #22D3EE,0 0 10px #22D3EE,0 0 18px #22D3EE"},{id:"neonpink",n:"Neon Pink",p:80,s:"color:#fff;text-shadow:0 0 4px #F472B6,0 0 10px #F472B6,0 0 18px #EC4899"},
+{id:"sunset",n:"Sunset",p:90,g:"linear-gradient(90deg,#F97316,#EC4899)"},{id:"ice",n:"Ice",p:90,g:"linear-gradient(90deg,#67E8F9,#3B82F6)"},{id:"fire",n:"Fire",p:110,g:"linear-gradient(90deg,#FACC15,#F97316,#EF4444)"},{id:"forest",n:"Forest",p:90,g:"linear-gradient(90deg,#4ADE80,#15803D)"},
+{id:"rainbow",n:"Rainbow",p:160,g:"linear-gradient(90deg,#EF4444,#F59E0B,#FACC15,#22C55E,#3B82F6,#8B5CF6,#EF4444)",a:"4s"},{id:"galaxy",n:"Galaxy",p:180,g:"linear-gradient(90deg,#7C3AED,#2563EB,#EC4899,#7C3AED)",a:"5s"},{id:"goldshine",n:"Gold Shine",p:220,g:"linear-gradient(90deg,#B45309,#FDE68A,#F2C14E,#B45309)",a:"2.5s"},{id:"money",n:"Money",p:260,g:"linear-gradient(90deg,#16A34A,#86EFAC,#FACC15,#16A34A)",a:"3s"}];
+const BADGES=[{id:"fire",e:"🔥",n:"On Fire",p:30},{id:"star",e:"⭐",n:"Star",p:30},{id:"book",e:"📚",n:"Bookworm",p:40},{id:"owl",e:"🦉",n:"Wise Owl",p:45},{id:"clover",e:"🍀",n:"Lucky",p:50},{id:"rocket",e:"🚀",n:"Rocket",p:55},{id:"brain",e:"🧠",n:"Big Brain",p:70},{id:"dragon",e:"🐉",n:"Dragon",p:90},{id:"gem",e:"💎",n:"Diamond",p:130},{id:"crown",e:"👑",n:"Royalty",p:200}];
+(()=>{const st=document.createElement("style");st.textContent=NFX.map(x=>x.g?`.nfx-${x.id}{background:${x.g};background-size:${x.a?"300% 100%":"100% 100%"};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:700${x.a?`;animation:nfxs ${x.a} linear infinite`:""}}`:`.nfx-${x.id}{${x.s};font-weight:700}`).join("\n")+"\n@keyframes nfxs{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.nfx{animation:none!important}}.nbadge{margin-right:4px;font-style:normal}";document.head.appendChild(st)})();
 function nameTag(u){
   const e=el("span","",nameOf(u));if(u.email===TEACHER_EMAIL)e.append(" (Teacher)");
   if(NAME_FONTS[u.nameFont])e.style.fontFamily=`'${u.nameFont}',${NAME_FONTS[u.nameFont]}`;
+  const o=u.own||{};
+  if(u.nameFx&&o["n_"+u.nameFx]&&NFX.some(x=>x.id===u.nameFx))e.classList.add("nfx","nfx-"+u.nameFx);
+  const bd=u.badge&&o["b_"+u.badge]&&BADGES.find(x=>x.id===u.badge);
+  if(bd){const w=el("span","");const i=el("i","nbadge",bd.e);i.title=bd.n;w.append(i,e);return w}
   return e;
 }
 Object.keys(NAME_FONTS).forEach(n=>{const o=el("option","",n);o.style.fontFamily=n;$("fontSelect").appendChild(o);});
@@ -1564,15 +1705,15 @@ function finish(){
   const box=el("div","center");
   box.append(el("h2","","Round Complete!"),el("p","score",`${score} / ${total} in ${time.toFixed(1)}s`),
     el("p","",record?"🎉 New personal best time!":qualifies?"Great job!":"Score 80% or higher to get a ranked time."));
-  const tk=Math.max(1,Math.min(10,Math.round(score/total*10)));u.tk=(u.tk||0)+tk;save();
-  box.append(el("p","score","🪙 +"+tk+" token"+(tk>1?"s":"")+" earned!"));
+  const pctR=score/total,tk=pctR>=.75?Math.max(1,Math.min(5,Math.round((pctR-.75)/.25*4)+1)):0;if(tk){u.tk=(u.tk||0)+tk;save()}
+  box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!":"🪙 No coins this time. Score 75% or higher to earn coins."));
   const again=el("button","","Play Again");again.onclick=()=>startRound(cat,true);
   const board=el("button","gray","Leaderboard");board.onclick=()=>{boardCat=cat;show("board");};
   const shopB=el("button","gray","🛍 Shop");shopB.onclick=()=>show("shop");box.append(again,board,shopB);body.appendChild(box);window.scrollTo(0,0);
 }
 
 /* ---------- LEADERBOARD ---------- */
-let boardCat=db.boardCat||"vocab",boardSec=db.boardSec||"All";
+let coinMetric=db.coinMetric||"earned";let boardCat=db.boardCat||"coins",boardSec=db.boardSec||"All";
 function tabs(id,items,active,pick){
   $(id).innerHTML="";
   items.forEach(([value,label])=>{const b=el("button",value===active?"active":"",label);b.onclick=()=>{pick(value);drawBoard();};$(id).appendChild(b);});
@@ -1582,41 +1723,51 @@ let boardMetric=db.boardMetric||"correct",riddleMetric=db.riddleMetric||"solved"
 function riddleRows(users){const m=riddleMetric,rs=u=>u.rstat||{};
   if(m==="acc")return users.filter(u=>rs(u).att>=5).map(u=>({u,a:Math.round(rs(u).sum/rs(u).att)})).sort((x,y)=>y.a-x.a||rs(y.u).att-rs(x.u).att).map(x=>({u:x.u,label:x.a+"%",val:x.a,sub:rs(x.u).att+" riddles"}));
   return users.filter(u=>rs(u)[m]>0).sort((x,y)=>rs(y)[m]-rs(x)[m]).map(u=>({u,label:rs(u)[m]+(m==="first"?" first-try":" solved"),val:rs(u)[m],sub:m==="first"?rs(u).solved+" solved":rs(u).att+" tried"}))}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-go=board]"))boardCat="coins"},true);
 function drawBoard(){
-  db.boardCat=boardCat;db.boardSec=boardSec;db.boardMetric=boardMetric;db.riddleMetric=riddleMetric;save();
-  tabs("catTabs",Object.entries(CATS).map(([k,v])=>[k,v[0]]).concat([["riddle","🧩 Riddle Poems"]]),boardCat,v=>boardCat=v);
+  db.boardCat=boardCat;db.boardSec=boardSec;db.boardMetric=boardMetric;db.riddleMetric=riddleMetric;db.coinMetric=coinMetric;save();
+  const CE={vocab:"📚",fill:"🕳️",pos:"🏷️",types:"🧩",errors:"🔍"},CN={vocab:"Vocabulary",fill:"Drop the Word",pos:"Parts of Speech",types:"Sentence Types",errors:"Sentence Errors"};
+  const isCoin=boardCat==="coins";
+  tabs("catTabs",[["coins","🪙|Coins"]].concat(Object.keys(CATS).map(k=>[k,CE[k]+"|"+CN[k]]),[["riddle","📜|Riddle Poems"]]),boardCat,v=>boardCat=v);
+  document.querySelectorAll("#catTabs button").forEach(b=>{const[e,n]=b.textContent.split("|");b.innerHTML=`<span class="ce">${e}</span><span class="cn">${n}</span>`;if(n==="Coins")b.classList.add("coinTab")});
+  $("perkNote").style.display=isCoin?"":"none";$("podium").classList.toggle("coins",isCoin);
   tabs("secTabs",["All","211","212","213"].map(s=>[s,s==="All"?"All Sections":"Section "+s]),boardSec,v=>boardSec=v);
-  tabs("metricTabs",boardCat==="riddle"?[["solved","🧩 Most Solved"],["first","⚡ First-Try Solves"],["acc","🎯 Best Accuracy"]]:[["correct","🎯 Most Correct"],["fast","⚡ Fastest Round"]],boardCat==="riddle"?riddleMetric:boardMetric,v=>{if(boardCat==="riddle")riddleMetric=v;else boardMetric=v});
+  tabs("metricTabs",isCoin?[["earned","💰 Most Coins Earned"],["balance","👛 Biggest Balance"]]:boardCat==="riddle"?[["solved","🧩 Most Solved"],["first","⚡ First-Try Solves"],["acc","🎯 Best Accuracy"]]:[["correct","🎯 Most Correct"],["fast","⚡ Fastest Round"]],isCoin?coinMetric:boardCat==="riddle"?riddleMetric:boardMetric,v=>{if(isCoin)coinMetric=v;else if(boardCat==="riddle")riddleMetric=v;else boardMetric=v});
   const users=Object.values(db.users).filter(u=>boardSec==="All"||u.section===boardSec);
   let rows;
-  if(boardCat==="riddle")rows=riddleRows(users);
+  const cb=u=>Math.max(0,(u.tk||0)-(u.sp||0));
+  if(isCoin){const g=u=>coinMetric==="balance"?cb(u):(u.tk||0);rows=users.filter(u=>g(u)>0).sort((a,b)=>g(b)-g(a)).map(u=>({u,label:g(u)+" 🪙",val:g(u),sub:coinMetric==="balance"?(u.tk||0)+" earned":cb(u)+" in wallet"}))}
+  else if(boardCat==="riddle")rows=riddleRows(users);
   else if(boardMetric==="correct")rows=users.filter(u=>(u.totals||{})[boardCat]).sort((a,b)=>b.totals[boardCat]-a.totals[boardCat]).map(u=>({u,label:u.totals[boardCat]+" correct",val:u.totals[boardCat],sub:""}));
   else rows=users.filter(u=>(u.best||{})[boardCat]).sort((a,b)=>a.best[boardCat].time-b.best[boardCat].time).map(u=>{const x=u.best[boardCat];return{u,label:x.time.toFixed(1)+"s",val:x.time,sub:x.score+"/"+x.total};});
   rows.forEach((r,i)=>r.rank=i+1);
   const open=u=>openProfile(keyOf(u));
   /* podium */
   const pod=$("podium");pod.innerHTML="";
-  if(!rows.length){pod.style.minHeight="0";pod.appendChild(el("p","muted","No scores yet. "+(boardCat==="riddle"?"Solve a riddle poem to take the first spot!":"Finish a round to take the first spot!")));}
+  if(!rows.length){pod.style.minHeight="0";pod.appendChild(el("p","muted","No scores yet. "+(isCoin?"Finish rounds and win duels to earn coins and take the first spot!":boardCat==="riddle"?"Solve a riddle poem to take the first spot!":"Finish a round to take the first spot!")));}
   else{
     pod.style.minHeight="";
     [0,1,2].forEach(i=>{
       const r=rows[i],d=el("div","pod p"+(i+1)+(r?"":" empty"));
       d.appendChild(el("div","crown",r?["👑","🥈","🥉"][i]:""));
-      if(r){const av=avatar(r.u);d.appendChild(av);const n=el("div","pn");n.appendChild(nameTag(r.u));d.appendChild(n);
+      if(r){const av=avatar(r.u);if(isCoin){const w=el("div","coinwrap cw"+(i+1));w.appendChild(av);d.appendChild(w)}else d.appendChild(av);const n=el("div","pn");n.appendChild(nameTag(r.u));d.appendChild(n);
         d.appendChild(el("div","ps","Section "+(r.u.section||"?")+(r.sub?" · "+r.sub:"")));d.appendChild(el("div","pv",r.label));d.onclick=()=>open(r.u);}
-      else{d.appendChild(el("div","pn","—"));d.appendChild(el("div","pv"," "));}
-      d.appendChild(el("div","step",String(i+1)));pod.appendChild(d);
+      else{d.appendChild(el("div","pn",isCoin?"Open spot":"—"));d.appendChild(el("div","pv"," "));}
+      d.appendChild(el("div","step",isCoin?"🪙 "+(i+1):String(i+1)));pod.appendChild(d);
     });
   }
+  const cs=$("coinStats");cs.innerHTML="";
+  if(isCoin){const tot=users.reduce((a,u)=>a+(u.tk||0),0),m0=me(),my=m0?Math.max(0,(m0.tk||0)-(m0.sp||0)):0,mr=rows.find(r=>r.u===m0);
+    [["👛","Your wallet",my+" 🪙"],["🏅","Your rank",mr?"#"+mr.rank:"–"],["💰","Class total earned",tot+" 🪙"]].forEach(x=>{const c=el("div","cs");c.innerHTML=`<span class="ci">${x[0]}</span><span class="cl">${x[1]}</span><b>${x[2]}</b>`;cs.appendChild(c)})}
   /* your rank */
   const yr=$("yourRank");yr.innerHTML="";const mine=rows.find(r=>r.u===me());
-  if(rows.length){const b=el("div","yr",mine?(mine.rank<=3?"You're on the podium! 🎉 #"+mine.rank:"You're ranked #"+mine.rank+" of "+rows.length):"You're not ranked here yet. "+(boardCat==="riddle"?"Solve a riddle poem to get on the board.":"Finish a round to get on the board."));yr.appendChild(b);}
+  if(rows.length){const b=el("div","yr",mine?(mine.rank<=3?"You're on the podium! 🎉 #"+mine.rank+(isCoin?" · you wear the golden coin border! 🪙":""):"You're ranked #"+mine.rank+" of "+rows.length):"You're not ranked here yet. "+(isCoin?"Earn coins from rounds and duels to get on the board.":boardCat==="riddle"?"Solve a riddle poem to get on the board.":"Finish a round to get on the board."));yr.appendChild(b);}
   /* ranks 4+ */
   const list=$("rankList");list.innerHTML="";
   const top=rows.length?rows[0].val:1;
   rows.slice(3,20).forEach(r=>{
     const d=el("div","rrow"+(r.u===me()?" me":""));
-    const bar=el("div","rb");const pct=(boardCat==="riddle"||boardMetric==="correct")?r.val/top:top/r.val;bar.style.width=Math.max(8,Math.round(pct*100))+"%";d.appendChild(bar);
+    const bar=el("div","rb");const pct=(isCoin||boardCat==="riddle"||boardMetric==="correct")?r.val/top:top/r.val;bar.style.width=Math.max(8,Math.round(pct*100))+"%";d.appendChild(bar);
     d.appendChild(el("span","rk","#"+r.rank));d.appendChild(avatar(r.u));
     const n=el("div","rn");n.appendChild(nameTag(r.u));n.appendChild(el("small","","Section "+(r.u.section||"?")+(r.sub?" · "+r.sub:"")));d.appendChild(n);
     d.appendChild(el("span","rv",r.label));d.onclick=()=>open(r.u);list.appendChild(d);
@@ -1735,7 +1886,7 @@ function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:
 const meS=()=>P2(db.current);
 const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
-const who=p=>`${avw(p)}<span class="wh">${nameTag(p.u).outerHTML}<br><small class="muted">Section ${esc(p.sec||"?")} · ${esc(p.email)}<br>${stOf(p)==="online"?"● Online":"○ Offline · last seen "+ago(p.seen)}</small></span>`;
+const who=p=>`<span class="whoL" data-prof="${esc(p.k||"")}" title="View profile" role="link" tabindex="0">${avw(p)}<span class="wh">${nameTag(p.u).outerHTML}<br><small class="muted">Section ${esc(p.sec||"?")} · ${esc(p.email)}<br>${stOf(p)==="online"?"● Online":"○ Offline · last seen "+ago(p.seen)}</small></span></span>`;
 /* ---------- drawer + dialog ---------- */
 const sc=el("div");sc.id="xsc";const dr=el("div");dr.id="xdr";dr.setAttribute("role","dialog");
 dr.innerHTML=`<div class="xdh"><h3 id="xdt"></h3><button class="gray" id="xdx" aria-label="Close">✕</button></div><div id="xdb"></div>`;
@@ -1745,6 +1896,8 @@ document.body.append(sc,dr,dlg);
 let fn=null;
 const openDr=(t,f)=>{fn=f;$("xdb").__h=null;$("xdt").textContent=t;dr.dataset.open=sc.dataset.open="1";f($("xdb"))};
 const closeDr=()=>{dr.dataset.open=sc.dataset.open="";fn=null};
+const goProf=e=>{const t=e.target.closest&&e.target.closest("[data-prof]");if(!t||e.target.closest("button"))return;const k=t.dataset.prof;if(!k||!db.users[k])return;if(e.type==="keydown"&&e.key!=="Enter")return;closeDr();openProfile(k)};
+document.addEventListener("click",goProf);document.addEventListener("keydown",goProf);
 const redraw=()=>{if(fn)fn($("xdb"))};
 sc.onclick=$("xdx").onclick=closeDr;
 
@@ -1875,7 +2028,13 @@ function scoreOf(mr){let sc=0,st=0,best=0;mr.forEach(r=>{if(r.ok){sc+=ptsOf(true
 /* duel questions: a mix of every kind of question on the site */
 const dq4=(right,pool)=>{const o=shuffle([right,...shuffle(pool.filter(x=>x!==right)).slice(0,3)]);return{o,a:o.indexOf(right)}};
 const flat=ts=>ts.map(t=>t.w).join(" ").replace(/ ([,.])/g,"$1");
+
+const DPOEMS=[["I copy every move you make|But I have never made a sound.|I'm short at noon, I'm tall at dusk,|And in the dark I can't be found.","a shadow"],["I have no mouth, yet I reply,|I never speak until you do.|In canyons wide and caverns high,|I give your last words back to you.","an echo"],["I give you light but lose my height,|I weep hot tears throughout the night.|A little breath can end my day,|And only smoke and wax will stay.","a candle"],["I show your face but have none mine,|I copy each move, every line.|Your left is right when you look in me;|Break me, and bad luck is what you'll see.","a mirror"],["Mountains rise but never stand,|Rivers flow through paper land.|Cities, roads, and oceans blue,|Fold me up and I'll guide you.","a map"],["No door, no lock, no hinge, no key,|Yet golden treasure hides in me.|Crack my shell for a morning meal,|Or wait, and a chick I will reveal.","an egg"],["I have a spine but cannot stand,|I have pages but no trees on land.|Open me and worlds appear;|Close me and they disappear.","a book"],["I bend the trees and lift the kites,|I howl through cracks on winter nights.|You've never seen me, though I'm near,|Yet feel me blow against your ear.","the wind"],["The moment you say my name, I break.|I live in libraries, still as a lake.|Whisper a word and I disappear,|I'm what you hear when nothing is near.","silence"],["I have no wings, yet drift on high,|I weep with no eyes across the sky.|I'm white when light and gray when deep,|And lightning wakes me from my sleep.","a cloud"],["You can't hold me, can't save or keep,|I march along while you're asleep.|I fly when you're having fun, they say,|And crawl in class, then slip away.","time"],["I sing no song that's mine alone,|I borrow every tune I've known.|It's a sin to kill me, Atticus said,|For all I do is sing instead.","a mockingbird"],["An oak's old knothole hides a prize:|Gum and pennies, soap dolls, a watch.|A gentle neighbor, rarely seen,|Left them there. Who could he have been?","Boo Radley"],["A lawyer calm who tells no lies,|Who sees through other people's eyes.|A dead-shot who won't touch his gun,|He's Scout and Jem's dad. Name the one.","Atticus Finch"]];
+const DPANS=DPOEMS.map(x=>x[1]);
 const DQ={
+  poem:()=>{if(Math.random()<.5){const [t,a]=rand(DPOEMS);return{t:"Poems",d:"Riddle poem: what is it describing?\n\n"+t.split("|").join("\n"),...dq4(a,DPANS)}}
+    const [t]=rand(DPOEMS),L=t.split("|"),k=2+Math.floor(Math.random()*2),right=L[k],pool=DPOEMS.flatMap(x=>x[0].split("|"));
+    return{t:"Poems",d:"Finish the poem:\n\n"+L.slice(0,k).join("\n")+"\n…?",...dq4(right,pool)}},
   vocab:()=>{const v=rand(vocabulary);return{t:"Vocabulary",d:v[1],...dq4(v[0],vocabulary.map(x=>x[0]))}},
   fill:()=>{const w=rand(vocabulary)[0];if(!FRAMES[w])return DQ.vocab();const n=rand(NAMES);let m=rand(NAMES);while(m===n)m=rand(NAMES);
     const text=rand(FRAMES[w]).replaceAll("{n}",n).replaceAll("{m}",m).replaceAll("{p}",rand(PLACES)).replaceAll("{t}",rand(TIMES)).replace("___","_____");
@@ -1885,7 +2044,7 @@ const DQ={
   types:()=>{const ty=rand(["Simple","Compound","Complex","Compound-Complex"]);return{t:"Sentence Types",d:makeType(ty),...dq4(ty,["Simple","Compound","Complex","Compound-Complex"])}},
   errors:()=>{const ty=rand(["Fragment","Run-on","Comma Splice","Correct Sentence"]);return{t:"Sentence Errors",d:makeError(ty),...dq4(ty,["Fragment","Run-on","Comma Splice","Correct Sentence"])}}
 };
-const TOPICS=[["mixed","🎲 Mixed"],["vocab","📚 Vocabulary"],["fill","🕳️ Drop the Word"],["pos","🏷️ Parts of Speech"],["types","🧩 Sentence Types"],["errors","🔍 Sentence Errors"]],LENS=[[5,"⚡ Quick · 5"],[8,"⚔️ Standard · 8"],[12,"🏃 Marathon · 12"]];
+const TOPICS=[["mixed","🎲 Mixed"],["vocab","📚 Vocabulary"],["fill","🕳️ Drop the Word"],["pos","🏷️ Parts of Speech"],["types","🧩 Sentence Types"],["errors","🔍 Sentence Errors"],["poem","📜 Poems"]],LENS=[[5,"⚡ Quick · 5"],[8,"⚔️ Standard · 8"],[12,"🏃 Marathon · 12"]];
 const dc=()=>{const c=Object.assign({topic:"mixed",len:8},U().dcfg||{});if(!TOPICS.some(x=>x[0]===c.topic))c.topic="mixed";if(![5,8,12].includes(c.len))c.len=8;return c};
 const tName=t=>(TOPICS.find(x=>x[0]===t)||TOPICS[0])[1];
 const mkQs=(c=dc())=>{const ks=c.topic==="mixed"?Object.keys(DQ):[c.topic],order=[],seen=new Set();while(order.length<c.len)order.push(...shuffle(ks.slice()));
@@ -1941,7 +2100,8 @@ function end(){const d=D;clearInterval(d.pv);d.phase="end";if(d.mode==="live")d.
   const w=d.oleft?"win":d.sc>d.os?"win":d.sc<d.os?"loss":"tie",lvM=d.mode==="bot"?1+d.lv*.25:1,xp=Math.round((w==="win"?60+d.sc/10:w==="tie"?40:20+d.sc/25)*lvM);d.w=w;d.xp=xp;
   const p=U();p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now()});p.duel=p.duel.slice(-20);
   if(d.mode==="bot"&&w==="win"&&d.lv===botLv()&&d.lv<BOTS.length-1&&d.qs.length>=8){p.botLv=d.lv+1;d.unlocked=true}
-  S();bump(2);drawDuel();toast(d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP");
+  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,coins=acc>=.75?(w==="win"?10:w==="tie"?5:3):0;d.coins=coins;try{const m=me();m.tk=(m.tk||0)+coins;save()}catch(_){}
+  S();try{showStats()}catch(_){}bump(2);drawDuel();toast((d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP")+(coins?" · +"+coins+" 🪙":" · no coins (need 75%)"));
   if(d.mode==="live"&&d.side==="a")setTimeout(()=>cj("PUT","duels/"+d.id,null).catch(()=>{}),20000)}
 const avg=a=>a.length?(a.reduce((x,y)=>x+y.t,0)/a.length).toFixed(1)+"s":"–",accp=a=>a.length?Math.round(a.filter(x=>x.ok).length/(D?D.qs.length:ROUNDS)*100)+"%":"–";
 function drawDuel(){const b=$("xduel"),d=D;
@@ -1953,7 +2113,7 @@ function drawDuel(){const b=$("xduel"),d=D;
     (!CLOUD_ON?`<p class="muted">Live duels need the online server to be set up.</p>`:fl.length?`<div class="tile-grid">${fl.map(k=>{const p=P2(k),on=stOf(p)==="online";return`<button class="tile" data-duel="${k}" ${on?"":"disabled"}><h3>${who(p)}</h3><p>${on?"🟢 Online · challenge them":"Offline right now"}</p></button>`}).join("")}</div>`:`<p>Add a friend first (they need an account on this site).</p><button id="xof">Open Friends</button>`);return}
   if(d.phase==="lobby"){b.innerHTML=`<div class="center"><p class="eyebrow">Duel lobby</p><h2>You vs ${esc(d.p.n)}</h2><div class="dq">${esc(d.msg)}</div><button class="gray" data-quit="1">Cancel</button></div>`;return}
   if(d.phase==="play"){const Q=d.qs[d.i];b.innerHTML=`<p class="eyebrow">Round ${d.i+1} of ${d.qs.length}${Q.t?" · "+esc(Q.t):""}${d.mode==="live"?" · live":""}</p><div class="dscore"><div><span class="muted">You</span><br><b>${d.sc}</b> ${d.st>1?`<span class="combo">×${mult(d.st).toFixed(1)} combo</span>`:""}</div><div><span class="muted">${esc(d.p.n)}</span><br><b>${d.os}</b> ${d.orev?(d.o.ok?"✓":"✗"):d.oans?"<span class='muted'>answered</span>":"<span class='muted'>thinking…</span>"}</div></div><div class="tbar"><i style="transform:scaleX(${d.left/LIM})"></i></div><div class="dq">${esc(Q.d)}</div>${Q.o.map((o,i)=>`<button class="option ${d.ans!==null?(i===Q.a?"correct":i===d.ans?"incorrect":""):""}" data-a="${i}" ${d.ans!==null?"disabled":""}><b>${i+1}</b> ${esc(o)}</button>`).join("")}${d.ans!==null&&d.mode==="live"&&!d.adv?`<p class="muted center">Waiting for ${esc(d.p.n)}…</p>`:""}${d.mode==="live"?`<p class="center"><button class="gray" data-quit="1">Leave duel</button></p>`:""}`;return}
-  const r=[["Score",d.sc,d.os],["Accuracy",accp(d.mr),accp(d.or)],["Avg speed",avg(d.mr),avg(d.or)],["Best combo",d.best,scoreOf(d.or).best||"–"],["XP earned","+"+d.xp,"–"]];
+  const r=[["Score",d.sc,d.os],["Accuracy",accp(d.mr),accp(d.or)],["Avg speed",avg(d.mr),avg(d.or)],["Best combo",d.best,scoreOf(d.or).best||"–"],["XP earned","+"+d.xp,"–"],["Coins earned",d.coins?"+"+d.coins+" 🪙":"0 (need 75%)","–"]];
   b.innerHTML=`<div class="center"><p class="eyebrow">Match result</p><h2>${d.w==="win"?"🏆 You won!":d.w==="tie"?"🤝 It's a tie":"💪 Good fight!"}</h2>${d.unlocked?`<p><b>🔓 Level ${d.lv+2} unlocked: ${BOTS[d.lv+1][1]} ${BOTS[d.lv+1][0]}</b></p>`:""}</div><table><tr><th></th><th>You</th><th>${esc(d.p.n)}</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join("")}</table><p class="center"><button data-rematch="1">Rematch</button>${d.unlocked?`<button data-next="1">Next level ▶</button>`:""}<button class="gray" data-quit="1">Back to lobby</button></p>`}
 $("xduel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.topic||b.dataset.len){const c=U().dcfg=dc();if(b.dataset.topic)c.topic=b.dataset.topic;if(b.dataset.len)c.len=+b.dataset.len;S();return drawDuel()}
@@ -2005,9 +2165,10 @@ pg("xpeople");let pf="all",pq="";
 const ago=t=>{if(!t)return"never";const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" d ago"};
 const rel=k=>k===db.current?"me":isBlk(k)?"blk":!okF(k)?"same":U().fr.list.includes(k)?"friend":U().fr.out.some(o=>o.k===k)?"out":U().fr.inc.includes(k)?"inc":"none";
 function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users).map(P2),on=all.filter(p=>stOf(p)==="online").length,t=pq.toLowerCase();
-  $("pcount").innerHTML=`<b>${all.length}</b> accounts · <b style="color:#16A34A">${on}</b> online · <b>${all.length-on}</b> offline`;
+  const pc=`<b>${all.length}</b> accounts · <b style="color:#16A34A">${on}</b> online · <b>${all.length-on}</b> offline`;if($("pcount")._h!==pc){$("pcount")._h=pc;$("pcount").innerHTML=pc}
   const list=all.filter(p=>(pf==="all"||stOf(p)===pf)&&(!t||(p.n+" "+p.email+" "+p.sec).toLowerCase().includes(t))).sort((a,b)=>(stOf(b)==="online")-(stOf(a)==="online")||a.n.localeCompare(b.n));
-  L.innerHTML=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`,blk:`<span class="muted">🚫 Blocked</span><button class="gray" data-unblk="${p.k}">Unblock</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}${["friend","out","inc","none"].includes(rel(p.k))&&db.current!==GUEST?`<button class="gray" data-blk="${p.k}" aria-label="Block ${esc(p.n)}">🚫 Block</button>`:""}</div>`}).join(""):`<p class="muted">No accounts match.</p>`}
+  const html=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`,blk:`<span class="muted">🚫 Blocked</span><button class="gray" data-unblk="${p.k}">Unblock</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}${["friend","out","inc","none"].includes(rel(p.k))&&db.current!==GUEST?`<button class="gray" data-blk="${p.k}" aria-label="Block ${esc(p.n)}">🚫 Block</button>`:""}</div>`}).join(""):`<p class="muted">No accounts match.</p>`;
+  if(L._h===html)return;const sy=scrollY;L._h=html;L.innerHTML=html;if(scrollY!==sy)scrollTo(0,sy)}
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
 $("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.pf){pf=d.pf;return drawPeople()}
@@ -2142,7 +2303,7 @@ const _sv=save;save=function(){_sv();cloudDirty()};
 const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
 const _sg=show;show=function(p){const g=db.current===GUEST;
   if(g&&["board","profile","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
-  _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
+  _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"🚪 Exit Guest Mode":"🚪 Sign Out"};
 const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
 if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,5000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},30000)}
@@ -2631,7 +2792,16 @@ const SHOP=[
 {id:"matrix",e:"💻",n:"Hacker Terminal",p:200,d:"Green text on black. Very mysterious.",dark:1,btn:"#021008",c:{page:"#030A05",header:"#07140B",panel:"#08170D",tile:"#0D2616",border:"#14502A",text:"#B8FFCB",muted:"#6FBF8A",heading:"#3CFF7A",button:"#19B34E",hover:"#22D460",option:"#0A1E10",correct:"#0F6B33",incorrect:"#5F5A0F",head:"'JetBrains Mono',monospace",font:"'JetBrains Mono',monospace"}},
 {id:"royal",e:"👑",n:"Royal Gold",p:250,d:"Deep navy with shiny gold. Fit for a king.",dark:1,btn:"#1A1200",c:{page:"#0B1226",header:"#101A38",panel:"#121D3F",tile:"#1A274F",border:"#3B4A7E",text:"#F5EFD9",muted:"#B5B9CF",heading:"#F2C14E",button:"#C99A2E",hover:"#E0B24A",option:"#162246",correct:"#1E5F47",incorrect:"#6B5416",head:"'Playfair Display',Georgia,serif",font:"'Poppins',sans-serif"}},
 {id:"galaxy",e:"🌌",n:"Galaxy",p:300,d:"Deep space purples with a glowing nebula.",dark:1,c:{page:"#07051A",header:"#120C2E",panel:"#150F36",tile:"#1E1650",border:"#4A3C9E",text:"#EFEAFF",muted:"#B2A8E6",heading:"#FF9BE0",button:"#7C3AED",hover:"#9559FF",option:"#191244",correct:"#1D5E52",incorrect:"#66501A",head:"'Orbitron',monospace",font:"'Nunito',sans-serif"},x:"body[data-theme=galaxy]{background:radial-gradient(900px 500px at 15% 0,rgba(124,58,237,.30),transparent 60%),radial-gradient(800px 500px at 90% 20%,rgba(30,120,220,.25),transparent 60%),var(--page)}"}
+,
+{id:"sunrise",e:"🌅",n:"Sunrise",p:60,d:"Warm peach and orange, like a morning classroom.",c:{page:"#FFF4E8",header:"#FFE3C7",panel:"#FFFBF6",tile:"#FFEBD6",border:"#F2C79B",text:"#3B2314",muted:"#86593A",heading:"#D9480F",button:"#E8590C",hover:"#C2410C",option:"#FFF8F0",correct:"#CDEBC5",incorrect:"#FBE1A1",head:"'Playfair Display',Georgia,serif",font:"'Poppins',sans-serif"}},
+{id:"arctic",e:"🧊",n:"Arctic",p:60,d:"Crisp icy blues. Clean and bright.",c:{page:"#EEF7FD",header:"#DCEEF9",panel:"#FAFDFF",tile:"#E3F1FA",border:"#B5D6EA",text:"#12303F",muted:"#4F7388",heading:"#0B6E99",button:"#0E86B8",hover:"#0A6A92",option:"#F5FBFF",correct:"#C7EEDD",incorrect:"#F8E7B0",head:"'Comfortaa',sans-serif",font:"'Nunito',sans-serif"}},
+{id:"lavender",e:"💜",n:"Lavender",p:65,d:"Soft purple pastels that feel calm.",c:{page:"#F5F0FF",header:"#E8DEFF",panel:"#FDFBFF",tile:"#EDE5FF",border:"#CDBDF2",text:"#2D2150",muted:"#6B5C98",heading:"#6D3FD1",button:"#7C4DDB",hover:"#6038BA",option:"#F9F6FF",correct:"#CBEED7",incorrect:"#F8E5AE",head:"'Lora',serif",font:"'Quicksand',sans-serif"}},
+{id:"rosegold",e:"🌹",n:"Rose Gold",p:105,d:"Elegant pink-gold with script headings.",c:{page:"#FFF1F0",header:"#FFE0DC",panel:"#FFFAF9",tile:"#FFE8E4",border:"#F1BDB5",text:"#4A2321",muted:"#8C5A55",heading:"#B76E79",button:"#B76E79",hover:"#9A5560",option:"#FFF6F5",correct:"#CDEBD0",incorrect:"#F8E2AE",head:"'Dancing Script',cursive",font:"'Quicksand',sans-serif"}},
+{id:"autumn",e:"🍂",n:"Autumn Cabin",p:85,d:"Cozy dark browns with glowing orange.",dark:1,c:{page:"#1F1510",header:"#2D1D14",panel:"#2A1B13",tile:"#3A261A",border:"#6B4430",text:"#FBEBDD",muted:"#CBA68C",heading:"#F59E42",button:"#B45309",hover:"#D26A12",option:"#33211A",correct:"#2A5C3D",incorrect:"#6B4D14",head:"'Merriweather',Georgia,serif",font:"'Source Sans 3',sans-serif"}},
+{id:"cyber",e:"🤖",n:"Cyberpunk",p:160,d:"Dark city with hot pink and yellow neon.",dark:1,c:{page:"#0B0B14",header:"#12121F",panel:"#14142A",tile:"#1D1D3A",border:"#3D3D7A",text:"#E8F0FF",muted:"#9FA8D6",heading:"#F9F002",button:"#FF2A6D",hover:"#FF5C8D",option:"#181834",correct:"#0F5D4B",incorrect:"#6A5014",head:"'Orbitron',monospace",font:"'Exo 2',sans-serif"},x:"body[data-theme=cyber] h1,body[data-theme=cyber] h2,body[data-theme=cyber] h3{letter-spacing:.5px}"},
+{id:"goldrush",e:"🏆",n:"Gold Rush",p:230,d:"Black and shiny gold. For top earners only.",dark:1,btn:"#1A1200",c:{page:"#0F0D08",header:"#1A160B",panel:"#1C1709",tile:"#2A2210",border:"#6B5A22",text:"#FFF4CF",muted:"#CDB878",heading:"#FFD43B",button:"#C99A2E",hover:"#E0B24A",option:"#211B0B",correct:"#1E5F47",incorrect:"#6B5416",head:"'Playfair Display',Georgia,serif",font:"'Poppins',sans-serif"},x:"body[data-theme=goldrush]{background:radial-gradient(900px 500px at 80% 0,rgba(255,212,59,.14),transparent 60%),var(--page)}"}
 ];
+SHOP.forEach(t=>t.p=Math.round(t.p*1.5/5)*5);
 const IDS=new Set(SHOP.map(t=>t.id)),by=id=>SHOP.find(t=>t.id===id);
 const st=document.createElement("style");
 st.textContent=SHOP.map(t=>{const c=t.c,s=`body[data-theme=${t.id}]`;
@@ -2684,6 +2854,10 @@ const FR=[
 {id:"neongreen",n:"Neon Green",p:80,t:"Glow",s:glow("#4ADE80")},
 {id:"neonpurple",n:"Neon Purple",p:80,t:"Glow",s:glow("#A78BFA")},
 {id:"sunsetglow",n:"Sunset Glow",p:90,t:"Glow",s:`${gap},0 0 0 5px #FB923C,0 0 16px 7px #F472B6aa`},
+{id:"pastel",n:"Pastel",p:20,t:"Classic",s:ring("#C4B5FD")},{id:"shadowring",n:"Shadow",p:25,t:"Classic",s:`${gap},0 0 0 5px #374151,0 6px 14px 4px rgba(0,0,0,.4)`},
+{id:"royalpurple",n:"Royal Double",p:45,t:"Fancy",s:`0 0 0 2px #8B5CF6,0 0 0 4px var(--panel),0 0 0 7px #8B5CF6`},{id:"coinedge",n:"Coin Edge",p:50,t:"Fancy",s:ring("#F2C14E"),x:"outline:3px dotted #FFF3B0;outline-offset:6px"},
+{id:"neonorange",n:"Neon Orange",p:55,t:"Glow",s:glow("#FB923C")},{id:"neonred",n:"Neon Red",p:55,t:"Glow",s:glow("#F87171")},{id:"neonblue",n:"Neon Blue",p:55,t:"Glow",s:glow("#60A5FA")},
+{id:"sakuraf",n:"Sakura",p:80,t:"Animated",k:["#F9A8D4","#FBCFE8","#F472B6"],d:"3s"},{id:"lavaflow",n:"Lava Flow",p:100,t:"Animated",k:["#DC2626","#F97316","#FACC15","#DC2626"],g:1,d:"2.2s"},{id:"aurora",n:"Aurora",p:115,t:"Animated",k:["#34D399","#22D3EE","#A78BFA","#34D399"],g:1,d:"4s"},{id:"cashmoney",n:"Cash Money",p:125,t:"Animated",k:["#16A34A","#FACC15","#4ADE80","#16A34A"],g:1,d:"2.4s"},
 {id:"matrixpulse",n:"Matrix Pulse",p:130,t:"Animated",k:["#16A34A","#4ADE80","#16A34A"],g:1,d:"2s"},
 {id:"pulse",n:"Heartbeat",p:120,t:"Animated",k:["#EF4444","#FCA5A5","#EF4444"],g:1,d:"1.2s"},
 {id:"cotton",n:"Cotton Candy",p:110,t:"Animated",k:["#F9A8D4","#93C5FD"],d:"2.5s"},
@@ -2695,6 +2869,7 @@ const FR=[
 {id:"goldshine",n:"Gold Shine",p:220,t:"Animated",k:["#B45309","#F2C14E","#FEF3C7","#F2C14E"],g:1,d:"2.2s"},
 {id:"diamond",n:"Diamond",p:300,t:"Animated",k:["#FFFFFF","#67E8F9","#C4B5FD","#67E8F9"],g:1,d:"2.6s"}
 ];
+FR.forEach(f=>f.p=Math.round(f.p*1.5/5)*5);
 const FRIDS=new Set(FR.map(f=>f.id)),fby=id=>FR.find(f=>f.id===id);
 const fst=document.createElement("style");
 fst.textContent=FR.map(f=>`.pfp.fr-${f.id}{${f.k?`animation:frk-${f.id} ${f.d} ease-in-out infinite;`:`box-shadow:${f.s};`}${f.x||""}}`+(f.k?kf("frk-"+f.id,f.k,f.g):"")).join("\n")+"\n@media(prefers-reduced-motion:reduce){.pfp[class*=fr-]{animation:none!important}}\n.fprev{display:flex;justify-content:center;padding:14px 0 10px}.fprev .pfp{margin:0!important;width:64px!important;height:64px!important;font-size:26px!important;border:0!important}\n.ftier{margin:18px 0 4px}";
@@ -2704,7 +2879,7 @@ function frameCard(f,u,b){const own=fOwn(u,f.id),on=u.frame===f.id,pv=avatar(Obj
   return `<div class="scard"><div class="fprev">${pv.outerHTML}</div><h3>${esc(f.n)}</h3>
   <div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-fuse="${f.id}">Equip</button>`):`<button data-fbuy="${f.id}" ${b>=f.p?"":"disabled"}>${b>=f.p?"Buy":"Need "+(f.p-b)+" more"} · ${f.p} 🪙</button>`}</div>${own?`<p class="muted">Owned</p>`:""}</div>`}
 function framesHTML(u,b){const tiers=["Classic","Fancy","Shape","Glow","Animated"];
-  return `<h2 style="margin-top:30px">🖼 Profile frames</h2><p class="muted">Frames go around your profile picture. <b>Everyone</b> sees yours on the leaderboard, in People, in Friends and on your profile.</p>
+  return `<p class="muted">Frames go around your profile picture. <b>Everyone</b> sees yours on the leaderboard, in People, in Friends and on your profile.</p>
   ${u.frame&&fOwn(u,u.frame)?`<p><button class="gray" data-fnone="1">Remove my frame</button></p>`:""}
   ${tiers.map(t=>`<h3 class="ftier">${t}</h3><div class="shopgrid">${FR.filter(f=>f.t===t).map(f=>frameCard(f,u,b)).join("")}</div>`).join("")}`}
 
@@ -2726,19 +2901,41 @@ const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick()};
 
 /* ---- the shop page ---- */
 function swatch(t){const c=t.c;return `<div class="sw" style="background:${c.page}"><span class="aa" style="color:${c.heading};font-family:${c.head}">Aa</span><span class="pn" style="background:${c.panel};border:1px solid ${c.border}"></span><span class="bt" style="background:${c.button};color:${t.btn||"#fff"}">Go</span></div>`}
-function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u.theme||db.theme||"scholar";
-  box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Token Shop</h2>
-  <p class="muted">Earn <b>1 to 10 🪙</b> every time you finish a round (a better score earns more). Spend them on custom themes and profile frames.</p>
-  <div class="tokbal">🪙 <b>${b}</b> tokens <span class="muted">· ${u.tk||0} earned in total</span></div>
-  <h3>🎨 Custom themes</h3><div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
+let shopTab="themes";
+const NFXby=id=>NFX.find(x=>x.id===id),BDby=id=>BADGES.find(x=>x.id===id);
+NFX.forEach(x=>x.p=Math.round(x.p*1.5/5)*5);BADGES.forEach(x=>x.p=Math.round(x.p*1.5/5)*5);
+const pbtn=(attr,id,p,b)=>`<button data-${attr}="${id}" ${b>=p?"":"disabled"}>${b>=p?"Buy":"Need "+(p-b)+" more"} · ${p} 🪙</button>`;
+function nameCards(u,b){const nm=esc(nameOf(u));return `<p class="muted">Name effects change how your name looks <b>everywhere</b>: leaderboards, People, Friends and your profile.</p>${u.nameFx&&u.own&&u.own["n_"+u.nameFx]?`<p><button class="gray" data-nnone="1">Remove my name effect</button></p>`:""}<div class="shopgrid">${NFX.map(x=>{const own=u.own&&u.own["n_"+x.id],on=u.nameFx===x.id&&own;
+  return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+function badgeCards(u,b){return `<p class="muted">A badge shows next to your name for everyone to see.</p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own;
+  return `<div class="scard"><div class="npv big">${x.e}</div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
+  const cnt=(arr,pre)=>arr.filter(x=>o[pre+x.id]).length;
+  const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length]];
+  let body="";
+  if(shopTab==="themes")body=`<div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
    return `<div class="scard">${swatch(t)}<h3>${t.e} ${esc(t.n)}</h3><p class="muted">${esc(t.d)}</p>
    <div class="row">${own?(on?`<button disabled>✅ In use</button>`:`<button data-use="${t.id}">Use theme</button>`):
      `<button data-buy="${t.id}" ${b>=t.p?"":"disabled"}>${b>=t.p?"Buy":"Need "+(t.p-b)+" more"} · ${t.p} 🪙</button><button class="gray" data-try="${t.id}">👀 Try</button>`}</div>
-   ${own?`<p class="muted">Owned</p>`:""}</div>`}).join("")}</div>
-  <p class="muted" style="margin-top:16px">Tip: finish rounds in Vocabulary, Drop the Word, Parts of Speech, Sentence Types and Sentence Errors to earn tokens. Bought themes also show up in the theme menu and in Settings.</p>${framesHTML(u,b)}`}
+   ${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div><p class="muted" style="margin-top:16px">Bought themes also show up in the theme menu and in Settings.</p>`;
+  else if(shopTab==="frames")body=framesHTML(u,b);
+  else if(shopTab==="names")body=nameCards(u,b);
+  else body=badgeCards(u,b);
+  box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Coin Shop</h2>
+  <div class="shophead"><div class="tokbal">🪙 <b>${b}</b> coins <span class="muted">· ${u.tk||0} earned in total</span></div>
+  <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss.</p></div>
+  <div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`}
 function endPv(){pv=null;const p=$("shopPv");if(p)p.remove()}
 function setTheme(id){const u=me();db.theme=id;u.theme=id;save();endPv();applyTheme()}
 $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const u=me();if(!u)return;
+  const keep=fn=>{const y=window.scrollY;fn();chip();drawShop();scrollTo(0,y)};
+  if(b.dataset.stab){shopTab=b.dataset.stab;drawShop();return}
+  if(b.dataset.nbuy){const x=NFXby(b.dataset.nbuy);if(!x||(u.own&&u.own["n_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name effect for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["n_"+x.id]=1;u.nameFx=x.id;save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.nuse){const x=NFXby(b.dataset.nuse);if(x&&u.own&&u.own["n_"+x.id])keep(()=>{u.nameFx=x.id;save()});return}
+  if(b.dataset.nnone){keep(()=>{u.nameFx="";save()});return}
+  if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;u.badge=x.id;save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.buse){const x=BDby(b.dataset.buse);if(x&&u.own&&u.own["b_"+x.id])keep(()=>{u.badge=x.id;save()});return}
+  if(b.dataset.bnone){keep(()=>{u.badge="";save()});return}
   if(b.dataset.buy){const t=by(b.dataset.buy);if(!t||owns(u,t.id)||bal(u)<t.p)return;
     if(!confirm("Buy "+t.n+" for "+t.p+" tokens?"))return;
     u.sp=(u.sp||0)+t.p;u.own=u.own||{};u.own[t.id]=1;setTheme(t.id);chip();drawShop();say("🎉 You bought "+t.n+"!")}
@@ -2756,5 +2953,9 @@ syncOpts();applyTheme();chip();if(me()&&me().page==="profile")drawProfile();if(m
 <script>(()=>{const tb=document.querySelector(".topbar");if(!tb)return;
 const f=()=>{const h=getComputedStyle(tb).position==="sticky"?tb.offsetHeight:0;document.documentElement.style.setProperty("--tbh",h+"px")};
 f();addEventListener("resize",f);addEventListener("load",f);setInterval(f,1500)})();</script>
+<script>(()=>{const MAP=[[/Stats/,"xdash"],[/Duels/,"xduel"],[/People/,"xpeople"],[/Rules/,"xterms"],[/Settings/,"settings"]];
+function mark(){const m=typeof me==="function"&&me();const pg=m&&m.page;document.querySelectorAll(".topnav button").forEach(b=>{let on=false;if(b.dataset.go)on=b.dataset.go===pg;else if(b.id==="myProfile")on=pg==="profile"&&(!m.viewing||m.viewing===db.current);else{const h=MAP.find(x=>x[0].test(b.textContent));on=!!h&&h[1]===pg}b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})();</script>
+<div class="credit">Made by Vakhob Egamov and Tyler Liao</div>
 </body>
 </html>
