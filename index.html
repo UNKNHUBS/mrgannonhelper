@@ -678,6 +678,13 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 .privopts button.on{border-color:var(--button);background:var(--panel);box-shadow:0 0 0 2px var(--button)}
 @media(max-width:1000px){#profile{grid-template-columns:1fr;padding:16px}#profileView{position:static}}
 </style>
+<style>
+.platepv{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;min-height:56px;width:100%;overflow:hidden}.platepv .pfp{margin:0!important;width:36px!important;height:36px!important;font-size:15px!important;flex:none}.platepv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpick .plbtn{min-width:170px}.fpick .plbtn .platepv{min-height:46px;padding:6px 10px}
+.premade{margin:6px 0 12px}.premade summary{cursor:pointer;font-weight:700}
+.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.pmgrid button{margin:0;padding:4px;min-height:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}.pmgrid img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover}.pmgrid button.on{border-color:var(--button);box-shadow:0 0 0 2px var(--button)}
+.pmgrid.ban{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.pmgrid.ban img{aspect-ratio:4/1;border-radius:8px}.pmgrid small{font-size:11px;color:var(--muted)}
+</style>
 </head>
 <body>
 
@@ -1098,6 +1105,22 @@ $("themeSelect").onchange=e=>{db.theme=e.target.value;if(me())me().theme=db.them
 
 /* ---------- PROFILES ---------- */
 const NAME_FONTS={"Theme default":"","Pacifico":"cursive","Bangers":"fantasy","Press Start 2P":"monospace","Caveat":"cursive","Lobster":"cursive","Permanent Marker":"fantasy","Orbitron":"monospace","Playfair Display":"serif"};
+const PLATES=[
+{id:"midnight",n:"Midnight City",p:60,bg:"linear-gradient(90deg,#0f0c29,#302b63 55%,#c026d3)"},
+{id:"sakura",n:"Sakura",p:60,bg:"linear-gradient(90deg,#5b1d3d,#be3a74 60%,#f9a8d4)"},
+{id:"ocean",n:"Deep Ocean",p:60,bg:"linear-gradient(90deg,#0b2233,#0e6f8f 70%,#67e8f9)"},
+{id:"forest",n:"Forest",p:60,bg:"linear-gradient(90deg,#0f2a1a,#1f7a48 70%,#86efac)"},
+{id:"lava",n:"Lava",p:80,bg:"linear-gradient(90deg,#2a0b08,#b33a0c 60%,#fb923c)"},
+{id:"candy",n:"Candy",p:80,bg:"linear-gradient(90deg,#b0246e,#7c3aed 60%,#38bdf8)"},
+{id:"royal",n:"Royal",p:110,bg:"linear-gradient(90deg,#0b1226,#1e3a8a 60%,#f2c14e)"},
+{id:"matrix",n:"Matrix",p:110,bg:"repeating-linear-gradient(0deg,rgba(0,255,100,.10) 0 2px,transparent 2px 5px),linear-gradient(90deg,#020a05,#0a3d1c)"},
+{id:"money",n:"Money",p:140,bg:"repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px),linear-gradient(90deg,#0f3a26,#16a34a 70%,#facc15)"},
+{id:"gold",n:"Gold Bar",p:180,bg:"linear-gradient(90deg,#3a2600,#b07a00 40%,#ffd43b 60%,#b07a00)"},
+{id:"aurora",n:"Aurora",p:200,bg:"linear-gradient(90deg,#0f766e,#2563eb,#7c3aed,#0f766e)",a:"8s"},
+{id:"galaxy",n:"Galaxy",p:240,bg:"radial-gradient(circle at 20% 30%,rgba(255,255,255,.6) 0 1px,transparent 2px),radial-gradient(circle at 70% 65%,rgba(255,255,255,.6) 0 1px,transparent 2px),linear-gradient(90deg,#07051a,#4c1d95,#be185d,#07051a)",a:"10s"},
+{id:"rainbow",n:"Rainbow",p:300,bg:"linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#22c55e,#3b82f6,#8b5cf6,#ef4444)",a:"6s"}];
+const plateCls=u=>{const o=(u&&u.own)||{};return u&&u.plate&&o["p_"+u.plate]&&PLATES.some(x=>x.id===u.plate)?" plate plate-"+u.plate:""};
+(()=>{const st=document.createElement("style");st.textContent=PLATES.map(x=>`.plate-${x.id}{background:${x.bg}!important;${x.a?`background-size:300% 100%!important;animation:plateS ${x.a} linear infinite;`:""}}`).join("\n")+"\n@keyframes plateS{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.plate{animation:none!important}}.plate{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.65);border:0!important}.plate small,.plate .muted{color:rgba(255,255,255,.88)!important}.frow.plate{padding:10px 14px;border-radius:14px;margin:7px 0}h2.plate{display:inline-block;padding:6px 18px;border-radius:12px;margin:8px 0 4px}";document.head.appendChild(st)})();
 const NFX=[
 {id:"gold",n:"Gold",p:35,s:"color:#F2C14E"},{id:"crimson",n:"Crimson",p:35,s:"color:#EF4444"},{id:"sky",n:"Sky Blue",p:35,s:"color:#38BDF8"},{id:"mint",n:"Mint",p:35,s:"color:#34D399"},{id:"violet",n:"Violet",p:35,s:"color:#A78BFA"},{id:"pink",n:"Hot Pink",p:35,s:"color:#F472B6"},
 {id:"neon",n:"Neon Glow",p:80,s:"color:#fff;text-shadow:0 0 4px #22D3EE,0 0 10px #22D3EE,0 0 18px #22D3EE"},{id:"neonpink",n:"Neon Pink",p:80,s:"color:#fff;text-shadow:0 0 4px #F472B6,0 0 10px #F472B6,0 0 18px #EC4899"},
@@ -1926,7 +1949,7 @@ const openDr=(t,f)=>{fn=f;$("xdb").__h=null;$("xdt").textContent=t;dr.dataset.op
 const closeDr=()=>{dr.dataset.open=sc.dataset.open="";fn=null};
 const privOK=k=>{const u=db.users[k];if(!u||k===db.current)return true;const m0=me();if(m0&&m0.email===TEACHER_EMAIL)return true;const pr=u.privacy||"everyone";return pr==="everyone"||(pr==="friends"&&U().fr.list.includes(k))};
 const PRIV=[["everyone","🌍","Everyone","Anyone on the site can see it"],["friends","👥","Friends only","Only your friends can see it"],["me","🔒","Only me","Private. Nobody else can see it"]];
-const _dpS=drawProfile;drawProfile=function(){_dpS();const k=db.users[me().viewing]?me().viewing:db.current,u=db.users[k],box=$("profileView");if(!u)return;
+const _dpS=drawProfile;drawProfile=function(){_dpS();{const hk=db.users[me().viewing]?me().viewing:db.current,hu=db.users[hk],h2=$("profileView").querySelector("h2");if(h2&&hu&&privOK(hk)){const c=plateCls(hu).trim();if(c)h2.className=c}}const k=db.users[me().viewing]?me().viewing:db.current,u=db.users[k],box=$("profileView");if(!u)return;
   if(!privOK(k)){box.innerHTML="";const c=document.createElement("div");c.className="center plock";const av=avatar(u,true);av.style.marginTop="0";const h=document.createElement("h2");h.appendChild(nameTag(u));const p=document.createElement("p");p.className="muted";p.textContent=(u.privacy==="friends"?"👥 This profile is only visible to friends.":"🔒 This profile is private.");c.append(av,h,p);box.appendChild(c)}
   else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["⏱",m.hrs+"h","Time on site"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;g.appendChild(d)});box.appendChild(g)}
   if(k===db.current){const o=$("privOpts");if(o){const cur=u.privacy||"everyone";o.innerHTML=PRIV.map(x=>`<button class="gray ${cur===x[0]?"on":""}" data-priv="${x[0]}" aria-pressed="${cur===x[0]}"><span class="pi">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("");if(!o._w){o._w=1;o.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.priv)return;me().privacy=b.dataset.priv;save();drawProfile();toast("Profile is now: "+PRIV.find(x=>x[0]===b.dataset.priv)[2])})}}}
@@ -1998,11 +2021,11 @@ function paintFR(b,html){if(b.__h===html)return;b.__h=html;
   if(fid){const n=$(fid);if(n){n.focus();try{n.setSelectionRange(ss,se)}catch(_){}}}}
 function rFR(b){clean();const fr=U().fr;if(rmK&&!fr.list.includes(rmK))rmK=null;if(ft!=="friends")rmK=null;
   const fresh=k=>{const n=!seenRows.has(ft+k);seenRows.add(ft+k);return n?" fresh":""};
-  const row=(k,btns,x)=>`<div class="frow${fresh(k)}${x||""}" data-k="${esc(k)}">${who(P2(k))}<span class="grow"></span>${btns}</div>`;
+  const row=(k,btns,x)=>`<div class="frow${fresh(k)}${x||""}${plateCls(P2(k).u)}" data-k="${esc(k)}">${who(P2(k))}<span class="grow"></span>${btns}</div>`;
   let h=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"],["blocked",`Blocked (${blks().length})`]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
   if(ft==="friends")h+=fr.list.length?fr.list.map(k=>rmK===k
       ?row(k,`<span class="ask">Remove friend?</span><button class="danger" data-rmy="${esc(k)}">Yes, remove</button><button class="gray" data-rmn="1">Cancel</button>`," confirm")
-      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button><button class="gray" data-cmp="${esc(k)}">Compare</button><button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")
+      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button>${privOK(k)?`<button class="gray" data-cmp="${esc(k)}">Compare</button>`:`<button class="gray" disabled title="This profile is private">🔒 Private</button>`}<button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")
     :`<div class="fempty"><p class="muted">No friends yet. Use Find to add classmates who have an account on this site.</p><button data-ft="find">Find friends</button></div>`;
   if(ft==="req")h+=(fr.inc.map(k=>row(k,`<button data-acc="${esc(k)}">Accept</button><button class="gray" data-dec="${esc(k)}">Decline</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
   if(ft==="find"){const t=fq.toLowerCase(),all=Object.keys(db.users).filter(k=>okF(k)&&!fr.list.includes(k)&&!fr.out.some(o=>o.k===k)&&!fr.inc.includes(k)&&(!t||(P2(k).n+" "+P2(k).email).toLowerCase().includes(t)));
@@ -2046,7 +2069,7 @@ function drawDash(){clean();const m=meS(),p=U(),lvl=Math.floor(Math.sqrt(m.xp/40
   (me().history||[]).forEach(x=>{const k=f(new Date(x.date));cnt[k]=(cnt[k]||0)+1});
   const cells=[];for(let o=-83;o<=0;o++){const v=cnt[dayString(o)]||0;cells.push(`<i class="${v?"l"+Math.min(4,v):""}" title="${dayString(o)}: ${v} activities"></i>`)}
   const k=[["🔥",m.streak,"Day streak"],["⏱",m.hrs+"h","Time on site"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["📚",m.chap,"Chapters done"],["🖍",m.hl,"Highlights"]];
-  const fl=p.fr.list,o=cmp&&fl.includes(cmp)&&P2(cmp);
+  const fl=p.fr.list;if(cmp&&fl.includes(cmp)&&!privOK(cmp)){toast(P2(cmp).n+" made their profile private.");cmp=null}const o=cmp&&fl.includes(cmp)&&P2(cmp);
   const rows=o?[["Streak",m.streak,o.streak,14],["Time on site (hrs)",m.hrs,o.hrs,5],["Mastery %",m.mast,o.mast,100],["Accuracy %",Math.round(m.acc*100),Math.round(o.acc*100),100],["Chapters",m.chap,o.chap,6],["Highlights",m.hl,o.hl,50],["XP",m.xp,o.xp,Math.max(m.xp,o.xp,1)]]:[];
   $("xdash").innerHTML=`<p class="eyebrow">My learning journey</p><h2>Stats dashboard</h2><div class="kpi"><b>Level ${lvl}</b><span>${m.xp} XP · ${nx-m.xp} to level ${lvl+1}</span><div class="xpbar" style="margin-top:8px"><i style="--p:${Math.max(.02,pct).toFixed(2)}"></i></div></div>
   <div class="kpis">${k.map(([i,v,t])=>`<div class="kpi"><b>${i} ${v}</b><span>${t}</span></div>`).join("")}</div>
@@ -2206,7 +2229,7 @@ const rel=k=>k===db.current?"me":isBlk(k)?"blk":!okF(k)?"same":U().fr.list.inclu
 function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users).map(P2),on=all.filter(p=>stOf(p)==="online").length,t=pq.toLowerCase();
   const pc=`<b>${all.length}</b> accounts · <b style="color:#16A34A">${on}</b> online · <b>${all.length-on}</b> offline`;if($("pcount")._h!==pc){$("pcount")._h=pc;$("pcount").innerHTML=pc}
   const list=all.filter(p=>(pf==="all"||stOf(p)===pf)&&(!t||(p.n+" "+p.email+" "+p.sec).toLowerCase().includes(t))).sort((a,b)=>(stOf(b)==="online")-(stOf(a)==="online")||a.n.localeCompare(b.n));
-  const html=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`,blk:`<span class="muted">🚫 Blocked</span><button class="gray" data-unblk="${p.k}">Unblock</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard">${who(p)}<span class="grow"></span>${btn}${["friend","out","inc","none"].includes(rel(p.k))&&db.current!==GUEST?`<button class="gray" data-blk="${p.k}" aria-label="Block ${esc(p.n)}">🚫 Block</button>`:""}</div>`}).join(""):`<p class="muted">No accounts match.</p>`;
+  const html=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`,blk:`<span class="muted">🚫 Blocked</span><button class="gray" data-unblk="${p.k}">Unblock</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard${plateCls(p.u)}">${who(p)}<span class="grow"></span>${btn}${["friend","out","inc","none"].includes(rel(p.k))&&db.current!==GUEST?`<button class="gray" data-blk="${p.k}" aria-label="Block ${esc(p.n)}">🚫 Block</button>`:""}</div>`}).join(""):`<p class="muted">No accounts match.</p>`;
   if(L._h===html)return;const sy=scrollY;L._h=html;L.innerHTML=html;if(scrollY!==sy)scrollTo(0,sy)}
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
 $("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
@@ -2236,7 +2259,7 @@ addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.ke
 let _la=Date.now();["mousemove","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>_la=Date.now(),{passive:true}));
 setInterval(()=>{if(!me()||document.hidden||Date.now()-_la>120000)return;U().rd.secs+=5},5000);
 setInterval(()=>{if(!me())return;const p=U(),fr=p.fr;
-  p.seen=Date.now();p.off=!!cfg().invisible;S();badge();if(me().page==="xpeople")plist()},2000);
+  p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},2000);
 
 /* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
 var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
@@ -2276,7 +2299,7 @@ function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cp
       const o=P[k]||{};P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
     save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
 async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
-  try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:!!cfg().invisible});
+  try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
     const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
     for(const key in (m===GUEST?{}:fr||{})){const k=map[key];if(!k)continue;let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
@@ -2400,7 +2423,6 @@ const SCHEMA=[
  {k:"padBg",t:"Default paper",type:"select",opts:[["none","See-through"],["white","White"],["grid","Grid"],["lines","Lined"],["dark","Dark"]]},
  {k:"padPenOnly",t:"Stylus only (palm rejection)",d:"Ignores finger touches so your hand doesn't draw. Needs a stylus.",type:"toggle"}]},
 {g:"Social & privacy",i:"👥",noguest:true,items:[
- {k:"invisible",t:"Appear offline",d:"Classmates see you as offline. Everything still works for you.",type:"toggle"},
  {k:"chatToasts",t:"Friend message pop-ups",type:"toggle"},
  {k:"duelInv",t:"Duel invites",d:"Turn off to stop live duel challenges from popping up.",type:"toggle"}]},
 {g:"Your data",i:"💾",items:[
@@ -2943,17 +2965,29 @@ function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.cu
     box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=me(),d=b.dataset,y=scrollY;
       if(d.shop)return show("shop");
       if(d.nx!==undefined&&(d.nx===""||(u.own&&u.own["n_"+d.nx])))u.nameFx=d.nx;
+      else if(d.pl!==undefined&&(d.pl===""||(u.own&&u.own["p_"+d.pl])))u.plate=d.pl;
       else if(d.bd!==undefined&&(d.bd===""||(u.own&&u.own["b_"+d.bd])))u.badge=d.bd;
       else return;
       save();try{showStats()}catch(_){}drawProfile();scrollTo(0,y);say("Saved")});
     box.addEventListener("change",e=>{if(e.target.id==="cuTheme"){const u=me(),v=e.target.value;db.theme=v;u.theme=v;save();applyTheme();say("Theme changed")}})}
-  const o=u.own||{},nm=esc(nameOf(u)),rk=coinRankOf(u);
+  const o=u.own||{},nm=esc(nameOf(u)),rk=coinRankOf(u),ownP=PLATES.filter(x=>o["p_"+x.id]),cpl=u.plate&&o["p_"+u.plate]?u.plate:"";
   const ownN=NFX.filter(x=>o["n_"+x.id]),ownB=BADGES.filter(x=>o["b_"+x.id]),cn=u.nameFx&&o["n_"+u.nameFx]?u.nameFx:"",cb=u.badge&&o["b_"+u.badge]?u.badge:"";
   const th=[...$("themeSelect").options].map(x=>`<option value="${x.value}" ${x.value===(u.theme||db.theme)?"selected":""}>${esc(x.textContent)}</option>`).join("");
   box.innerHTML=`<p><b>✨ Name effect</b> <span class="muted">· everyone can see it</span></p><div class="fpick"><button class="gray ${cn===""?"on":""}" data-nx="" aria-pressed="${cn===""}"><span>${nm}</span><span>None</span></button>${ownN.map(x=>`<button class="gray ${cn===x.id?"on":""}" data-nx="${x.id}" aria-pressed="${cn===x.id}"><span class="nfx nfx-${x.id}">${nm}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownN.length?"":`<p class="muted">You don't own any name effects yet.</p>`}
   <p><b>🏅 Badge</b></p><div class="fpick"><button class="gray ${cb===""?"on":""}" data-bd="" aria-pressed="${cb===""}"><span style="font-size:22px">∅</span><span>None</span></button>${ownB.map(x=>`<button class="gray ${cb===x.id?"on":""}" data-bd="${x.id}" aria-pressed="${cb===x.id}"><span style="font-size:24px">${x.e}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownB.length?"":`<p class="muted">You don't own any badges yet.</p>`}
+  <p><b>🪪 Name plate</b> <span class="muted">· shows on People, Friends and your profile</span></p><div class="fpick"><button class="gray ${cpl===""?"on":""}" data-pl=""><span>None</span></button>${ownP.map(x=>`<button class="gray plbtn ${cpl===x.id?"on":""}" data-pl="${x.id}" aria-pressed="${cpl===x.id}">${platePv(u,x)}<span>${esc(x.n)}</span></button>`).join("")}</div>${ownP.length?"":`<p class="muted">You don't own any name plates yet.</p>`}
   <p><b>🎨 Theme</b></p><p><select id="cuTheme" aria-label="Theme">${th}</select> <button class="gray" data-shop="1">🛍 Get more in the Shop</button></p>`}
 const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick();drawCustomPick()};
+/* ---- premade pictures and banners ---- */
+const svgU=x=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x);
+const PFPS=[["🦊","#f97316","#fbbf24"],["🐼","#0ea5e9","#a5f3fc"],["🐸","#16a34a","#bef264"],["🦁","#f59e0b","#fde68a"],["🐙","#a21caf","#f0abfc"],["🦉","#78350f","#d6a46c"],["🐧","#1d4ed8","#93c5fd"],["🐯","#ea580c","#fdba74"],["🐨","#64748b","#cbd5e1"],["🐲","#059669","#6ee7b7"],["🦄","#db2777","#c4b5fd"],["🐱","#7c3aed","#f9a8d4"],["🚀","#0f172a","#6366f1"],["⚡","#facc15","#f97316"]].map(([e,a,b])=>svgU(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='128' height='128' fill='url(#g)'/><text x='64' y='68' font-size='70' text-anchor='middle' dominant-baseline='central'>${e}</text></svg>`));
+const BANNERS=[["Sunset","#f97316","#ec4899","#7c3aed"],["Ocean","#0ea5e9","#2563eb","#1e1b4b"],["Forest","#16a34a","#065f46","#022c22"],["Aurora","#34d399","#6366f1","#a21caf"],["Neon City","#0f0c29","#6d28d9","#ec4899"],["Sakura","#fbcfe8","#f472b6","#be185d"],["Galaxy","#07051a","#4c1d95","#db2777"],["Desert","#fde68a","#f59e0b","#b45309"],["Candy","#f472b6","#a78bfa","#38bdf8"],["Midnight","#020617","#1e293b","#334155"],["Gold","#78350f","#f59e0b","#fde68a"],["Mint","#a7f3d0","#34d399","#0d9488"],["Fire","#7f1d1d","#ef4444","#fbbf24"],["Slate","#475569","#94a3b8","#e2e8f0"]].map(([n,a,b,c],i)=>[n,svgU(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 180' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='.55' stop-color='${b}'/><stop offset='1' stop-color='${c}'/></linearGradient></defs><rect width='720' height='180' fill='url(#g)'/><circle cx='${120+i*37%500}' cy='${40+i*23%90}' r='${60+i*7%40}' fill='#fff' opacity='.12'/><circle cx='${560-i*29%300}' cy='${130-i*11%60}' r='${80+i*5%50}' fill='#fff' opacity='.10'/><path d='M0 150 Q 180 ${110+i*3%30} 360 150 T 720 140 V180 H0Z' fill='#000' opacity='.18'/></svg>`)]);
+function drawPremade(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.current===GUEST||me().viewing&&db.users[me().viewing]&&me().viewing!==db.current)return;
+  let box=$("preMade");if(!box){box=document.createElement("div");box.id="preMade";const pc=edit.querySelector(".pcard2");pc.insertBefore(box,pc.querySelector("textarea"));
+    box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=me();if(b.dataset.pp!==undefined)m.pfp=PFPS[+b.dataset.pp];else if(b.dataset.pb!==undefined)m.banner=BANNERS[+b.dataset.pb][1];else return;save();try{showStats()}catch(_){}drawProfile();say("Saved")})}
+  box.innerHTML=`<details class="premade"><summary>🎨 No picture? Pick a premade profile picture or banner</summary><p><b>Profile pictures</b></p><div class="pmgrid">${PFPS.map((x,i)=>`<button class="gray ${u.pfp===x?"on":""}" data-pp="${i}" aria-label="Picture ${i+1}"><img src="${x}" alt=""></button>`).join("")}</div><p><b>Banners</b></p><div class="pmgrid ban">${BANNERS.map((x,i)=>`<button class="gray ${u.banner===x[1]?"on":""}" data-pb="${i}" aria-label="${x[0]} banner"><img src="${x[1]}" alt=""><small>${x[0]}</small></button>`).join("")}</div></details>`}
+const _dpP=drawProfile;drawProfile=function(){_dpP();drawPremade()};
+
 
 /* ---- the shop page ---- */
 function swatch(t){const c=t.c;return `<div class="sw" style="background:${c.page}"><span class="aa" style="color:${c.heading};font-family:${c.head}">Aa</span><span class="pn" style="background:${c.panel};border:1px solid ${c.border}"></span><span class="bt" style="background:${c.button};color:${t.btn||"#fff"}">Go</span></div>`}
@@ -2965,9 +2999,13 @@ function nameCards(u,b){const nm=esc(nameOf(u));return `<p class="muted">Name ef
   return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 function badgeCards(u,b){return `<p class="muted">A badge shows next to your name for everyone to see.</p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own;
   return `<div class="scard"><div class="npv big">${x.e}</div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+const PLby=id=>PLATES.find(x=>x.id===id);
+const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<b>${esc(nameOf(u))}</b></div>`;
+function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
+  return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
   const cnt=(arr,pre)=>arr.filter(x=>o[pre+x.id]).length;
-  const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length]];
+  const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
   let body="";
   if(shopTab==="themes")body=`<div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
    return `<div class="scard">${swatch(t)}<h3>${t.e} ${esc(t.n)}</h3><p class="muted">${esc(t.d)}</p>
@@ -2976,6 +3014,7 @@ function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u
    ${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div><p class="muted" style="margin-top:16px">Bought themes also show up in the theme menu and in Settings.</p>`;
   else if(shopTab==="frames")body=framesHTML(u,b);
   else if(shopTab==="names")body=nameCards(u,b);
+  else if(shopTab==="plates")body=plateCards(u,b);
   else body=badgeCards(u,b);
   box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Coin Shop</h2>
   <div class="shophead"><div class="tokbal">🪙 <b>${b}</b> coins <span class="muted">· ${u.tk||0} earned in total</span></div>
@@ -2988,6 +3027,9 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
   if(b.dataset.stab){shopTab=b.dataset.stab;drawShop();return}
   if(b.dataset.nbuy){const x=NFXby(b.dataset.nbuy);if(!x||(u.own&&u.own["n_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name effect for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["n_"+x.id]=1;u.nameFx=x.id;save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.nuse){const x=NFXby(b.dataset.nuse);if(x&&u.own&&u.own["n_"+x.id])keep(()=>{u.nameFx=x.id;save()});return}
+  if(b.dataset.pbuy){const x=PLby(b.dataset.pbuy);if(!x||(u.own&&u.own["p_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name plate for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["p_"+x.id]=1;u.plate=x.id;save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.puse){const x=PLby(b.dataset.puse);if(x&&u.own&&u.own["p_"+x.id])keep(()=>{u.plate=x.id;save()});return}
+  if(b.dataset.pnone){keep(()=>{u.plate="";save()});return}
   if(b.dataset.nnone){keep(()=>{u.nameFx="";save()});return}
   if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;u.badge=x.id;save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.buse){const x=BDby(b.dataset.buse);if(x&&u.own&&u.own["b_"+x.id])keep(()=>{u.badge=x.id;save()});return}
