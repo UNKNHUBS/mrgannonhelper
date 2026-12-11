@@ -628,7 +628,7 @@ table{display:block;max-width:100%;overflow-x:auto}
 .podium.coins .pod.empty .pn{color:#8fb0a0;font-weight:500;font-size:13px}
 .podium.coins .pod .step{border-radius:12px 12px 0 0;font-size:34px;border:2px solid rgba(0,0,0,.18);border-bottom:0}
 .coinwrap{padding:7px;border-radius:50%;display:inline-flex;position:relative}
-.coinwrap .pfp{margin:0!important;border:3px solid rgba(0,0,0,.45)!important;box-shadow:none!important;outline:0!important;animation:none!important}
+.coinwrap .pfp{margin:0!important;border:3px solid rgba(0,0,0,.45)!important}
 .coinwrap::after{content:"🪙";position:absolute;right:-6px;bottom:-4px;font-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .coinwrap.cw1{background:conic-gradient(#FFF3B0,#FFD43B,#B07A00,#FFE066,#FFF3B0,#FFD43B,#B07A00,#FFE066,#FFF3B0);box-shadow:0 0 0 3px #8a5a00,0 0 28px 8px rgba(255,200,0,.6);animation:coinGlow 2.6s ease-in-out infinite}
 .coinwrap.cw2{background:conic-gradient(#fff,#cfd6e0,#7b8696,#e9edf3,#fff,#cfd6e0,#7b8696,#e9edf3,#fff);box-shadow:0 0 0 3px #5b6573,0 0 20px 5px rgba(210,220,235,.5)}
@@ -1092,8 +1092,11 @@ function nameTag(u){
 Object.keys(NAME_FONTS).forEach(n=>{const o=el("option","",n);o.style.fontFamily=n;$("fontSelect").appendChild(o);});
 $("fontSelect").onchange=e=>{me().nameFont=e.target.value;save();drawProfile();showStats();};
 const safeImg=v=>typeof v==="string"&&v.startsWith("data:image/");
+let _ct={t:0,r:{}};
+function coinRankOf(u){if(Date.now()-_ct.t>3000){const a=Object.keys(db.users).filter(k=>(db.users[k].tk||0)>0).sort((x,y)=>db.users[y].tk-db.users[x].tk).slice(0,3);_ct={t:Date.now(),r:{}};a.forEach((k,i)=>_ct.r[k]=i+1)}const k=Object.keys(db.users).find(k=>db.users[k]===u);return k&&_ct.r[k]||0}
 function avatar(u,big){
-  const cls="pfp"+(big?" big":"")+(typeof u.frame==="string"&&/^[a-z0-9]+$/.test(u.frame)&&u.own&&u.own["f_"+u.frame]?" fr-"+u.frame:"");
+  const rk=u.coinRing?(u._rk||coinRankOf(u)):0;
+  const cls="pfp"+(big?" big":"")+(rk?" coinring cr"+rk:"")+(typeof u.frame==="string"&&/^[a-z0-9]+$/.test(u.frame)&&u.own&&u.own["f_"+u.frame]?" fr-"+u.frame:"");
   if(safeImg(u.pfp)){const i=el("img",cls);i.src=u.pfp;i.alt="";return i;}
   return el("span",cls,nameOf(u)[0].toUpperCase());
 }
@@ -1750,7 +1753,7 @@ function drawBoard(){
     [0,1,2].forEach(i=>{
       const r=rows[i],d=el("div","pod p"+(i+1)+(r?"":" empty"));
       d.appendChild(el("div","crown",r?["👑","🥈","🥉"][i]:""));
-      if(r){const av=avatar(r.u);if(isCoin){const w=el("div","coinwrap cw"+(i+1));w.appendChild(av);d.appendChild(w)}else d.appendChild(av);const n=el("div","pn");n.appendChild(nameTag(r.u));d.appendChild(n);
+      if(r){const av=avatar(r.u);if(isCoin){av.classList.remove("coinring","cr1","cr2","cr3");const w=el("div","coinwrap cw"+(i+1));w.appendChild(av);d.appendChild(w)}else d.appendChild(av);const n=el("div","pn");n.appendChild(nameTag(r.u));d.appendChild(n);
         d.appendChild(el("div","ps","Section "+(r.u.section||"?")+(r.sub?" · "+r.sub:"")));d.appendChild(el("div","pv",r.label));d.onclick=()=>open(r.u);}
       else{d.appendChild(el("div","pn",isCoin?"Open spot":"—"));d.appendChild(el("div","pv"," "));}
       d.appendChild(el("div","step",isCoin?"🪙 "+(i+1):String(i+1)));pod.appendChild(d);
@@ -2303,7 +2306,7 @@ const _sv=save;save=function(){_sv();cloudDirty()};
 const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
 const _sg=show;show=function(p){const g=db.current===GUEST;
   if(g&&["board","profile","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
-  _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"🚪 Exit Guest Mode":"🚪 Sign Out"};
+  _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
 const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
 if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,5000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},30000)}
@@ -2897,7 +2900,24 @@ function drawFramePick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.cur
   const one=(id,name)=>{const a=avatar(Object.assign({},u,{frame:id,own:id?{["f_"+id]:1}:{}}));return `<button class="gray ${cur===id?"on":""}" data-pf="${id}" aria-pressed="${cur===id}">${a.outerHTML}<span>${esc(name)}</span></button>`};
   box.innerHTML=`<p><b>🖼 Profile frame</b> <span class="muted">· everyone can see it</span></p><div class="fpick">${one("","None")}${mine.map(f=>one(f.id,f.n)).join("")}</div>
   ${mine.length?"":`<p class="muted">You don't own any frames yet.</p>`}<p><button class="gray" data-shop="1">🛍 Get more frames in the Shop</button></p>`}
-const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick()};
+function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.current===GUEST||me().viewing&&db.users[me().viewing]&&me().viewing!==db.current)return;
+  let box=$("cuPick");if(!box){box=document.createElement("div");box.id="cuPick";const fp=$("frPick");(fp||edit.querySelector("h3")).insertAdjacentElement("afterend",box);
+    box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=me(),d=b.dataset,y=scrollY;
+      if(d.shop)return show("shop");
+      if(d.nx!==undefined&&(d.nx===""||(u.own&&u.own["n_"+d.nx])))u.nameFx=d.nx;
+      else if(d.bd!==undefined&&(d.bd===""||(u.own&&u.own["b_"+d.bd])))u.badge=d.bd;
+      else if(d.ring!==undefined){if(d.ring==="1"&&!coinRankOf(u))return say("Only the top 3 on the Coins leaderboard can use this");u.coinRing=d.ring==="1"}
+      else return;
+      save();try{showStats()}catch(_){}drawProfile();scrollTo(0,y);say("Saved")});
+    box.addEventListener("change",e=>{if(e.target.id==="cuTheme"){const u=me(),v=e.target.value;db.theme=v;u.theme=v;save();applyTheme();say("Theme changed")}})}
+  const o=u.own||{},nm=esc(nameOf(u)),rk=coinRankOf(u);
+  const ownN=NFX.filter(x=>o["n_"+x.id]),ownB=BADGES.filter(x=>o["b_"+x.id]),cn=u.nameFx&&o["n_"+u.nameFx]?u.nameFx:"",cb=u.badge&&o["b_"+u.badge]?u.badge:"";
+  const th=[...$("themeSelect").options].map(x=>`<option value="${x.value}" ${x.value===(u.theme||db.theme)?"selected":""}>${esc(x.textContent)}</option>`).join("");
+  box.innerHTML=`<p><b>✨ Name effect</b> <span class="muted">· everyone can see it</span></p><div class="fpick"><button class="gray ${cn===""?"on":""}" data-nx="" aria-pressed="${cn===""}"><span>${nm}</span><span>None</span></button>${ownN.map(x=>`<button class="gray ${cn===x.id?"on":""}" data-nx="${x.id}" aria-pressed="${cn===x.id}"><span class="nfx nfx-${x.id}">${nm}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownN.length?"":`<p class="muted">You don't own any name effects yet.</p>`}
+  <p><b>🏅 Badge</b></p><div class="fpick"><button class="gray ${cb===""?"on":""}" data-bd="" aria-pressed="${cb===""}"><span style="font-size:22px">∅</span><span>None</span></button>${ownB.map(x=>`<button class="gray ${cb===x.id?"on":""}" data-bd="${x.id}" aria-pressed="${cb===x.id}"><span style="font-size:24px">${x.e}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownB.length?"":`<p class="muted">You don't own any badges yet.</p>`}
+  <p><b>🪙 Podium coin border</b> <span class="muted">· top 3 on the Coins leaderboard only</span></p>${rk?`<div class="fpick"><button class="gray ${u.coinRing?"on":""}" data-ring="1" aria-pressed="${!!u.coinRing}">${avatar(Object.assign({},u,{coinRing:true,_rk:rk,frame:""})).outerHTML}<span>Turn on (#${rk})</span></button><button class="gray ${u.coinRing?"":"on"}" data-ring="0" aria-pressed="${!u.coinRing}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<span>Off</span></button></div>`:`<p class="muted">Reach the top 3 on the Coins leaderboard to unlock this golden border.</p>`}
+  <p><b>🎨 Theme</b></p><p><select id="cuTheme" aria-label="Theme">${th}</select> <button class="gray" data-shop="1">🛍 Get more in the Shop</button></p>`}
+const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick();drawCustomPick()};
 
 /* ---- the shop page ---- */
 function swatch(t){const c=t.c;return `<div class="sw" style="background:${c.page}"><span class="aa" style="color:${c.heading};font-family:${c.head}">Aa</span><span class="pn" style="background:${c.panel};border:1px solid ${c.border}"></span><span class="bt" style="background:${c.button};color:${t.btn||"#fff"}">Go</span></div>`}
