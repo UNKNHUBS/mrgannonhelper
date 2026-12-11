@@ -655,6 +655,29 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 .npv{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:10px;background:var(--panel);border:1px solid var(--border);font-size:22px;padding:8px;overflow:hidden;text-align:center}.npv.big{font-size:38px}
 @media(max-width:820px){.stabs{grid-template-columns:repeat(2,1fr)}.shopgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 </style>
+<style>
+/* ===== profile v2 (two columns) ===== */
+#profile{display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:22px;align-items:start;padding:24px}
+#profile:has(#profileEdit.hidden){grid-template-columns:minmax(0,700px);justify-content:center}
+#profileView{background:var(--tile);border:1px solid var(--border);border-radius:18px;overflow:hidden;padding-bottom:18px;position:sticky;top:calc(var(--tbh,65px) + 14px)}
+#profileView>.banner{height:130px;border-radius:0;margin:0}
+#profileView>.center{padding:0 18px}
+#profileView .pchip{display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:3px 12px;font-size:13px;margin:0}
+#profileView h2{margin:8px 0 4px}
+.pstats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px 16px 0}
+.pstat{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 6px;text-align:center}
+.pstat .pi{font-size:22px;line-height:1}.pstat b{font-size:20px;color:var(--heading)}.pstat .pl{font-size:12px;color:var(--muted);font-weight:600}
+.plock{padding:34px 18px!important}.plock .pfp.big{margin-top:0}
+#profileEdit{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pcard2{background:var(--tile);border:1px solid var(--border);border-radius:18px;padding:18px 20px;min-width:0}
+.pcard2 h3{margin:0 0 10px}.pcard2 p{margin:8px 0}
+.pcard2 input:not([type=file]),.pcard2 select{max-width:100%}
+.privopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.privopts button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:12px 8px;border-radius:14px;text-align:center;line-height:1.3;height:auto}
+.privopts button .pi{font-size:24px}.privopts button small{font-weight:500;color:var(--muted);font-size:12px}
+.privopts button.on{border-color:var(--button);background:var(--panel);box-shadow:0 0 0 2px var(--button)}
+@media(max-width:1000px){#profile{grid-template-columns:1fr;padding:16px}#profileView{position:static}}
+</style>
 </head>
 <body>
 
@@ -758,14 +781,16 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 <section id="profile" class="panel hidden">
   <div id="profileView"></div>
   <div id="profileEdit">
-    <h3>Edit Profile</h3>
+    <div class="pcard2"><h3>👤 About you</h3>
     <p><label>Profile picture <input type="file" id="pfpInput" accept="image/*"></label><br>
     <label>Banner <input type="file" id="bannerInput" accept="image/*"></label></p>
     <p><label>Display name <input id="nameInput" maxlength="20" autocomplete="off"></label> <button id="saveName">Change name</button><br><small class="muted" id="nameMsg">3 to 20 characters. Letters, numbers, dots, underscores and single spaces. Keep it school appropriate.</small></p>
     <p><label>Name font <select id="fontSelect"></select></label></p>
     <textarea id="bioInput" maxlength="160" placeholder="Write a short bio (160 characters)"></textarea>
     <button id="saveBio">Save Bio</button><button class="gray" id="removePics">Remove Pictures</button>
-    <p class="muted">Other people using this browser can see your picture, banner and bio. Keep it school appropriate.</p>
+    </div>
+    <div class="pcard2"><h3>🔒 Privacy</h3><p class="muted">Who can see your profile details (bio, banner and stats)? Your name and picture still show on leaderboards.</p><div class="privopts" id="privOpts"></div></div>
+    <div class="pcard2"><h3 id="custH">🎨 Customize</h3></div>
   </div>
 </section>
 
@@ -1127,7 +1152,7 @@ function drawProfile(){
   const head=el("div","center");
   const title=el("h2");title.appendChild(nameTag(u));
   head.append(avatar(u,true),title,el("p","",u.bio||"No bio yet."),
-    el("p","muted",`Section ${u.section} · 🔥 ${dailyStreak(u)} day streak · ⚡ best ${u.bestRun} in a row · ${total} correct`));
+    el("p","muted pchip",`🏫 Section ${u.section}`));
   box.append(banner,head);
   const own=viewing===db.current;
   $("profileEdit").classList.toggle("hidden",!own);
@@ -1885,7 +1910,7 @@ const BOOKS=[{t:"Things Fall Apart: Study Companion",ch:[
 /* ---------- people (real accounts on this browser) ---------- */
 const mastOf=u=>Math.round(Object.values(u.skills||{}).reduce((a,b)=>a+b,0)/((vocabulary.length+15)*4)*100);
 const accOf=u=>{const h=u.history||[],t=h.reduce((a,x)=>a+x.total,0);return t?h.reduce((a,x)=>a+x.score,0)/t:0};
-function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+Math.floor(p.rd.secs/60)*3,streak:dailyStreak(u),read:Math.round(p.rd.secs/60),mast:mastOf(u),chap:Object.keys(p.rd.done).length,hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
+function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),read:Math.round(p.rd.secs/60),hrs:+(p.rd.secs/3600).toFixed(1),mast:mastOf(u),chap:Object.keys(p.rd.done).length,hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
 const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
@@ -1899,6 +1924,17 @@ document.body.append(sc,dr,dlg);
 let fn=null;
 const openDr=(t,f)=>{fn=f;$("xdb").__h=null;$("xdt").textContent=t;dr.dataset.open=sc.dataset.open="1";f($("xdb"))};
 const closeDr=()=>{dr.dataset.open=sc.dataset.open="";fn=null};
+const privOK=k=>{const u=db.users[k];if(!u||k===db.current)return true;const m0=me();if(m0&&m0.email===TEACHER_EMAIL)return true;const pr=u.privacy||"everyone";return pr==="everyone"||(pr==="friends"&&U().fr.list.includes(k))};
+const PRIV=[["everyone","🌍","Everyone","Anyone on the site can see it"],["friends","👥","Friends only","Only your friends can see it"],["me","🔒","Only me","Private. Nobody else can see it"]];
+const _dpS=drawProfile;drawProfile=function(){_dpS();const k=db.users[me().viewing]?me().viewing:db.current,u=db.users[k],box=$("profileView");if(!u)return;
+  if(!privOK(k)){box.innerHTML="";const c=document.createElement("div");c.className="center plock";const av=avatar(u,true);av.style.marginTop="0";const h=document.createElement("h2");h.appendChild(nameTag(u));const p=document.createElement("p");p.className="muted";p.textContent=(u.privacy==="friends"?"👥 This profile is only visible to friends.":"🔒 This profile is private.");c.append(av,h,p);box.appendChild(c)}
+  else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["⏱",m.hrs+"h","Time on site"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;g.appendChild(d)});box.appendChild(g)}
+  if(k===db.current){const o=$("privOpts");if(o){const cur=u.privacy||"everyone";o.innerHTML=PRIV.map(x=>`<button class="gray ${cur===x[0]?"on":""}" data-priv="${x[0]}" aria-pressed="${cur===x[0]}"><span class="pi">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("");if(!o._w){o._w=1;o.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.priv)return;me().privacy=b.dataset.priv;save();drawProfile();toast("Profile is now: "+PRIV.find(x=>x[0]===b.dataset.priv)[2])})}}}
+};
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!me()||me().page!=="round")return;const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,dialog"))return;
+  const body=$("roundBody");if(!body)return;
+  if(/^[1-4]$/.test(e.key)){const o=body.querySelectorAll("button.option");const b=o[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}return}
+  if(e.key==="Enter"){if(t&&t.tagName==="BUTTON"&&!t.classList.contains("option"))return;const bs=[...body.querySelectorAll(".actionbar .right button")].filter(b=>!b.disabled);const go=bs[bs.length-1];if(go){e.preventDefault();go.click()}}});
 const goProf=e=>{const t=e.target.closest&&e.target.closest("[data-prof]");if(!t||e.target.closest("button"))return;const k=t.dataset.prof;if(!k||!db.users[k])return;if(e.type==="keydown"&&e.key!=="Enter")return;closeDr();openProfile(k)};
 document.addEventListener("click",goProf);document.addEventListener("keydown",goProf);
 const redraw=()=>{if(fn)fn($("xdb"))};
@@ -2002,16 +2038,16 @@ function badge(){const n=me()?U().fr.inc.filter(k=>!isBlk(k)).length:0,c=unreadN
 
 /* ---------- stats ---------- */
 let cmp=null;
-const AX=[["Streak",s=>s.streak/14],["Reading",s=>s.read/300],["Mastery",s=>s.mast/100],["Accuracy",s=>s.acc],["Highlights",s=>s.hl/50]];
+const AX=[["Streak",s=>s.streak/14],["Time",s=>s.hrs/5],["Mastery",s=>s.mast/100],["Accuracy",s=>s.acc],["Highlights",s=>s.hl/50]];
 function radar(a,b){const c=110,R=80,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/5;return[(c+Math.cos(t)*R*v).toFixed(1),(c+Math.sin(t)*R*v).toFixed(1)]},
   poly=(s,cl)=>`<polygon class="${cl}" points="${AX.map((x,i)=>pt(i,Math.min(1,x[1](s))).join(",")).join(" ")}"/>`;
   return`<svg viewBox="0 0 220 220" class="radar" role="img" aria-label="Radar comparison">${[.33,.66,1].map(r=>`<polygon points="${AX.map((_,i)=>pt(i,r).join(",")).join(" ")}"/>`).join("")}${AX.map((x,i)=>{const[px,py]=pt(i,1.22);return`<text x="${px}" y="${py}" text-anchor="middle" dominant-baseline="middle">${x[0]}</text>`}).join("")}${poly(b,"op")}${poly(a,"me")}</svg>`}
 function drawDash(){clean();const m=meS(),p=U(),lvl=Math.floor(Math.sqrt(m.xp/40))+1,base=40*(lvl-1)**2,nx=40*lvl**2,pct=(m.xp-base)/(nx-base),f=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,cnt={...p.act};
   (me().history||[]).forEach(x=>{const k=f(new Date(x.date));cnt[k]=(cnt[k]||0)+1});
   const cells=[];for(let o=-83;o<=0;o++){const v=cnt[dayString(o)]||0;cells.push(`<i class="${v?"l"+Math.min(4,v):""}" title="${dayString(o)}: ${v} activities"></i>`)}
-  const k=[["🔥",m.streak,"Day streak"],["📖",m.read+"m","Reading time"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["📚",m.chap,"Chapters done"],["🖍",m.hl,"Highlights"]];
+  const k=[["🔥",m.streak,"Day streak"],["⏱",m.hrs+"h","Time on site"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["📚",m.chap,"Chapters done"],["🖍",m.hl,"Highlights"]];
   const fl=p.fr.list,o=cmp&&fl.includes(cmp)&&P2(cmp);
-  const rows=o?[["Streak",m.streak,o.streak,14],["Reading (min)",m.read,o.read,300],["Mastery %",m.mast,o.mast,100],["Accuracy %",Math.round(m.acc*100),Math.round(o.acc*100),100],["Chapters",m.chap,o.chap,6],["Highlights",m.hl,o.hl,50],["XP",m.xp,o.xp,Math.max(m.xp,o.xp,1)]]:[];
+  const rows=o?[["Streak",m.streak,o.streak,14],["Time on site (hrs)",m.hrs,o.hrs,5],["Mastery %",m.mast,o.mast,100],["Accuracy %",Math.round(m.acc*100),Math.round(o.acc*100),100],["Chapters",m.chap,o.chap,6],["Highlights",m.hl,o.hl,50],["XP",m.xp,o.xp,Math.max(m.xp,o.xp,1)]]:[];
   $("xdash").innerHTML=`<p class="eyebrow">My learning journey</p><h2>Stats dashboard</h2><div class="kpi"><b>Level ${lvl}</b><span>${m.xp} XP · ${nx-m.xp} to level ${lvl+1}</span><div class="xpbar" style="margin-top:8px"><i style="--p:${Math.max(.02,pct).toFixed(2)}"></i></div></div>
   <div class="kpis">${k.map(([i,v,t])=>`<div class="kpi"><b>${i} ${v}</b><span>${t}</span></div>`).join("")}</div>
   <h3>Activity · last 12 weeks</h3><div class="heat" role="img" aria-label="Activity heatmap">${cells.join("")}</div>
@@ -2197,6 +2233,8 @@ addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.ke
   if(pg==="round"&&round&&roundKey(e))return;
   if(!HASKEY&&pg==="cards"){if(k==="ArrowRight")return $("nextCard").click();if(k==="ArrowLeft")return $("prevCard").click();if(k===" "){e.preventDefault();return $("card").click()}}
   const m={n:()=>window.padToggle&&padToggle(),",":()=>show("settings"),h:openHL,f:openFR,s:()=>show("xdash"),p:()=>show("xpeople"),d:()=>show("xduel"),"?":()=>toast("S stats · D duels · H highlights · F friends · P people · N scratchpad · , settings · 1–9 pick an answer · Enter check/next · ←/→ cards",7000)}[k];if(m)m()});
+let _la=Date.now();["mousemove","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>_la=Date.now(),{passive:true}));
+setInterval(()=>{if(!me()||document.hidden||Date.now()-_la>120000)return;U().rd.secs+=5},5000);
 setInterval(()=>{if(!me())return;const p=U(),fr=p.fr;
   p.seen=Date.now();p.off=!!cfg().invisible;S();badge();if(me().page==="xpeople")plist()},2000);
 
@@ -2892,21 +2930,20 @@ const pst=document.createElement("style");
 pst.textContent=".fpick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.fpick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 8px;min-width:84px;margin:0;font-size:12px;font-weight:600}.fpick button .pfp{margin:0!important}.fpick button.on{border-color:var(--button);background:var(--tile);box-shadow:0 0 0 2px var(--button)}";
 document.head.appendChild(pst);
 function drawFramePick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.current===GUEST||me().viewing&&db.users[me().viewing]&&me().viewing!==db.current)return;
-  let box=$("frPick");if(!box){box=document.createElement("div");box.id="frPick";const h=edit.querySelector("h3");h.insertAdjacentElement("afterend",box);
+  let box=$("frPick");if(!box){box=document.createElement("div");box.id="frPick";const h=$("custH")||edit.querySelector("h3");h.insertAdjacentElement("afterend",box);
     box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=me();
       if(b.dataset.shop)return show("shop");
-      if(b.dataset.pf!==undefined){const id=b.dataset.pf;if(id===""||fOwn(u,id)){u.frame=id;save();drawProfile();say(id?"Frame equipped":"Frame removed")}}})}
-  const mine=FR.filter(f=>fOwn(u,f.id)),cur=u.frame&&fOwn(u,u.frame)?u.frame:"";
+      if(b.dataset.pf!==undefined){const id=b.dataset.pf;if(id==="__coin"){if(!coinRankOf(u))return say("Only the top 3 on the Coins leaderboard can use this");u.coinRing=true;save();drawProfile();say("Podium coin border on")}else if(id===""||fOwn(u,id)){u.frame=id;u.coinRing=false;save();drawProfile();say(id?"Frame equipped":"Frame removed")}}})}
+  const mine=FR.filter(f=>fOwn(u,f.id)),rk=coinRankOf(u),cur=(u.coinRing&&rk)?"__coin":(u.frame&&fOwn(u,u.frame)?u.frame:"");
   const one=(id,name)=>{const a=avatar(Object.assign({},u,{frame:id,own:id?{["f_"+id]:1}:{}}));return `<button class="gray ${cur===id?"on":""}" data-pf="${id}" aria-pressed="${cur===id}">${a.outerHTML}<span>${esc(name)}</span></button>`};
-  box.innerHTML=`<p><b>🖼 Profile frame</b> <span class="muted">· everyone can see it</span></p><div class="fpick">${one("","None")}${mine.map(f=>one(f.id,f.n)).join("")}</div>
-  ${mine.length?"":`<p class="muted">You don't own any frames yet.</p>`}<p><button class="gray" data-shop="1">🛍 Get more frames in the Shop</button></p>`}
+  box.innerHTML=`<p><b>🖼 Profile frame</b> <span class="muted">· everyone can see it</span></p><div class="fpick">${one("","None")}${rk?`<button class="gray ${cur==="__coin"?"on":""}" data-pf="__coin" aria-pressed="${cur==="__coin"}">${avatar(Object.assign({},u,{coinRing:true,_rk:rk,frame:""})).outerHTML}<span>🪙 Podium #${rk}</span></button>`:""}${mine.map(f=>one(f.id,f.n)).join("")}</div>
+  <p class="muted">${rk?"🪙 You're #"+rk+" on the Coins leaderboard, so the Podium coin border is unlocked!":"🔒 Podium coin border: reach the top 3 on the Coins leaderboard to unlock this golden border."}</p>${mine.length?"":`<p class="muted">You don't own any frames yet.</p>`}<p><button class="gray" data-shop="1">🛍 Get more frames in the Shop</button></p>`}
 function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.current===GUEST||me().viewing&&db.users[me().viewing]&&me().viewing!==db.current)return;
-  let box=$("cuPick");if(!box){box=document.createElement("div");box.id="cuPick";const fp=$("frPick");(fp||edit.querySelector("h3")).insertAdjacentElement("afterend",box);
+  let box=$("cuPick");if(!box){box=document.createElement("div");box.id="cuPick";const fp=$("frPick");(fp||$("custH")||edit.querySelector("h3")).insertAdjacentElement("afterend",box);
     box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=me(),d=b.dataset,y=scrollY;
       if(d.shop)return show("shop");
       if(d.nx!==undefined&&(d.nx===""||(u.own&&u.own["n_"+d.nx])))u.nameFx=d.nx;
       else if(d.bd!==undefined&&(d.bd===""||(u.own&&u.own["b_"+d.bd])))u.badge=d.bd;
-      else if(d.ring!==undefined){if(d.ring==="1"&&!coinRankOf(u))return say("Only the top 3 on the Coins leaderboard can use this");u.coinRing=d.ring==="1"}
       else return;
       save();try{showStats()}catch(_){}drawProfile();scrollTo(0,y);say("Saved")});
     box.addEventListener("change",e=>{if(e.target.id==="cuTheme"){const u=me(),v=e.target.value;db.theme=v;u.theme=v;save();applyTheme();say("Theme changed")}})}
@@ -2915,7 +2952,6 @@ function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.cu
   const th=[...$("themeSelect").options].map(x=>`<option value="${x.value}" ${x.value===(u.theme||db.theme)?"selected":""}>${esc(x.textContent)}</option>`).join("");
   box.innerHTML=`<p><b>✨ Name effect</b> <span class="muted">· everyone can see it</span></p><div class="fpick"><button class="gray ${cn===""?"on":""}" data-nx="" aria-pressed="${cn===""}"><span>${nm}</span><span>None</span></button>${ownN.map(x=>`<button class="gray ${cn===x.id?"on":""}" data-nx="${x.id}" aria-pressed="${cn===x.id}"><span class="nfx nfx-${x.id}">${nm}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownN.length?"":`<p class="muted">You don't own any name effects yet.</p>`}
   <p><b>🏅 Badge</b></p><div class="fpick"><button class="gray ${cb===""?"on":""}" data-bd="" aria-pressed="${cb===""}"><span style="font-size:22px">∅</span><span>None</span></button>${ownB.map(x=>`<button class="gray ${cb===x.id?"on":""}" data-bd="${x.id}" aria-pressed="${cb===x.id}"><span style="font-size:24px">${x.e}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownB.length?"":`<p class="muted">You don't own any badges yet.</p>`}
-  <p><b>🪙 Podium coin border</b> <span class="muted">· top 3 on the Coins leaderboard only</span></p>${rk?`<div class="fpick"><button class="gray ${u.coinRing?"on":""}" data-ring="1" aria-pressed="${!!u.coinRing}">${avatar(Object.assign({},u,{coinRing:true,_rk:rk,frame:""})).outerHTML}<span>Turn on (#${rk})</span></button><button class="gray ${u.coinRing?"":"on"}" data-ring="0" aria-pressed="${!u.coinRing}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<span>Off</span></button></div>`:`<p class="muted">Reach the top 3 on the Coins leaderboard to unlock this golden border.</p>`}
   <p><b>🎨 Theme</b></p><p><select id="cuTheme" aria-label="Theme">${th}</select> <button class="gray" data-shop="1">🛍 Get more in the Shop</button></p>`}
 const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick();drawCustomPick()};
 
