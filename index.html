@@ -3001,7 +3001,7 @@ bar.innerHTML=`<div class="pt-row"><span class="pt-grip" id="ptGrip" title="Drag
   `<span class="pt-sep"></span>`+btn('id="ptUndo"',"↶","Undo (Ctrl+Z)")+btn('id="ptRedo"',"↷","Redo (Ctrl+Y)")+btn('id="ptClear"',"🗑","Clear everything (you can undo it)")+
   `<span class="pt-sep"></span>`+btn('id="ptScroll" aria-pressed="false"',"✋","Scroll the page behind (V)")+btn('id="ptSave"',"💾","Save as a picture")+btn('id="ptMin" aria-expanded="true"',"▴","Show or hide more options")+
   `<button type="button" id="ptDone" title="Close (Esc)">Done</button></div>`+
-  `<div class="pt-row" id="ptMore">`+COLORS.map(c=>`<button type="button" class="ptc" data-c="${c}" style="background:${c}" title="Ink ${c}" aria-label="Ink color ${c}" aria-pressed="false"></button>`).join("")+
+  `<div class="pt-row" id="ptMore"><div class="pt-palette">`+COLORS.map(c=>`<button type="button" class="ptc" data-c="${c}" style="background:${c}" title="Ink ${c}" aria-label="Ink color ${c}" aria-pressed="false"></button>`).join("")+`</div>`+
   `<input type="color" id="ptColor" title="Custom color" aria-label="Custom color"><span class="pt-sep"></span>`+
   `<label class="pt-size">Size <input type="range" id="ptSize" min="1" max="30" aria-label="Brush size"><i id="ptDot"></i></label>`+
   `<label class="pt-size">Paper <select id="ptBg" aria-label="Paper"><option value="none">See-through</option><option value="white">White</option><option value="grid">Grid</option><option value="lines">Lined</option><option value="dark">Dark</option></select></label></div>`;
@@ -3085,7 +3085,7 @@ function open(on){
   if(on){const c=cfg();color=c.padColor;size=c.padSize;bg=c.padBg;scroll=false}
   pad.classList.toggle("hidden",!on);bar.classList.toggle("hidden",!on);document.body.classList.toggle("padopen",!!on);
   $("padButton").setAttribute("aria-pressed",String(!!on));
-  if(on){resize();ui()}else{cur=null;pid=null}}
+  if(on){resize();ui();requestAnimationFrame(fitPadToolbar)}else{cur=null;pid=null}}
 window.padToggle=()=>open();
 $("padButton").onclick=()=>open();
 bar.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -3096,12 +3096,23 @@ bar.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
 bar.addEventListener("input",e=>{const id=e.target.id;if(id==="ptColor")setColor(e.target.value,true);else if(id==="ptSize"){size=+e.target.value;ui()}});
 bar.addEventListener("change",e=>{const id=e.target.id;
   if(id==="ptSize")setPref("padSize",size);else if(id==="ptBg"){bg=e.target.value;setPref("padBg",bg);ui()}else if(id==="ptColor")setPref("padColor",color)});
-/* draggable toolbar */
+/* Responsive, draggable toolbar. Keep it within the visible area and below the fixed site header. */
+function fitPadToolbar(){
+  if(bar.classList.contains("hidden"))return;
+  const rootStyle=getComputedStyle(document.documentElement);
+  const headerH=parseFloat(rootStyle.getPropertyValue("--tbh"))||64;
+  const r=bar.getBoundingClientRect(),maxLeft=Math.max(8,innerWidth-bar.offsetWidth-8);
+  const wantedLeft=bar.style.left?parseFloat(bar.style.left):r.left;
+  const wantedTop=bar.style.top?parseFloat(bar.style.top):r.top;
+  bar.style.transform="none";
+  bar.style.left=Math.max(8,Math.min(maxLeft,wantedLeft))+"px";
+  bar.style.top=Math.max(headerH+8,Math.min(Math.max(headerH+8,innerHeight-bar.offsetHeight-8),wantedTop))+"px";
+}
 {const grip=$("ptGrip");let drag=null;
- grip.addEventListener("pointerdown",e=>{const r=bar.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};grip.setPointerCapture(e.pointerId);bar.style.transform="none";bar.style.left=r.left+"px";bar.style.top=r.top+"px"});
- grip.addEventListener("pointermove",e=>{if(!drag)return;bar.style.left=Math.max(0,Math.min(innerWidth-bar.offsetWidth,e.clientX-drag.dx))+"px";bar.style.top=Math.max(0,Math.min(innerHeight-44,e.clientY-drag.dy))+"px"});
+ grip.addEventListener("pointerdown",e=>{const r=bar.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};grip.setPointerCapture(e.pointerId);bar.style.transform="none";bar.style.left=r.left+"px";bar.style.top=r.top+"px";e.preventDefault()});
+ grip.addEventListener("pointermove",e=>{if(!drag)return;const headerH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tbh"))||64;const maxLeft=Math.max(8,innerWidth-bar.offsetWidth-8);const maxTop=Math.max(headerH+8,innerHeight-bar.offsetHeight-8);bar.style.left=Math.max(8,Math.min(maxLeft,e.clientX-drag.dx))+"px";bar.style.top=Math.max(headerH+8,Math.min(maxTop,e.clientY-drag.dy))+"px"});
  grip.addEventListener("pointerup",()=>drag=null);grip.addEventListener("pointercancel",()=>drag=null)}
-addEventListener("resize",()=>{if(!pad.classList.contains("hidden"))resize()});
+addEventListener("resize",()=>{if(!pad.classList.contains("hidden")){resize();fitPadToolbar()}});
 addEventListener("keydown",e=>{
   if(pad.classList.contains("hidden"))return;
   const t=e.target,k=(e.key||"").toLowerCase(),mod=e.ctrlKey||e.metaKey,stop=()=>e.stopImmediatePropagation();
@@ -4688,6 +4699,61 @@ body { padding-top:var(--tbh,64px) !important; }
   body.padopen { background:var(--page) !important; background-image:none !important; }
   body.padopen #aurora { display:none !important; }
   body.padopen #pad[data-bg="none"] { background:rgba(0,0,0,.09) !important; }
+}
+</style>
+
+
+<style id="scratchpad-responsive-toolbar-fix">
+/* Scratchpad controls adapt to the available screen instead of keeping a desktop-width row. */
+#padTools {
+  box-sizing:border-box !important;
+  width:min(680px,calc(100vw - 16px)) !important;
+  max-width:calc(100vw - 16px) !important;
+  max-height:calc(100dvh - var(--tbh,64px) - 16px) !important;
+  left:50%;
+  top:calc(var(--tbh,64px) + 8px);
+  transform:translateX(-50%);
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+#padTools .pt-row {box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+#padTools .pt-row > * {min-width:0;}
+#padTools #ptMore {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;}
+#padTools .pt-palette {display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;min-width:0;}
+#padTools .pt-size {min-width:0;flex:1 1 175px;}
+#padTools .pt-size select {min-width:0;max-width:100%;}
+#padTools #ptColor {flex:0 0 40px;}
+@media(max-width:820px) {
+  #padTools {width:calc(100vw - 16px) !important;max-height:calc(100dvh - var(--tbh,64px) - 12px) !important;padding:8px !important;gap:7px !important;}
+  #padTools .pt-row:first-child {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:center;}
+  #padTools .pt-row:first-child .pt-sep {display:none;}
+  #padTools .pt-row:first-child button {width:100%;min-width:0;min-height:40px;padding:4px 2px;font-size:15px;}
+  #padTools .pt-row:first-child .pt-grip {display:flex;align-items:center;justify-content:center;min-width:0;padding:0;font-size:18px;}
+  #padTools #ptMore {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:center;}
+  #padTools #ptMore .pt-palette {grid-column:1/-1;width:100%;}
+  #padTools #ptMore .pt-sep {display:none;}
+  #padTools #ptMore .ptc {flex:0 0 28px;}
+  #padTools #ptColor {width:100%;height:38px;min-height:38px;flex:1 1 auto;box-sizing:border-box;margin:0;}
+  #padTools .pt-size {display:flex;flex:1 1 auto;width:100%;min-width:0;gap:6px;justify-content:space-between;}
+  #padTools .pt-size input[type=range] {width:1px;min-width:35px;max-width:none;flex:1 1 auto;}
+  #padTools .pt-size select {width:100%;flex:1 1 auto;font-size:13px;padding:5px 4px;}
+}
+@media(max-width:420px) {
+  #padTools {padding:7px !important;}
+  #padTools .pt-row:first-child {grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+  #padTools .pt-row:first-child button {min-height:38px;font-size:14px;}
+  #padTools #ptMore {gap:7px;}
+  #padTools #ptMore .ptc {width:25px;height:25px;min-width:25px;min-height:25px;}
+  #padTools .pt-size {font-size:12px;}
+}
+@media(max-height:560px) and (max-width:820px) {
+  #padTools {max-height:calc(100dvh - var(--tbh,64px) - 8px) !important;}
+  #padTools #ptMore {gap:5px;}
+}
+@supports not (height:100dvh) {
+  #padTools {max-height:calc(100vh - var(--tbh,64px) - 16px) !important;}
 }
 </style>
 
