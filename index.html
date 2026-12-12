@@ -854,22 +854,152 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 .review-pending-box .review-entry{margin-bottom:0}
 </style>
 
+<style>
+/* Account deletion confirmation */
+.delete-account-flow{margin:18px 0;padding:18px;border:1px solid #dc6b6b;border-radius:14px;background:color-mix(in srgb,#dc6b6b 5%,var(--panel));}
+.delete-account-flow h3{margin:0 0 8px;color:#b42318;}
+.delete-account-flow label{display:block;font-weight:700;margin:12px 0 5px;}
+.delete-account-flow input{display:block;width:100%;max-width:440px;margin:6px 0 10px;}
+.delete-account-flow .delete-code{display:block;padding:12px;border:1px dashed var(--border);border-radius:10px;background:var(--tile);font:700 19px 'JetBrains Mono',monospace;letter-spacing:.07em;overflow-wrap:anywhere;}
+.delete-account-flow .delete-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.delete-account-flow .danger{background:#b42318;color:#fff;}
+.delete-account-flow .danger:hover{background:#8f1d15;}
+.delete-account-flow [hidden]{display:none!important;}
+</style>
+<style>
+/* ===== MISTAKE LOCKER ===== */
+.mistake-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mistake-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:16px 0}
+.mistake-kpi{background:var(--tile);border:1px solid var(--border);border-radius:13px;padding:12px}
+.mistake-kpi b{display:block;font:700 25px var(--head);color:var(--heading)}
+.mistake-kpi span{font-size:12px;color:var(--muted);font-weight:700}
+.mistake-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.mistake-tabs button{margin:0;background:transparent;color:var(--text);border-color:var(--border)}
+.mistake-tabs button.on{background:var(--button);color:#fff}
+.mistake-list{display:grid;gap:12px;margin-top:14px}
+.mistake-card{background:var(--tile);border:1px solid var(--border);border-radius:14px;padding:15px}
+.mistake-card.mastered{border-color:#22a06b}
+.mistake-card h3{font:700 17px var(--font);margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mistake-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.mistake-tag{display:inline-flex;border-radius:20px;padding:3px 9px;background:var(--panel);border:1px solid var(--border);font-weight:700}
+.mistake-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-radius:9px;padding:10px;margin:8px 0}
+.mistake-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.mistake-actions button{margin:0;min-height:38px;padding:7px 12px}
+.mistake-challenge{border:2px solid var(--button);border-radius:15px;padding:17px;margin:14px 0;background:var(--panel)}
+.mistake-challenge textarea,.mistake-challenge input{display:block;width:100%;margin:10px 0}
+.mistake-choice{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:var(--option);color:var(--text);border:2px solid var(--border);margin:7px 0;padding:11px 13px}
+.mistake-choice.selected{border-color:var(--button);background:var(--tile)}
+.mistake-feedback{padding:12px;border-radius:10px;margin:10px 0;background:var(--correct)}
+.mistake-feedback.bad{background:var(--incorrect)}
+.mistake-empty{text-align:center;padding:30px 15px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)}
+#mistakeSearch{width:100%;max-width:430px;margin:0}
+@media(max-width:560px){.mistake-page-head{display:block}.mistake-actions button{flex:1 1 auto}}
+</style>
+
+<style id="achievement-collection-and-nav-scroll-styles">
+body.out .topnav-wrap{display:none!important}
+.topnav-wrap{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto}
+.nav-scroll-btn{display:none;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:42px;min-height:42px;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:25px;line-height:1}
+.nav-scroll-btn:disabled{opacity:.28;cursor:default;transform:none!important}
+.achievement-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.achievement-total{min-width:100px;padding:12px 16px;text-align:center;border:1px solid var(--border);border-radius:14px;background:var(--tile)}
+.achievement-total b{display:block;font:700 25px var(--head);color:var(--heading)}.achievement-total span{font-size:12px;color:var(--muted);font-weight:700}
+.achievement-overall{margin:18px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--tile)}
+.achievement-overall-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.achievement-bar{height:10px;border-radius:99px;background:var(--border);overflow:hidden}
+.achievement-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--button),var(--acc));transition:width .4s}
+.achievement-filters{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.achievement-filters button{margin:0;background:transparent;color:var(--text);border-color:var(--border)}.achievement-filters button.on{background:var(--button);color:#fff}
+.achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.achievement-card{min-width:0;padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--tile);display:flex;flex-direction:column;gap:7px}
+.achievement-card.unlocked{border-color:color-mix(in srgb,var(--button) 65%,var(--border));background:var(--panel);box-shadow:0 5px 18px -14px var(--button)}
+.achievement-card.locked .achievement-icon{filter:grayscale(1);opacity:.56}
+.achievement-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.achievement-icon{font-size:32px;line-height:1.15}.achievement-rarity{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:3px 8px}
+.achievement-rarity.earned{background:var(--correct);border-color:#6bbf92;color:var(--text)}
+.achievement-card h3{margin:3px 0 0;font-size:17px}.achievement-card p{margin:0;color:var(--muted);font-size:13px;min-height:38px}
+.achievement-progress{margin-top:auto;display:grid;gap:6px}.achievement-progress small{color:var(--muted);font-weight:700}
+.achievement-stamp{font-size:11px;font-weight:800;color:var(--button)}
+@media(max-width:1450px){
+ .topnav-wrap{order:5;flex:1 1 100%;width:100%;min-width:0}
+ .topnav-wrap .topnav{order:0;flex:1 1 0;width:auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+ .topnav-wrap .topnav::-webkit-scrollbar{display:none}
+ .topnav-wrap .topnav .text-link{flex:0 0 auto;scroll-snap-align:start}
+ .topnav-wrap .nav-scroll-btn{display:inline-flex}
+}
+@media(max-width:820px){.topnav-wrap{order:5;width:100%;gap:4px}.topnav-wrap .topnav{order:0;width:auto;flex:1 1 0}.nav-scroll-btn{flex-basis:34px;width:34px;height:40px;min-height:40px;font-size:23px}.achievement-page-head{display:block}.achievement-total{display:inline-block;margin-top:8px}.achievement-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.achievement-bar i{transition:none}}
+
+/* Achievement Collection motion: staggered card entrance, medal pop, and gentle hover. */
+/* Keep the Achievement Collection label readable in the top bar, including while active. */
+.topbar .topnav #achievementLink{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-width:max-content;white-space:nowrap;opacity:1!important;text-indent:0!important;}
+.topbar .topnav #achievementLink .nav-icon,.topbar .topnav #achievementLink .nav-label{display:inline!important;visibility:visible!important;opacity:1!important;color:inherit!important;}
+.topbar .topnav #achievementLink.on,.topbar .topnav #achievementLink[aria-current="page"],
+.topbar .topnav #achievementLink.on:hover{background:#F9D45C!important;color:#14231A!important;border-color:#D9B53F!important;text-shadow:none!important;}
+.topbar .topnav #achievementLink .nav-label{font-size:inherit;line-height:1.2;white-space:nowrap;}
+.achievement-card{transform-origin:center;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;animation:achievementCardIn .48s cubic-bezier(.2,.75,.25,1) both}
+.achievement-grid .achievement-card:nth-child(1){animation-delay:.02s}
+.achievement-grid .achievement-card:nth-child(2){animation-delay:.05s}
+.achievement-grid .achievement-card:nth-child(3){animation-delay:.08s}
+.achievement-grid .achievement-card:nth-child(4){animation-delay:.11s}
+.achievement-grid .achievement-card:nth-child(5){animation-delay:.14s}
+.achievement-grid .achievement-card:nth-child(6){animation-delay:.17s}
+.achievement-grid .achievement-card:nth-child(7){animation-delay:.20s}
+.achievement-grid .achievement-card:nth-child(8){animation-delay:.23s}
+.achievement-grid .achievement-card:nth-child(9){animation-delay:.26s}
+.achievement-grid .achievement-card:nth-child(10){animation-delay:.29s}
+.achievement-grid .achievement-card:nth-child(11){animation-delay:.32s}
+.achievement-grid .achievement-card:nth-child(12){animation-delay:.35s}
+.achievement-grid .achievement-card:nth-child(n+13){animation-delay:.38s}
+.achievement-card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 12px 26px -18px var(--button);border-color:var(--button)}
+.achievement-card.unlocked .achievement-icon{display:inline-block;transform-origin:50% 75%;filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--acc) 42%,transparent));animation:achievementMedalPop .72s cubic-bezier(.25,1.45,.45,1) both}
+@keyframes achievementCardIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes achievementMedalPop{0%{opacity:.4;transform:scale(.35) rotate(-24deg)}60%{opacity:1;transform:scale(1.22) rotate(8deg)}82%{transform:scale(.92) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.achievement-card,.achievement-card.unlocked .achievement-icon{animation:none!important;transition:none!important}.achievement-card:hover{transform:none}}
+</style>
+
+<style id="tkam-unit3-pages-style">
+.t3-home-grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+.t3-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 22px}
+.t3-overview-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:145px;padding:18px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:15px;box-shadow:var(--sh);margin:0;transition:transform .2s,border-color .2s,box-shadow .2s}
+.t3-overview-card>span{font-size:26px}.t3-overview-card>b{font-size:16px;color:var(--heading)}.t3-overview-card>small{font-size:13px;line-height:1.45;color:var(--muted);font-weight:500}
+.t3-overview-card:hover{transform:translateY(-3px);border-color:var(--button);box-shadow:0 12px 26px -18px rgba(0,0,0,.5)}
+.t3-context-panel{margin-top:18px}.t3-progressline{display:grid;grid-template-columns:auto minmax(100px,1fr);align-items:center;gap:12px;margin-top:16px;font-size:13px;font-weight:800;color:var(--muted)}
+.t3-track{height:9px;border-radius:99px;overflow:hidden;background:var(--tile);border:1px solid var(--border)}.t3-track i{display:block;width:0;height:100%;background:var(--button);transition:width .3s}
+.t3-recap-list{display:grid;gap:12px}.t3-recap{padding:17px 18px;border:1px solid var(--border);border-radius:15px;background:var(--panel);box-shadow:var(--sh);animation:mbCardIn .35s both}.t3-recap-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.t3-recap h3{margin:0;font-size:18px}.t3-recap p{line-height:1.65}.t3-recap summary{color:var(--button);font-size:13px}.t3-keyline{padding:10px 12px;border-left:4px solid var(--button);border-radius:9px;background:var(--tile);font-size:13px}.t3-read-btn{margin:0;min-height:35px;padding:6px 11px;font-size:12px}.t3-read-btn[aria-pressed=true]{background:var(--correct);color:var(--text);border-color:#22a06b}
+.t3-search{display:block;width:100%;max-width:480px;margin:12px 0 0}.t3-character{background:var(--tile);border:1px solid var(--border);border-radius:14px;padding:15px;animation:mbCardIn .4s both}.t3-character h3{margin:8px 0 4px}.t3-character p{font-size:13px;line-height:1.55;margin:5px 0}.t3-character .mb-avatar{margin-bottom:3px}.t3-character small{color:var(--muted);font-weight:700}
+.t3-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.t3-toolbar button{margin:0}.t3-activity-panel{margin-top:16px}.t3-qtop{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:12px;font-weight:800}.t3-question{font:700 clamp(19px,2.4vw,23px)/1.4 var(--head);color:var(--heading);margin:14px 0}.t3-options{display:grid;gap:8px}.t3-option{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--option);color:var(--text);border:2px solid var(--border);margin:0;padding:12px 14px;min-height:48px}.t3-option:hover:not(:disabled){border-color:var(--button);background:var(--tile)}.t3-option .t3-letter{display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:8px;background:var(--tile);font-size:12px;font-weight:900}.t3-option.chosen{border-color:var(--button);background:var(--tile)}.t3-option.good{border-color:#16a36a;background:var(--correct)}.t3-option.bad{border-color:#d69b28;background:var(--incorrect)}.t3-feedback{padding:12px 14px;border-radius:11px;background:var(--tile);margin:12px 0;font-size:14px}.t3-feedback.good{background:var(--correct)}.t3-feedback.bad{background:var(--incorrect)}.t3-next-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}.t3-next-row button{margin:0}.t3-results{text-align:center;padding:20px 10px}.t3-results .score{font-size:38px}.t3-results p{color:var(--muted)}
+.t3-timeline{position:relative;display:grid;gap:10px;padding-left:23px}.t3-timeline:before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:3px;border-radius:9px;background:color-mix(in srgb,var(--button) 40%,var(--border))}.t3-event{position:relative;padding:13px 15px;border:1px solid var(--border);border-radius:13px;background:var(--panel);box-shadow:var(--sh)}.t3-event:before{content:"";position:absolute;left:-21px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--button);border:3px solid var(--page)}.t3-event small{font-size:11px;color:var(--button);font-weight:900;letter-spacing:.06em;text-transform:uppercase}.t3-event h3{font-size:16px;margin:3px 0}.t3-event p{font-size:13px;line-height:1.55;margin:0;color:var(--text)}.t3-filter-label{font-size:13px;font-weight:800;color:var(--muted)}
+.t3-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin-top:15px}.t3-theme-card{padding:17px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--sh)}.t3-theme-card h3{margin:0 0 7px;font-size:17px}.t3-theme-card p{font-size:13px;line-height:1.6;margin:0}.t3-theme-card .t3-tag{display:inline-flex;margin-top:10px;padding:4px 8px;border:1px solid var(--border);border-radius:30px;background:var(--tile);font-size:11px;font-weight:800;color:var(--muted)}
+.t3-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}.t3-vocab-card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:13px}.t3-vocab-card b{font:700 18px var(--head);color:var(--heading)}.t3-vocab-card p{margin:6px 0;font-size:13px;line-height:1.5}.t3-vocab-card small{color:var(--muted);font-weight:800}.t3-vocab-card button{margin:6px 0 0;min-height:34px;padding:5px 10px;font-size:12px}
+.t3-test-question{padding:13px 14px;margin:10px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}.t3-test-question h3{font:700 16px/1.45 var(--font);margin:0 0 9px}.t3-test-question .t3-option{min-height:40px;padding:8px 10px;font-size:13px}.t3-test-question .t3-option .t3-letter{width:23px;height:23px}.t3-test-summary{padding:16px;border:1px solid var(--border);border-radius:13px;background:var(--tile);margin:14px 0}.t3-test-summary h3{margin:0 0 5px}
+@media(max-width:600px){.t3-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t3-overview-card{min-height:135px;padding:12px}.t3-overview-card>b{font-size:14px}.t3-overview-card>small{font-size:12px}.t3-recap{padding:14px}.t3-progressline{grid-template-columns:1fr}.t3-test-question{padding:11px}.t3-options{gap:6px}}
+@media(max-width:380px){.t3-overview-grid{grid-template-columns:1fr}.t3-toolbar{align-items:stretch}.t3-toolbar button{flex:1}}
+@media(prefers-reduced-motion:reduce){.t3-overview-card,.t3-recap,.t3-character{animation:none!important;transition:none!important}.t3-overview-card:hover{transform:none}}
+</style>
+
 </head>
 <body>
 
 <header class="topbar">
   <button class="gray" id="menuButton" aria-label="Open course menu">☰</button>
   <div class="brand"><span class="logo">G</span><span>Mr. Gannon Test Helper</span></div>
-  <nav class="topnav">
+  <div class="topnav-wrap" aria-label="Main navigation controls">
+  <button class="nav-scroll-btn" type="button" data-nav-scroll="-1" aria-label="Scroll navigation left" title="Scroll left">‹</button>
+  <nav class="topnav" aria-label="Main navigation">
+  <button class="text-link signedin" id="achievementLink" data-go="achievements" aria-label="Achievement Collection"><span class="nav-icon" aria-hidden="true">🏅</span><span class="nav-label">Achievement Collection</span></button>
   <button class="text-link signedin noguest" data-go="board">🏆 Leaderboard</button>
   <button class="text-link signedin" id="shopLink" data-go="shop">🪙 Shop</button>
   <button class="text-link signedin" data-go="progress">📈 My Progress</button>
+  <button class="text-link signedin" data-go="mistakes">🧠 Mistake Locker</button>
   <button class="text-link" data-go="reviews">⭐ Reviews</button>
   <button class="text-link signedin noguest" id="myProfile">👤 My Profile</button>
   <button class="text-link hidden" id="adminLink" data-go="admin">🛠 Admin</button>
   <button class="text-link" data-go="credits">ℹ️ Credits</button>
   <button class="text-link signedin" id="logout">Sign Out</button>
   </nav>
+  <button class="nav-scroll-btn" type="button" data-nav-scroll="1" aria-label="Scroll navigation right" title="Scroll right">›</button>
+  </div>
   <button class="gray" id="muteButton" aria-label="Sound on or off">🔊</button>
   <select id="themeSelect" aria-label="Theme">
     <option value="scholar">🎓 Scholar</option><option value="chalkboard">🖤 Chalkboard</option><option value="forest">🌲 Forest</option><option value="cream">📜 Cream</option>
@@ -884,7 +1014,16 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   <p class="muted center">Course mastery</p>
   <button class="item" data-go="home"><span aria-hidden="true">⌂</span>Course Overview</button>
   <details open><summary>📝 Unit 2 · Grammar</summary><button class="item" data-go="notes"><span aria-hidden="true">📄</span>Study Notes</button><button class="item" data-start="pos"><span aria-hidden="true">✎</span>Parts of Speech</button><button class="item" data-start="types"><span aria-hidden="true">✎</span>Sentence Types</button><button class="item" data-start="errors"><span aria-hidden="true">✎</span>Sentence Errors</button></details>
-  <details open><summary>🐦 Unit 3 · To Kill a Mockingbird</summary><button class="item" data-go="mockingbird"><span aria-hidden="true">📘</span>Study Hub · No Spoilers</button></details>
+  <details open><summary>🐦 Unit 3 · To Kill a Mockingbird</summary>
+    <button class="item" data-go="mockingbird"><span aria-hidden="true">📘</span>Unit 3 Overview</button>
+    <button class="item" data-go="tkamrecaps"><span aria-hidden="true">📖</span>Chapter Recaps</button>
+    <button class="item" data-go="tkamcharacters"><span aria-hidden="true">👥</span>Character Center</button>
+    <button class="item" data-go="tkamquiz"><span aria-hidden="true">🎲</span>Random Quiz</button>
+    <button class="item" data-go="tkamtimeline"><span aria-hidden="true">🧭</span>Event Timeline</button>
+    <button class="item" data-go="tkamthemes"><span aria-hidden="true">💡</span>Symbols &amp; Themes</button>
+    <button class="item" data-go="tkamvocab"><span aria-hidden="true">🔤</span>Vocabulary</button>
+    <button class="item" data-go="tkamtest"><span aria-hidden="true">📝</span>30-Question Mock Test</button>
+  </details>
   <details open><summary>🎭 Unit 4 · Poetry</summary><button class="item" data-go="poem"><span aria-hidden="true">🎭</span>Poem Helper</button><button class="item" data-go="riddle"><span aria-hidden="true">🧩</span>Riddle Poems</button></details>
   <details class="oldcat"><summary>📦 Outdated <span class="oldtag">still usable</span></summary><p class="muted oldhint">Older material. It still works, it just isn't the current unit.</p><details class="sub" open><summary>📚 Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details></details>
 </aside>
@@ -932,9 +1071,22 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
     <div class="legend"><span><b class="skill"></b>Not started</span><span><b class="skill l1"></b>Attempted</span><span><b class="skill l2"></b>Familiar</span><span><b class="skill l3"></b>Proficient</span><span><b class="skill l4"></b>Mastered</span></div>
   </div>
   <div class="panel daily-quest-panel" id="dailyQuestPanel" aria-live="polite"></div>
+  <div class="panel weekly-quest-panel" id="weeklyQuestPanel" aria-live="polite"></div>
+  <div class="panel"><div class="achievement-page-head"><div><h2>🏅 Achievement Collection</h2><p class="muted">Earn achievements by practicing, mastering mistakes, solving poem riddles, and winning duels.</p></div><button data-go="achievements">View achievements →</button></div></div>
+  <div class="panel"><div class="mistake-page-head"><div><h2>🧠 Mistake Locker</h2><p class="muted">Keep track of questions and poem lines you missed, then practice them again.</p></div><button data-go="mistakes">Open Mistake Locker →</button></div></div>
   <div class="panel"><h2>Unit 2: Grammar</h2><p class="muted">15 grammar skills</p><div class="skills" id="gridGrammar"></div>
     <div class="tile-grid"><button class="tile" data-start="pos"><h3>Parts of Speech</h3><p>Find every word</p></button><button class="tile" data-start="types"><h3>Sentence Types</h3><p>10 questions</p></button><button class="tile" data-start="errors"><h3>Sentence Errors</h3><p>10 questions</p></button><button class="tile" data-go="notes"><h3>Study Notes</h3><p>Review the rules</p></button></div></div>
-  <div class="panel mb-home-tile"><h2>🐦 Unit 3: To Kill a Mockingbird</h2><p class="muted">Beginner-friendly character guides and reading helpers. No spoilers.</p><div class="tile-grid"><button class="tile" data-go="mockingbird"><h3>📘 Open the Study Hub</h3><p>Characters, Maycomb context, vocabulary, themes, and chapter check-ins</p></button></div></div>
+  <div class="panel mb-home-tile"><h2>🐦 Unit 3: To Kill a Mockingbird</h2><p class="muted">Study Chapters 1–10 with separate guides, practice activities, and a mock test.</p>
+    <div class="tile-grid t3-home-grid">
+      <button class="tile" data-go="mockingbird"><h3>📘 Unit 3 Overview</h3><p>Start here and choose a study tool.</p></button>
+      <button class="tile" data-go="tkamrecaps"><h3>📖 Chapter Recaps</h3><p>Review what happens in Chapters 1–10.</p></button>
+      <button class="tile" data-go="tkamcharacters"><h3>👥 Character Center</h3><p>Meet the characters and understand their roles.</p></button>
+      <button class="tile" data-go="tkamquiz"><h3>🎲 Random Quiz</h3><p>Practice 10 shuffled questions.</p></button>
+      <button class="tile" data-go="tkamtimeline"><h3>🧭 Event Timeline</h3><p>See the key events in story order.</p></button>
+      <button class="tile" data-go="tkamthemes"><h3>💡 Symbols &amp; Themes</h3><p>Understand the bigger ideas in the first 10 chapters.</p></button>
+      <button class="tile" data-go="tkamvocab"><h3>🔤 Vocabulary</h3><p>Study important words and meanings.</p></button>
+      <button class="tile" data-go="tkamtest"><h3>📝 Mock Test · 30 Questions</h3><p>Take a randomized practice test.</p></button>
+    </div></div>
   <div class="panel gp-tile3"><h2>Unit 4: Poetry</h2><p class="muted">Poem practice and riddle poems</p>
     <div class="tile-grid"><button class="tile" data-go="poem"><h3>🎭 Poem Helper</h3><p>Paste a poem and recite it line by line</p></button><button class="tile" data-go="riddle"><h3>🧩 Riddle Poems</h3><p>Solve the riddle, get an accuracy score</p></button></div></div>
   <div class="panel oldpanel"><h2>📦 Unit 1: Things Fall Apart <span class="oldtag">Outdated</span></h2><p class="oldnote">⚠️ <b>Outdated.</b> This unit is old, but you can still study it and your progress still counts.</p><p class="muted">24 vocabulary skills</p><div class="skills" id="gridVocab"></div>
@@ -944,88 +1096,63 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 
 <section id="mockingbird" class="hidden">
   <div class="mb-hero panel">
-    <p class="eyebrow">Unit 3 · Beginner reading companion</p>
-    <h2>🐦 To Kill a Mockingbird Study Hub</h2>
-    <p>Meet the characters and understand the world of Maycomb while you read. This guide stays with early-book information and avoids plot twists and endings.</p>
-    <div class="mb-safe"><span>🛡️</span><span><b>Spoiler-free promise</b><br>These notes introduce people, ideas, and historical context. They do not reveal later events or how the story ends.</span></div>
+    <p class="eyebrow">Unit 3 · Chapters 1–10</p>
+    <h2>🐦 To Kill a Mockingbird</h2>
+    <p>Choose a separate study tool below. Everything in this unit focuses on the first ten chapters, with original explanations and practice questions.</p>
+    <div class="mb-safe"><span>🛡️</span><span><b>Chapter limit</b><br>These study tools cover Chapters 1–10 only. They avoid later plot events and endings.</span></div>
   </div>
-  <div class="mb-tabs" role="tablist" aria-label="Study hub topics">
-    <button type="button" role="tab" aria-selected="true" aria-controls="mb-characters" data-mb-tab="characters">👥 Character Guide</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="mb-context" data-mb-tab="context">🏘️ 1930s Maycomb</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="mb-vocab" data-mb-tab="vocab">📚 Key Vocabulary</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="mb-themes" data-mb-tab="themes">💡 Early Themes</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="mb-checkins" data-mb-tab="checkins">📝 Chapter Check-ins</button>
+  <div class="t3-overview-grid">
+    <button class="t3-overview-card" data-go="tkamrecaps"><span>📖</span><b>Chapter Recaps</b><small>Short summaries, key details, and check-ins for each chapter.</small></button>
+    <button class="t3-overview-card" data-go="tkamcharacters"><span>👥</span><b>Character Center</b><small>Who each person is, their relationships, and what to notice.</small></button>
+    <button class="t3-overview-card" data-go="tkamquiz"><span>🎲</span><b>Random Quiz</b><small>Ten questions randomly selected from a larger question bank.</small></button>
+    <button class="t3-overview-card" data-go="tkamtimeline"><span>🧭</span><b>Event Timeline</b><small>Follow the most important events in story order.</small></button>
+    <button class="t3-overview-card" data-go="tkamthemes"><span>💡</span><b>Symbols &amp; Themes</b><small>Explore empathy, courage, the mockingbird, and more.</small></button>
+    <button class="t3-overview-card" data-go="tkamvocab"><span>🔤</span><b>Vocabulary</b><small>Learn and practice selected words from the early chapters.</small></button>
+    <button class="t3-overview-card" data-go="tkamtest"><span>📝</span><b>30-Question Mock Test</b><small>Try a full practice test with randomized questions.</small></button>
   </div>
-  <section class="mb-panel" id="mb-characters" data-mb-panel="characters" role="tabpanel">
-    <div class="mb-section-head"><div><p class="eyebrow">Meet the people</p><h2>Character Guide</h2></div><span class="mb-tag">Early-book introductions</span></div>
-    <p class="muted">Use these as starting points, not as complete descriptions. As you read, notice when your first impressions change.</p>
-    <div class="mb-character-grid">
-      <article class="mb-card"><span class="mb-avatar">🧒</span><h3>Scout Finch</h3><p>The young narrator, whose full name is Jean Louise Finch. She is curious, observant, outspoken, and often tries to make sense of adult rules.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🧑</span><h3>Jem Finch</h3><p>Scout’s older brother. He shares many of her adventures and is beginning to think more seriously about fairness, growing up, and how people behave.</p></article>
-      <article class="mb-card"><span class="mb-avatar">⚖️</span><h3>Atticus Finch</h3><p>Scout and Jem’s father, a lawyer in Maycomb. He is calm and thoughtful, and he encourages his children to consider other people’s points of view.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🏡</span><h3>Calpurnia</h3><p>The Finch family’s longtime housekeeper who helps care for Scout and Jem. She is firm, capable, and an important adult presence in their home.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🪁</span><h3>Dill</h3><p>An imaginative, talkative boy who visits Maycomb during the summer. He becomes friends with Scout and Jem and enjoys inventing stories.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🏠</span><h3>Boo Radley</h3><p>A neighbor who rarely appears outside his home. Much of what Scout and Jem hear about him is neighborhood talk, so notice the difference between rumor and what they actually know.</p></article>
-      <article class="mb-card"><span class="mb-avatar">👤</span><h3>Tom Robinson</h3><p>A Black man who lives in the Maycomb area. His name becomes important as the town’s conversations raise questions about fairness, reputation, and justice.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🏚️</span><h3>Bob Ewell</h3><p>A member of the Ewell family, who live on the edge of town. He is Mayella’s father and is associated with one of Maycomb’s poorest households.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🌼</span><h3>Mayella Ewell</h3><p>Bob Ewell’s daughter. She lives with her family outside the town center. When reading about her, pay attention to how the book presents class and the choices available to people.</p></article>
-      <article class="mb-card"><span class="mb-avatar">🌻</span><h3>Miss Maudie</h3><p>A neighbor of the Finch family. She is friendly and direct, enjoys gardening, and offers Scout a different adult perspective on life in Maycomb.</p></article>
-      <article class="mb-card"><span class="mb-avatar">👒</span><h3>Aunt Alexandra</h3><p>Atticus’s sister. She places importance on family background, manners, and social expectations—ideas that help show what some Maycomb adults value.</p></article>
-    </div>
-  </section>
-  <section class="mb-panel hidden" id="mb-context" data-mb-panel="context" role="tabpanel" hidden>
-    <div class="mb-section-head"><div><p class="eyebrow">The world around the story</p><h2>Maycomb in the 1930s</h2></div><span class="mb-tag">Historical context</span></div>
+  <div class="panel t3-context-panel"><h3>🏘️ A little context before you begin</h3>
     <div class="mb-info-grid">
-      <article class="mb-info"><h3>🌾 A rural Southern town</h3><p>Maycomb is fictional, but it is presented as a small town in Alabama. Neighbors know one another, local reputation matters, and news often travels through everyday conversations.</p></article>
-      <article class="mb-info"><h3>📉 The Great Depression</h3><p>The story is set during the Great Depression, a period when many families across the United States struggled with unemployment, low income, and limited resources. Poverty affects how people live and how the town views them.</p></article>
-      <article class="mb-info"><h3>⚖️ Segregation and Jim Crow</h3><p>In the 1930s, laws and customs across the South enforced racial segregation and unequal treatment. Black residents faced discrimination in public life, education, work, and the justice system.</p></article>
-      <article class="mb-info"><h3>🏷️ Class and family reputation</h3><p>Family names, money, land, and social position can influence how people are treated. Notice when characters make assumptions about someone because of their family or economic situation.</p></article>
-      <article class="mb-info"><h3>⛪ Community and daily life</h3><p>Churches, schools, homes, porches, and the courthouse are important community spaces. They help show how people share information, build relationships, and maintain local traditions.</p></article>
-      <article class="mb-info"><h3>👒 Expectations for children</h3><p>Adults often expect children to follow rules about manners, behavior, and gender. Scout’s point of view lets readers notice the tension between those expectations and a child’s own questions.</p></article>
+      <article class="mb-info"><h3>Maycomb, Alabama</h3><p>The story takes place in a fictional small town in Alabama during the 1930s. Family history, reputation, and community relationships influence daily life.</p></article>
+      <article class="mb-info"><h3>The Great Depression</h3><p>The country is experiencing a period of economic hardship. Different families in Maycomb have very different resources and opportunities.</p></article>
+      <article class="mb-info"><h3>Segregation and unfair treatment</h3><p>The story shows a society shaped by racial segregation and prejudice. Pay attention to how these beliefs affect people and the choices characters make.</p></article>
     </div>
-  </section>
-  <section class="mb-panel hidden" id="mb-vocab" data-mb-panel="vocab" role="tabpanel" hidden>
-    <div class="mb-section-head"><div><p class="eyebrow">Words worth knowing</p><h2>Key Vocabulary</h2></div><span class="mb-tag">Beginner-friendly</span></div>
-    <p class="muted">These useful words help with early reading and discussion. Meanings can depend on the sentence, so use the surrounding context too.</p>
-    <div class="mb-vocab-grid">
-      <div class="mb-word"><b>assuage</b><span>To make a worry, feeling, or problem less intense; to soothe.</span></div>
-      <div class="mb-word"><b>taciturn</b><span>Quiet; someone who does not say much.</span></div>
-      <div class="mb-word"><b>auspicious</b><span>Suggesting that something may go well; favorable.</span></div>
-      <div class="mb-word"><b>benevolent</b><span>Kind and wishing to do good for others.</span></div>
-      <div class="mb-word"><b>malevolent</b><span>Wishing harm or showing ill will.</span></div>
-      <div class="mb-word"><b>eccentric</b><span>Unusual or different from what people expect.</span></div>
-      <div class="mb-word"><b>perplexed</b><span>Confused because something is difficult to understand.</span></div>
-      <div class="mb-word"><b>predilection</b><span>A preference or liking for something.</span></div>
-      <div class="mb-word"><b>vexation</b><span>Annoyance, frustration, or worry.</span></div>
-      <div class="mb-word"><b>entailment</b><span>A legal arrangement that places limits on how property can be inherited or passed on.</span></div>
-      <div class="mb-word"><b>reputation</b><span>The general opinion people have about a person or family.</span></div>
-      <div class="mb-word"><b>prejudice</b><span>An unfair opinion formed about someone without knowing them or considering the facts.</span></div>
-    </div>
-  </section>
-  <section class="mb-panel hidden" id="mb-themes" data-mb-panel="themes" role="tabpanel" hidden>
-    <div class="mb-section-head"><div><p class="eyebrow">Ideas to watch for</p><h2>Early Themes</h2></div><span class="mb-tag">No plot summary</span></div>
-    <div class="mb-info-grid">
-      <article class="mb-info"><h3>👟 Empathy</h3><p>Try to understand a person’s situation before judging them. Ask what you know, what you only assume, and what another person might see differently.</p></article>
-      <article class="mb-info"><h3>⚖️ Fairness and justice</h3><p>Notice how rules are applied and whether everyone receives the same respect and opportunities.</p></article>
-      <article class="mb-info"><h3>🧩 Rumors versus facts</h3><p>Separate what a character has personally witnessed from what they have heard from someone else.</p></article>
-      <article class="mb-info"><h3>🌱 Childhood and growing up</h3><p>Watch how Scout and Jem understand the world, respond to adults, and gradually form their own opinions.</p></article>
-      <article class="mb-info"><h3>🦁 Courage</h3><p>Think about whether courage always looks dramatic. Sometimes it means doing something difficult because it is right.</p></article>
-      <article class="mb-info"><h3>🏘️ Class and belonging</h3><p>Consider how money, family history, and community labels shape the way Maycomb residents see one another.</p></article>
-    </div>
-  </section>
-  <section class="mb-panel hidden" id="mb-checkins" data-mb-panel="checkins" role="tabpanel" hidden>
-    <div class="mb-section-head"><div><p class="eyebrow">Pause and reflect</p><h2>Spoiler-Free Chapter Check-ins</h2></div><span class="mb-tag">Chapters 1–11</span></div>
-    <p class="muted">These are reflection prompts, not plot summaries. Write a few sentences after each reading group. You can skip a prompt if your class has not reached that section yet.</p>
-    <div class="mb-checkin-list">
-      <article class="mb-checkin"><b>Chapter 1</b><div><p>What kind of place does Maycomb seem to be? Which details help you picture the town and understand Scout’s point of view?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch1">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch1" aria-pressed="false">Mark as read</button></div></div></article>
-      <article class="mb-checkin"><b>Chapters 2–3</b><div><p>What do Scout’s early experiences show about the difference between a child’s understanding and adult expectations? Which moment seems confusing or unfair to her?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch2-3">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch2-3" aria-pressed="false">Mark as read</button></div></div></article>
-      <article class="mb-checkin"><b>Chapters 4–5</b><div><p>How do Scout, Jem, and Dill respond to neighborhood stories? Sort one thing they know from something they only guess or hear.</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch4-5">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch4-5" aria-pressed="false">Mark as read</button></div></div></article>
-      <article class="mb-checkin"><b>Chapters 6–8</b><div><p>How do curiosity, fear, and uncertainty affect the children’s choices? What details create a mysterious feeling without proving every rumor?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch6-8">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch6-8" aria-pressed="false">Mark as read</button></div></div></article>
-      <article class="mb-checkin"><b>Chapters 9–11</b><div><p>What lessons about empathy, self-control, or courage are adults trying to teach? Which character’s idea of courage is different from what you expected?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch9-11">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch9-11" aria-pressed="false">Mark as read</button></div></div></article>
-    </div>
-    <div class="mb-checkin-clear"><span class="muted">Check-ins can be changed or removed at any time.</span><button type="button" class="text-link" data-mb-checkin-clear>Clear all check-ins</button></div>
-    <div class="mb-prompt"><b>Quick response frame</b><p>“One thing I noticed was ____. I think it matters because ____. A question I still have is ____.”</p></div>
-  </section>
+  </div>
+</section>
+
+<section id="tkamrecaps" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · Reading guide</p><h2>📖 Chapter Recaps · Chapters 1–10</h2><p>Short, student-friendly summaries written in fresh wording. Open each chapter for its key details and a quick check-in.</p><div class="t3-progressline"><span id="tkamReadCount">0 of 10 reviewed</span><div class="t3-track"><i id="tkamReadBar"></i></div></div></div>
+  <div id="tkamRecapList" class="t3-recap-list"></div>
+</section>
+
+<section id="tkamcharacters" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · People in the story</p><h2>👥 Character Center</h2><p>Learn who the characters are and how they connect to Scout, Jem, and Maycomb through Chapter 10. Use the search box to find someone quickly.</p><input id="tkamCharacterSearch" type="search" class="t3-search" placeholder="Search characters or roles…" aria-label="Search characters"></div>
+  <div id="tkamCharacterGrid" class="mb-character-grid"></div>
+</section>
+
+<section id="tkamquiz" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · Quick practice</p><h2>🎲 Random Chapter Quiz</h2><p>Ten different questions are randomly selected each round from Chapters 1–10. Wrong answers are added to your Mistake Locker.</p><div class="t3-toolbar"><span class="mb-tag">10 questions per round</span><button id="tkamQuizNew" class="gray" type="button">🔀 New random quiz</button></div></div>
+  <div id="tkamQuizContent" class="panel t3-activity-panel" aria-live="polite"></div>
+</section>
+
+<section id="tkamtimeline" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · Story order</p><h2>🧭 Event Timeline</h2><p>Use the chapter labels to remember when major events happen. This timeline stops at Chapter 10.</p><div class="t3-toolbar"><label class="t3-filter-label" for="tkamTimelineFilter">Show</label><select id="tkamTimelineFilter"><option value="all">All chapters</option><option value="1">Chapter 1</option><option value="2">Chapter 2</option><option value="3">Chapter 3</option><option value="4">Chapter 4</option><option value="5">Chapter 5</option><option value="6">Chapter 6</option><option value="7">Chapter 7</option><option value="8">Chapter 8</option><option value="9">Chapter 9</option><option value="10">Chapter 10</option></select></div></div>
+  <div id="tkamTimelineContent" class="t3-timeline"></div>
+</section>
+
+<section id="tkamthemes" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · Reading deeper</p><h2>💡 Symbols &amp; Themes</h2><p>These ideas begin to appear in the first ten chapters. A theme develops across the story, so use these as starting points for your own thinking—not as the only possible interpretation.</p></div>
+  <div id="tkamThemesContent" class="t3-theme-grid"></div>
+</section>
+
+<section id="tkamvocab" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · Word study</p><h2>🔤 Chapters 1–10 Vocabulary</h2><p>Study each word, reveal its meaning, and test yourself with a shuffled mini-quiz. Meanings are written in everyday language.</p><div class="t3-toolbar"><button class="gray" id="tkamVocabShuffle" type="button">🔀 Shuffle words</button><button id="tkamVocabQuizStart" type="button">Practice vocabulary</button></div></div>
+  <div id="tkamVocabContent" class="t3-vocab-grid"></div>
+  <div id="tkamVocabQuiz" class="panel t3-activity-panel hidden" aria-live="polite"></div>
+</section>
+
+<section id="tkamtest" class="hidden">
+  <div class="mb-hero panel"><p class="eyebrow">Unit 3 · Test preparation</p><h2>📝 Mock Test · 30 Questions</h2><p>A full practice test covering Chapters 1–10. Each attempt selects 30 questions and shuffles the answer choices. Your missed answers are saved to the Mistake Locker after submission.</p><div class="t3-toolbar"><span class="mb-tag">30 questions · Chapters 1–10</span><button class="gray" id="tkamTestRestart" type="button">↻ Start a new test</button></div></div>
+  <div id="tkamTestContent" class="panel t3-activity-panel" aria-live="polite"></div>
 </section>
 
 <section id="preview" class="panel hidden">
@@ -1106,6 +1233,8 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   <p><b>Noun:</b> person, place, thing, or idea. <b>Articles:</b> in this class, "the", "a" and "an" are always adjectives.<br><b>Pronoun:</b> stands in for a noun (including her, his, their). <b>Verb:</b> action or state, including helping verbs. <b>Adjective:</b> describes a noun or pronoun. <b>Adverb:</b> describes a verb, adjective, or adverb. <b>Preposition:</b> shows a relationship such as place or time. <b>Conjunction:</b> connects words or clauses.</p>
 </section>
 
+<section id="mistakes" class="panel hidden" aria-live="polite"></section>
+<section id="achievements" class="panel hidden" aria-live="polite"></section>
 <section id="poem" class="panel hidden"></section>
 <section id="riddle" class="panel hidden"></section>
 
@@ -1212,6 +1341,50 @@ function roundKey(e){
 function dayString(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
 const dailyStreak=u=>(u.lastDay===dayString()||u.lastDay===dayString(-1))?u.days:0;
 
+/* Coin boosts: every owned badge adds its listed amount to each coin payout.
+   All bonuses stack, whether or not the badge is currently equipped. */
+const BADGE_COIN_BOOSTS={
+  fire:1,star:1,book:1,owl:2,clover:2,rocket:2,brain:3,dragon:3,
+  gem:4,crown:5,medal:2,comet:3,panda:1,trophy:4,lightning:3,planet:5
+};
+function badgeCoinBoost(u=me()){
+  if(!u)return 0;
+  const owned=u.own||{};
+  return Object.entries(BADGE_COIN_BOOSTS).reduce((sum,[id,boost])=>sum+(owned["b_"+id]?boost:0),0);
+}
+function easternClockParts(now=Date.now()){
+  try{
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(now));
+    const v={};parts.forEach(x=>v[x.type]=x.value);
+    return {weekday:v.weekday,year:+v.year,month:+v.month,day:+v.day,hour:+v.hour,minute:+v.minute};
+  }catch(_){
+    const d=new Date(now);return {weekday:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()],year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),hour:d.getHours(),minute:d.getMinutes()};
+  }
+}
+function isWeekendCoinBoost(now=Date.now()){
+  const t=easternClockParts(now),mins=t.hour*60+t.minute;
+  return (t.weekday==="Fri"&&mins>=20*60)||t.weekday==="Sat"||(t.weekday==="Sun"&&mins<20*60);
+}
+function awardCoins(base,u=me(),options={}){
+  const baseCoins=Math.max(0,Math.floor(Number(base)||0));
+  const weekend=isWeekendCoinBoost(),multiplier=weekend?1.5:1;
+  if(!u||baseCoins<=0)return {base:baseCoins,badgeBonus:0,multiplier,weekendPenalty:0,amount:0};
+  const badgeBonus=badgeCoinBoost(u);
+  const weekendPenalty=weekend?Math.max(0,Math.floor(Number(options.weekendPenalty)||0)):0;
+  const amount=Math.max(0,Math.round((baseCoins+badgeBonus)*multiplier)-weekendPenalty);
+  if(amount>0){u.tk=(u.tk||0)+amount;save();}
+  return {base:baseCoins,badgeBonus,multiplier,weekendPenalty,amount};
+}
+function coinPayoutNote(p){
+  if(!p||!p.amount)return "";
+  const bits=[];if(p.badgeBonus)bits.push("+"+p.badgeBonus+" badge bonus");if(p.multiplier>1)bits.push("weekend ×1.5");if(p.weekendPenalty)bits.push("−"+p.weekendPenalty+" weekend quest adjustment");
+  return bits.length?" ("+bits.join(" · ")+")":"";
+}
+function coinBoostSummary(u=me()){
+  const boost=badgeCoinBoost(u);
+  return `🏅 Owned badge bonus: <b>+${boost} coins per payout</b> · ${isWeekendCoinBoost()?"<b>Weekend 1.5× is active!</b>":"Weekend 1.5×: Friday 8 PM–Sunday 8 PM Eastern"}. Badge bonuses stack, even when unequipped.`;
+}
+
 /* Daily quests roll over at 6:00 PM in the America/New_York time zone. */
 const DAILY_QUESTS={
   answers:{id:"answers",stat:"answers",icon:"📝",name:"Answer 10 practice questions",target:10,reward:15},
@@ -1231,20 +1404,43 @@ const DAILY_QUEST_ROTATION=[
   ["win","answers","duel"],
   ["rounds2","duel","streak"]
 ];
+const WEEKLY_QUESTS={
+  /* Weekly targets are deliberately demanding; coin rewards stay the same. */
+  answers250:{id:"answers250",stat:"answers",icon:"📖",name:"Answer 1,500 practice questions",target:1500,reward:125},
+  correct175:{id:"correct175",stat:"correct",icon:"🎯",name:"Get 1,100 questions correct",target:1100,reward:150},
+  rounds15:{id:"rounds15",stat:"rounds",icon:"🏅",name:"Complete 60 full practice rounds",target:60,reward:175},
+  duels10:{id:"duels10",stat:"duels",icon:"⚔️",name:"Finish 40 study duels",target:40,reward:150},
+  wins6:{id:"wins6",stat:"wins",icon:"🏆",name:"Win 25 study duels",target:25,reward:200},
+  answers300:{id:"answers300",stat:"answers",icon:"📚",name:"Answer 2,000 practice questions",target:2000,reward:200},
+  correct200:{id:"correct200",stat:"correct",icon:"🧠",name:"Get 1,500 questions correct",target:1500,reward:200},
+  rounds20:{id:"rounds20",stat:"rounds",icon:"🔥",name:"Complete 80 full practice rounds",target:80,reward:225},
+  duels14:{id:"duels14",stat:"duels",icon:"⚔️",name:"Finish 60 study duels",target:60,reward:220},
+  wins8:{id:"wins8",stat:"wins",icon:"🥇",name:"Win 35 study duels",target:35,reward:250}
+};
+const WEEKLY_QUEST_ROTATION=[
+  ["answers250","correct175","rounds15"],
+  ["answers300","duels10","wins6"],
+  ["correct200","rounds20","wins8"],
+  ["answers250","rounds20","duels14"]
+];
 function easternQuestDay(now=Date.now()){
-  let year,month,day,hour;
-  try{
-    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(now));
-    const values={};parts.forEach(x=>{values[x.type]=x.value});
-    year=+values.year;month=+values.month;day=+values.day;hour=+values.hour;
-  }catch(_){const d=new Date(now);year=d.getFullYear();month=d.getMonth()+1;day=d.getDate();hour=d.getHours()}
-  const date=new Date(Date.UTC(year,month-1,day-(hour<18?1:0)));
+  const t=easternClockParts(now),date=new Date(Date.UTC(t.year,t.month-1,t.day-(t.hour<18?1:0)));
   const key=[date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-");
   return {key,index:Math.floor(date.getTime()/86400000)};
+}
+function easternQuestWeek(now=Date.now()){
+  const t=easternClockParts(now),date=new Date(Date.UTC(t.year,t.month-1,t.day-(t.hour<18?1:0)));
+  const mondayOffset=(date.getUTCDay()+6)%7;date.setUTCDate(date.getUTCDate()-mondayOffset);
+  const key=[date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-");
+  return {key,index:Math.floor(date.getTime()/(7*86400000))};
 }
 function dailyQuestList(clock=easternQuestDay()){
   const i=((clock.index%DAILY_QUEST_ROTATION.length)+DAILY_QUEST_ROTATION.length)%DAILY_QUEST_ROTATION.length;
   return DAILY_QUEST_ROTATION[i].map(id=>DAILY_QUESTS[id]);
+}
+function weeklyQuestList(clock=easternQuestWeek()){
+  const i=((clock.index%WEEKLY_QUEST_ROTATION.length)+WEEKLY_QUEST_ROTATION.length)%WEEKLY_QUEST_ROTATION.length;
+  return WEEKLY_QUEST_ROTATION[i].map(id=>WEEKLY_QUESTS[id]);
 }
 function ensureDailyQuestState(u=me()){
   if(!u)return null;
@@ -1255,46 +1451,77 @@ function ensureDailyQuestState(u=me()){
   if(!Number.isFinite(+u.dailyQuest.currentStreak))u.dailyQuest.currentStreak=0;
   return u.dailyQuest;
 }
+function ensureWeeklyQuestState(u=me()){
+  if(!u)return null;
+  const week=easternQuestWeek().key;
+  if(!u.weeklyQuest||u.weeklyQuest.week!==week){u.weeklyQuest={week,progress:{},claimed:[]};save();}
+  if(!u.weeklyQuest.progress||typeof u.weeklyQuest.progress!=="object")u.weeklyQuest.progress={};
+  if(!Array.isArray(u.weeklyQuest.claimed))u.weeklyQuest.claimed=[];
+  return u.weeklyQuest;
+}
 function checkDailyQuestRewards(u,state){
-  const just=[];
+  const just=[];let total=0;
   dailyQuestList().forEach(q=>{
     const progress=Number(state.progress[q.stat])||0;
     if(progress>=q.target&&!state.claimed.includes(q.id)){
-      state.claimed.push(q.id);u.tk=(u.tk||0)+q.reward;just.push(q);
+      state.claimed.push(q.id);const payout=awardCoins(q.reward,u);total+=payout.amount;just.push(q);
     }
   });
-  if(just.length&&window.xtoast){
-    const total=just.reduce((sum,q)=>sum+q.reward,0);
-    window.xtoast(`✅ Daily quest complete! +${total} 🪙`);
-  }
+  if(just.length&&window.xtoast)window.xtoast(`✅ Daily quest complete! +${total} 🪙`);
+}
+function checkWeeklyQuestRewards(u,state){
+  const just=[];let total=0;
+  weeklyQuestList().forEach(q=>{
+    const progress=Number(state.progress[q.stat])||0;
+    if(progress>=q.target&&!state.claimed.includes(q.id)){
+      state.claimed.push(q.id);const payout=awardCoins(q.reward,u,{weekendPenalty:50});total+=payout.amount;just.push(q);
+    }
+  });
+  if(just.length&&window.xtoast)window.xtoast(`🏆 Weekly challenge complete! +${total} 🪙`);
 }
 function recordDailyQuestion(correct){
-  const u=me(),state=ensureDailyQuestState(u);if(!state)return;
+  const u=me(),state=ensureDailyQuestState(u),week=ensureWeeklyQuestState(u);if(!state||!week)return;
   state.progress.answers=(Number(state.progress.answers)||0)+1;
+  week.progress.answers=(Number(week.progress.answers)||0)+1;
   if(correct){
     state.progress.correct=(Number(state.progress.correct)||0)+1;
+    week.progress.correct=(Number(week.progress.correct)||0)+1;
     state.currentStreak++;
     state.progress.streak=Math.max(Number(state.progress.streak)||0,state.currentStreak);
   }else state.currentStreak=0;
-  checkDailyQuestRewards(u,state);save();
-  if(u.page==="home")drawDailyQuestPanel();
+  checkDailyQuestRewards(u,state);checkWeeklyQuestRewards(u,week);save();
+  if(u.page==="home"){drawDailyQuestPanel();drawWeeklyQuestPanel();}
 }
 function recordDailyQuestEvent(stat){
-  const u=me(),state=ensureDailyQuestState(u);if(!state)return;
+  const u=me(),state=ensureDailyQuestState(u),week=ensureWeeklyQuestState(u);if(!state||!week)return;
   state.progress[stat]=(Number(state.progress[stat])||0)+1;
-  checkDailyQuestRewards(u,state);save();
-  if(u.page==="home")drawDailyQuestPanel();
+  week.progress[stat]=(Number(week.progress[stat])||0)+1;
+  checkDailyQuestRewards(u,state);checkWeeklyQuestRewards(u,week);save();
+  if(u.page==="home"){drawDailyQuestPanel();drawWeeklyQuestPanel();}
 }
 window.recordDailyQuestEvent=recordDailyQuestEvent;
 function drawDailyQuestPanel(){
   const panel=$("dailyQuestPanel"),u=me();if(!panel||!u)return;
   const state=ensureDailyQuestState(u),items=dailyQuestList();
-  panel.innerHTML=`<div class="dq-head"><div><p class="eyebrow">Daily rewards</p><h2>🎯 Daily Quests</h2><p class="muted">Complete these tasks to earn bonus coins. New quests arrive every day at <b>6:00 PM Eastern</b>.</p></div><div class="dq-clock">🪙 <b>${Math.max(0,(u.tk||0)-(u.sp||0))}</b><small>coin balance</small></div></div><div class="dq-list">${items.map(q=>{
+  panel.innerHTML=`<div class="dq-head"><div><p class="eyebrow">Daily rewards</p><h2>🎯 Daily Quests</h2><p class="muted">Complete these tasks to earn bonus coins. New quests arrive every day at <b>6:00 PM Eastern</b>.</p><p class="dq-boost">${coinBoostSummary(u)}</p></div><div class="dq-clock">🪙 <b>${Math.max(0,(u.tk||0)-(u.sp||0))}</b><small>coin balance</small></div></div><div class="dq-list">${items.map(q=>{
     const done=Math.min(q.target,Number(state.progress[q.stat])||0),pct=Math.round(done/q.target*100),claimed=state.claimed.includes(q.id);
     return `<article class="dq-item ${claimed?"is-done":""}"><span class="dq-icon">${q.icon}</span><div class="dq-content"><b>${q.name}</b><div class="dq-track"><i style="width:${pct}%"></i></div><div class="dq-detail"><span>${done}/${q.target} completed</span><span>${claimed?"✓ Reward claimed":"+"+q.reward+" 🪙"}</span></div></div></article>`;
   }).join("")}</div>`;
 }
-setInterval(()=>{if(me()&&me().page==="home"&&me().dailyQuest?.day!==easternQuestDay().key)drawDailyQuestPanel()},20000);
+function drawWeeklyQuestPanel(){
+  const panel=$("weeklyQuestPanel"),u=me();if(!panel||!u)return;
+  const state=ensureWeeklyQuestState(u),items=weeklyQuestList();
+  const doneCount=items.filter(q=>state.claimed.includes(q.id)).length;
+  panel.innerHTML=`<div class="dq-head"><div><p class="eyebrow">High-difficulty challenges</p><h2>🏆 Weekly Quests</h2><p class="muted">These tougher goals take sustained practice. New challenges arrive every <b>Monday at 6:00 PM Eastern</b>. Weekly quest rewards claimed Friday 8 PM–Sunday 8 PM Eastern are reduced by <b>50 coins</b>.</p><p class="dq-boost">${coinBoostSummary(u)}</p></div><div class="dq-clock">${doneCount}/${items.length}<small>quests claimed</small></div></div><div class="weekly-quest-list">${items.map(q=>{
+    const done=Math.min(q.target,Number(state.progress[q.stat])||0),pct=Math.round(done/q.target*100),claimed=state.claimed.includes(q.id);
+    return `<article class="dq-item weekly-dq-item ${claimed?"is-done":""}"><span class="dq-icon">${q.icon}</span><div class="dq-content"><b>${q.name}</b><div class="dq-track"><i style="width:${pct}%"></i></div><div class="dq-detail"><span>${done.toLocaleString()}/${q.target.toLocaleString()} completed</span><span>${claimed?"✓ Reward claimed":"+"+q.reward+" 🪙"}</span></div></div></article>`;
+  }).join("")}</div>`;
+}
+setInterval(()=>{
+  if(!me()||me().page!=="home")return;
+  if(me().dailyQuest?.day!==easternQuestDay().key)drawDailyQuestPanel();
+  if(me().weeklyQuest?.week!==easternQuestWeek().key)drawWeeklyQuestPanel();
+},20000);
 
 function showStats(){
   const u=me();$("stats").classList.toggle("hidden",!u);$("stats").innerHTML="";
@@ -1309,31 +1536,207 @@ function skillList(){
   return {gridVocab:vocabulary.map(v=>["w:"+v[0],v[0]]),
     gridGrammar:[...Object.entries(TAGS).map(([k,v])=>["pos:"+k,v]),...["Simple","Compound","Complex","Compound-Complex"].map(x=>["types:"+x,x+" sentence"]),...["Fragment","Run-on","Comma Splice","Correct Sentence"].map(x=>["errors:"+x,x])]};
 }
+function validSkillKeys(){
+  return new Set(Object.values(skillList()).flat().map(item=>item[0]));
+}
+function cleanSkillMap(source){
+  const clean=Object.create(null),valid=validSkillKeys();
+  if(source&&typeof source==="object"){
+    valid.forEach(key=>{
+      const raw=Object.prototype.hasOwnProperty.call(source,key)?Number(source[key]):0;
+      clean[key]=Number.isInteger(raw)&&raw>=0&&raw<=4?raw:0;
+    });
+  }else valid.forEach(key=>clean[key]=0);
+  return clean;
+}
 function drawCourse(){
-  const skills=me().skills||(me().skills={});let have=0,all=0;
+  const u=me();if(!u)return;
+  /* Always give this account its own clean map. This prevents a shared/stale
+     object reference from making one skill update every other skill. */
+  const skills=cleanSkillMap(u.skills);u.skills=skills;let have=0,all=0;
   Object.entries(skillList()).forEach(([grid,list])=>{
     $(grid).innerHTML="";
     list.forEach(([key,label])=>{
-      const l=skills[key]||0;have+=l;all+=4;
+      const l=skills[key];have+=l;all+=4;
       const sq=el("span","skill l"+l);sq.title=`${label}: ${LEVELS[l]}`;sq.setAttribute("aria-label",sq.title);$(grid).appendChild(sq);
     });
   });
   const pct=Math.round(have/all*100);$("ring").style.setProperty("--p",pct);$("ringText").textContent=pct+"%";
 }
 function level(key,right,hinted){
-  const u=me(),skills=u.skills||(u.skills={}),l=skills[key]||0;
+  const u=me();if(!u)return;
+  const skills=cleanSkillMap(u.skills);
+  /* Ignore unexpected keys rather than writing a shared/fallback value. */
+  if(!Object.prototype.hasOwnProperty.call(skills,key))return;
+  const l=skills[key];
   skills[key]=!right?Math.max(1,l-1):hinted?Math.max(1,l):Math.min(4,Math.max(1,l)+1);
+  u.skills=skills;
 }
 function countAnswer(right,key,hinted){
   const u=me();level(key,right,hinted);u.recent=[...(u.recent||[]),right].slice(-5);u.run=right?u.run+1:0;u.bestRun=Math.max(u.bestRun,u.run);
+  const achievementState=ensureAchievementStats(u);achievementState.answers++;achievementState.bestStreak=Math.max(Number(achievementState.bestStreak)||0,Number(u.bestRun)||0);evaluateAchievements(false);
   const d=dayString();if(!u.daily||u.daily.d!==d)u.daily={d,n:0};u.daily.n++;
   recordDailyQuestion(!!right);
   const g=cfg().goal;if(g&&u.daily.n===g&&window.xtoast)xtoast("🎯 Daily goal reached! "+g+" questions done today",4000);
   save();showStats();drawCourse();
 }
 
+/* ---------- MISTAKE LOCKER: saved on the account and included in cloud sync ---------- */
+const MISTAKE_LIMIT=300;
+const mlText=v=>String(v??"").trim().slice(0,1800);
+const mlNorm=v=>String(v??"").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/'/g,"").replace(/\s+/g," ").trim();
+function mlHash(v){let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return (h>>>0).toString(36)}
+function addMistake(data={}){
+  const u=me();if(!u)return null;
+  if(!Array.isArray(u.mistakes))u.mistakes=[];
+  const source=mlText(data.source||"Practice"),category=mlText(data.category||"General"),question=mlText(data.question),answer=mlText(data.answer);
+  if(!question||!answer)return null;
+  const key=String(data.key||[source,category,mlNorm(question),mlNorm(answer)].join("|"));
+  const id="ml-"+mlHash(key),now=Date.now();
+  let item=u.mistakes.find(x=>x&& (x.id===id||x.key===key));
+  const choices=Array.isArray(data.choices)?[...new Set(data.choices.map(mlText).filter(Boolean))].slice(0,8):[];
+  const aliases=Array.isArray(data.aliases)?[...new Set(data.aliases.map(mlText).filter(Boolean))].slice(0,8):[];
+  if(item){
+    item.wrongCount=(Number(item.wrongCount)||0)+1;item.lastWrong=now;item.t=now;item.lastAnswer=mlText(data.userAnswer||"(no answer)");
+    item.mastered=false;item.correctStreak=0;
+    if(choices.length)item.choices=choices;if(aliases.length)item.aliases=aliases;
+  }else{
+    item={id,key,source,category,question,answer,userAnswer:mlText(data.userAnswer||"(no answer)"),lastAnswer:mlText(data.userAnswer||"(no answer)"),
+      context:mlText(data.context||""),kind:mlText(data.kind||"text"),choices,aliases,wrongCount:1,practiceAttempts:0,practiceCorrect:0,practiceWrong:0,correctStreak:0,mastered:false,firstWrong:now,lastWrong:now,lastPracticed:0,t:now};
+    u.mistakes.push(item);
+  }
+  u.mistakes.sort((a,b)=>(Number(b.lastWrong)||0)-(Number(a.lastWrong)||0));
+  if(u.mistakes.length>MISTAKE_LIMIT)u.mistakes=u.mistakes.slice(0,MISTAKE_LIMIT);
+  save();if(u.page==="mistakes")drawMistakes();
+  return item;
+}
+window.addMistake=addMistake;
+
+let mistakeFilter="needs",mistakeQuery="",mistakeActiveId=null,mistakeSelected="",mistakeFeedback=null;
+function mlEscape(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mlLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const row=[i];for(let j=1;j<=n;j++)row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=row}return prev[n]}
+function mlMatches(guess,item){
+  const g=mlNorm(guess);if(!g)return false;
+  const targets=[item.answer,...(Array.isArray(item.aliases)?item.aliases:[])].map(mlNorm).filter(Boolean);
+  if(targets.includes(g))return true;
+  return targets.some(t=>t.length>=9&&Math.round((1-mlLev(g,t)/Math.max(g.length,t.length))*100)>=92);
+}
+function mlDate(t){try{return new Date(Number(t)||Date.now()).toLocaleDateString()}catch(_){return ""}}
+function drawMistakes(){
+  const box=$("mistakes"),u=me();if(!box||!u)return;
+  const all=(Array.isArray(u.mistakes)?u.mistakes:[]).filter(x=>x&&x.question&&x.answer);
+  const needs=all.filter(x=>!x.mastered).length,mastered=all.length-needs;
+  const active=all.find(x=>x.id===mistakeActiveId);
+  if(active){
+    const choices=Array.isArray(active.choices)?active.choices:[];
+    const feedback=mistakeFeedback&&mistakeFeedback.id===active.id?mistakeFeedback:null;
+    box.innerHTML=`<div class="mistake-page-head"><div><p class="eyebrow">🧠 Mistake Locker</p><h2>Practice this mistake</h2><p class="muted">Get it right twice in a row here to mark it mastered automatically.</p></div><button class="gray" data-ml="back">← Back to locker</button></div>
+      <article class="mistake-challenge"><div class="mistake-meta"><span class="mistake-tag">${mlEscape(active.category)}</span><span>${mlEscape(active.source)}</span>${active.context?`<span>· ${mlEscape(active.context)}</span>`:""}</div>
+      <h3>${mlEscape(active.question)}</h3>
+      ${choices.length>=2?`<div class="mistake-choices">${choices.map(c=>`<button class="mistake-choice ${mistakeSelected===c?"selected":""}" data-ml-choice="${mlEscape(c)}">${mlEscape(c)}</button>`).join("")}</div>`:`<label for="mlTyped"><b>Your answer</b></label>${active.answer.length>90?`<textarea id="mlTyped" rows="4" placeholder="Type your answer..." spellcheck="false">${mlEscape(mistakeSelected)}</textarea>`:`<input id="mlTyped" placeholder="Type your answer..." autocomplete="off" value="${mlEscape(mistakeSelected)}">`}`}
+      <div class="mistake-actions"><button data-ml="check">Check answer</button><button class="gray" data-ml="back">Back to locker</button></div>
+      ${feedback?`<div class="mistake-feedback ${feedback.ok?"":"bad"}"><b>${feedback.ok?"✅ Correct!":"↻ Not quite yet."}</b><p>${feedback.ok?(active.mastered?"This mistake is now mastered!":"One more correct retry in a row to master it."):"Correct answer: "+mlEscape(active.answer)}</p></div>`:""}
+      <p class="muted">Original misses: ${Number(active.wrongCount)||1} · Locker retries: ${Number(active.practiceCorrect)||0} correct / ${Number(active.practiceWrong)||0} missed</p>
+      </article>`;
+    return;
+  }
+  const filtered=all.filter(x=>mistakeFilter==="all"||(mistakeFilter==="mastered"?x.mastered:!x.mastered)).filter(x=>{
+    if(!mistakeQuery)return true;const hay=[x.question,x.answer,x.source,x.category,x.context].join(" ").toLowerCase();return hay.includes(mistakeQuery.toLowerCase())
+  }).sort((a,b)=>(Number(b.lastWrong)||0)-(Number(a.lastWrong)||0));
+  box.innerHTML=`<div class="mistake-page-head"><div><p class="eyebrow">STUDY SMARTER</p><h2>🧠 Mistake Locker</h2><p class="muted">Every question or poem line you miss gets saved here. Practice it again until it sticks.</p></div><div class="mistake-kpi"><b>${all.length}</b><span>Saved mistakes</span></div></div>
+    <div class="mistake-kpis"><div class="mistake-kpi"><b>${needs}</b><span>Need practice</span></div><div class="mistake-kpi"><b>${mastered}</b><span>Mastered</span></div><div class="mistake-kpi"><b>${all.reduce((n,x)=>n+(Number(x.practiceCorrect)||0),0)}</b><span>Correct retries</span></div></div>
+    <p class="muted">Mistakes are saved to your account and sync with your other signed-in devices.</p>
+    <div class="mistake-tabs"><button class="${mistakeFilter==="needs"?"on":""}" data-ml-filter="needs">Needs practice (${needs})</button><button class="${mistakeFilter==="all"?"on":""}" data-ml-filter="all">All (${all.length})</button><button class="${mistakeFilter==="mastered"?"on":""}" data-ml-filter="mastered">Mastered (${mastered})</button></div>
+    <div class="mistake-page-head"><input id="mistakeSearch" type="search" placeholder="Search questions, poems, or answers…" value="${mlEscape(mistakeQuery)}">${all.length?'<button class="gray" data-ml="clear">Clear locker</button>':""}</div>
+    ${!all.length?`<div class="mistake-empty"><h3>Nothing in your locker yet!</h3><p>When you miss a practice question, bot-duel question, poem line, or riddle, it will show up here automatically.</p><button data-go="home">Back to studying</button></div>`:filtered.length?`<div class="mistake-list">${filtered.map(x=>`<article class="mistake-card ${x.mastered?"mastered":""}" data-ml-card="${mlEscape(x.id)}">
+      <div class="mistake-meta"><span class="mistake-tag">${mlEscape(x.category||"General")}</span><span>${mlEscape(x.source||"Practice")}</span><span>· ${Number(x.wrongCount)||1} miss${(Number(x.wrongCount)||1)===1?"":"es"}</span><span>· ${mlDate(x.lastWrong)}</span>${x.mastered?'<span class="mistake-tag">✓ Mastered</span>':""}</div>
+      <h3>${mlEscape(x.question)}</h3>${x.context?`<p class="muted">${mlEscape(x.context)}</p>`:""}${x.lastAnswer?`<p class="muted">Your last answer: ${mlEscape(x.lastAnswer)}</p>`:""}
+      <details><summary>Reveal correct answer</summary><div class="mistake-answer">${mlEscape(x.answer)}</div></details>
+      <div class="mistake-actions"><button data-ml-practice="${mlEscape(x.id)}">↻ Practice</button><button class="gray" data-ml-master="${mlEscape(x.id)}">${x.mastered?"Move to needs practice":"✓ Mark mastered"}</button><button class="gray" data-ml-remove="${mlEscape(x.id)}">Remove</button></div>
+    </article>`).join("")}</div>`:`<div class="mistake-empty">No mistakes match that search.</div>`}`;
+}
+const mistakeBox=$("mistakes");
+if(mistakeBox){
+  mistakeBox.addEventListener("input",e=>{if(e.target.id==="mistakeSearch"){mistakeQuery=e.target.value;mistakeBox.querySelectorAll("[data-ml-card]").forEach(card=>{card.classList.toggle("hidden",!card.textContent.toLowerCase().includes(mistakeQuery.toLowerCase()))})}});
+  mistakeBox.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.mlFilter){mistakeFilter=b.dataset.mlFilter;mistakeActiveId=null;mistakeFeedback=null;drawMistakes();return}
+    if(b.dataset.mlPractice){mistakeActiveId=b.dataset.mlPractice;mistakeSelected="";mistakeFeedback=null;drawMistakes();return}
+    if(b.dataset.mlChoice!==undefined){mistakeSelected=b.dataset.mlChoice;drawMistakes();return}
+    if(b.dataset.mlMaster){const x=(me().mistakes||[]).find(v=>v.id===b.dataset.mlMaster);if(!x)return;x.mastered=!x.mastered;x.correctStreak=x.mastered?Math.max(2,Number(x.correctStreak)||0):0;x.masteredAt=x.mastered?Date.now():0;save();evaluateAchievements(true);drawMistakes();return}
+    if(b.dataset.mlRemove){if(!confirm("Remove this mistake from your locker?"))return;me().mistakes=(me().mistakes||[]).filter(x=>x.id!==b.dataset.mlRemove);save();drawMistakes();return}
+    if(b.dataset.ml==="back"){mistakeActiveId=null;mistakeSelected="";mistakeFeedback=null;drawMistakes();return}
+    if(b.dataset.ml==="clear"){if(!confirm("Clear every saved mistake from your locker? This cannot be undone."))return;me().mistakes=[];mistakeActiveId=null;mistakeFeedback=null;save();drawMistakes();return}
+    if(b.dataset.ml==="check"){
+      const x=(me().mistakes||[]).find(v=>v.id===mistakeActiveId);if(!x)return;
+      const guess=(Array.isArray(x.choices)&&x.choices.length>=2)?mistakeSelected:($("mlTyped")?$("mlTyped").value.trim():"");if(!guess)return;
+      const ok=mlMatches(guess,x);x.practiceAttempts=(Number(x.practiceAttempts)||0)+1;x.lastPracticed=Date.now();
+      if(ok){x.practiceCorrect=(Number(x.practiceCorrect)||0)+1;x.correctStreak=(Number(x.correctStreak)||0)+1;if(x.correctStreak>=2){x.mastered=true;x.masteredAt=Date.now()}}
+      else{x.practiceWrong=(Number(x.practiceWrong)||0)+1;x.correctStreak=0;x.mastered=false;x.lastPracticeWrong=mlText(guess)}
+      mistakeFeedback={id:x.id,ok};mistakeSelected="";save();evaluateAchievements(true);drawMistakes();return;
+    }
+  });
+}
+
+/* ---------- ACHIEVEMENT COLLECTION ---------- */
+const ACHIEVEMENTS=[
+  {id:"first-answer",icon:"🌱",name:"First Steps",desc:"Answer your first practice question.",metric:"answers",goal:1,group:"Practice",rarity:"Common"},
+  {id:"practice-25",icon:"📘",name:"Getting Started",desc:"Answer 25 practice questions.",metric:"answers",goal:25,group:"Practice",rarity:"Common"},
+  {id:"practice-100",icon:"📚",name:"Bookworm",desc:"Answer 100 practice questions.",metric:"answers",goal:100,group:"Practice",rarity:"Uncommon"},
+  {id:"practice-500",icon:"🧠",name:"Study Machine",desc:"Answer 500 practice questions.",metric:"answers",goal:500,group:"Practice",rarity:"Rare"},
+  {id:"streak-5",icon:"🔥",name:"On a Roll",desc:"Get 5 correct answers in a row.",metric:"bestStreak",goal:5,group:"Practice",rarity:"Uncommon"},
+  {id:"streak-15",icon:"⚡",name:"Unstoppable",desc:"Get 15 correct answers in a row.",metric:"bestStreak",goal:15,group:"Practice",rarity:"Epic"},
+  {id:"round-first",icon:"📝",name:"Round One",desc:"Finish your first full practice round.",metric:"rounds",goal:1,group:"Practice",rarity:"Common"},
+  {id:"perfect-round",icon:"💯",name:"Perfect Score",desc:"Get every question right in a full practice round.",metric:"perfectRounds",goal:1,group:"Practice",rarity:"Rare"},
+  {id:"mistake-10",icon:"🔐",name:"Mistake Master",desc:"Master 10 saved mistakes in your Mistake Locker.",metric:"masteredMistakes",goal:10,group:"Mastery",rarity:"Rare"},
+  {id:"poem-10",icon:"🎭",name:"Poetry in Motion",desc:"Practice 10 poem lines.",metric:"poemLines",goal:10,group:"Poetry",rarity:"Uncommon"},
+  {id:"riddle-5",icon:"🧩",name:"Riddle Solver",desc:"Solve 5 Riddle Poems.",metric:"riddlesSolved",goal:5,group:"Poetry",rarity:"Uncommon"},
+  {id:"riddle-25",icon:"🕵️",name:"Riddle Expert",desc:"Solve 25 Riddle Poems.",metric:"riddlesSolved",goal:25,group:"Poetry",rarity:"Epic"},
+  {id:"duel-first",icon:"⚔️",name:"First Victory",desc:"Win your first study duel.",metric:"duelWins",goal:1,group:"Duels",rarity:"Uncommon"},
+  {id:"duel-10",icon:"🏆",name:"Duel Champion",desc:"Win 10 study duels.",metric:"duelWins",goal:10,group:"Duels",rarity:"Epic"},
+  {id:"bot-master",icon:"🥋",name:"Master Challenger",desc:"Defeat the Master bot.",metric:"highestBotLevel",goal:4,group:"Duels",rarity:"Rare"},
+  {id:"bot-legend",icon:"👑",name:"Legend Slayer",desc:"Defeat the Legend bot.",metric:"highestBotLevel",goal:6,group:"Duels",rarity:"Legendary"}
+];
+function ensureAchievementStats(u=me()){
+  if(!u)return{};if(!u.achievementStats||typeof u.achievementStats!=="object"||Array.isArray(u.achievementStats))u.achievementStats={};
+  for(const k of ["answers","rounds","perfectRounds","duels","duelWins","botWins","highestBotLevel","riddlesSolved","poemLines","bestStreak"])if(!Number.isFinite(Number(u.achievementStats[k])))u.achievementStats[k]=0;
+  if(!Array.isArray(u.achievements))u.achievements=[];return u.achievementStats;
+}
+function achievementProgress(u,a){
+  const st=ensureAchievementStats(u);
+  if(a.metric==="masteredMistakes")return(Array.isArray(u.mistakes)?u.mistakes:[]).filter(x=>x&&x.mastered).length;
+  if(a.metric==="rounds")return Math.max(Number(st.rounds)||0,Array.isArray(u.history)?u.history.length:0);
+  if(a.metric==="bestStreak")return Math.max(Number(st.bestStreak)||0,Number(u.bestRun)||0);
+  if(a.metric==="riddlesSolved")return Math.max(Number(st.riddlesSolved)||0,Number(u.rstat?.solved)||0);
+  return Math.max(0,Number(st[a.metric])||0);
+}
+function evaluateAchievements(showToasts=true){
+  const u=me();if(!u)return[];ensureAchievementStats(u);const earned=[];
+  for(const a of ACHIEVEMENTS){if(!u.achievements.includes(a.id)&&achievementProgress(u,a)>=a.goal){u.achievements.push(a.id);earned.push(a)}}
+  if(earned.length){save();if(showToasts&&window.xtoast)earned.forEach(a=>window.xtoast(`${a.icon} Achievement unlocked: ${a.name}`,4200));}
+  return earned;
+}
+function trackAchievement(metric,amount=1){
+  const u=me();if(!u)return;const st=ensureAchievementStats(u);const n=Math.max(0,Number(amount)||0);
+  if(metric==="highestBotLevel"||metric==="bestStreak")st[metric]=Math.max(Number(st[metric])||0,n);else st[metric]=(Number(st[metric])||0)+n;
+  evaluateAchievements(true);if(u.page==="achievements")drawAchievements();
+}
+window.trackAchievementEvent=trackAchievement;
+let achievementFilter="All";
+function drawAchievements(){
+  const box=$("achievements"),u=me();if(!box||!u)return;ensureAchievementStats(u);evaluateAchievements(false);
+  const unlocked=new Set(u.achievements),done=ACHIEVEMENTS.filter(a=>unlocked.has(a.id)).length,total=ACHIEVEMENTS.length;
+  const groups=["All",...new Set(ACHIEVEMENTS.map(a=>a.group))];
+  const shown=ACHIEVEMENTS.filter(a=>achievementFilter==="All"||a.group===achievementFilter).sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))||a.group.localeCompare(b.group));
+  box.innerHTML=`<div class="achievement-page-head"><div><p class="eyebrow">YOUR TROPHY CASE</p><h2>🏅 Achievement Collection</h2><p class="muted">Keep learning, practicing, solving poem riddles, and challenging bots to collect them all.</p></div><div class="achievement-total"><b>${done}/${total}</b><span>unlocked</span></div></div>
+  <div class="achievement-overall"><div class="achievement-overall-top"><b>Collection progress</b><span>${Math.round(done/total*100)}%</span></div><div class="achievement-bar"><i style="width:${done/total*100}%"></i></div></div>
+  <div class="achievement-filters">${groups.map(g=>`<button type="button" class="${achievementFilter===g?"on":""}" data-ach-filter="${g}">${g}</button>`).join("")}</div>
+  <div class="achievement-grid">${shown.map(a=>{const value=achievementProgress(u,a),yes=unlocked.has(a.id),pct=Math.min(100,Math.round(value/a.goal*100));return`<article class="achievement-card ${yes?"unlocked":"locked"}"><div class="achievement-card-top"><span class="achievement-icon">${yes?a.icon:"🔒"}</span><span class="achievement-rarity ${yes?"earned":""}">${yes?"UNLOCKED":a.rarity.toUpperCase()}</span></div><h3>${a.name}</h3><p>${a.desc}</p><div class="achievement-progress"><div class="achievement-bar"><i style="width:${pct}%"></i></div><small>${yes?"Collected":`${Math.min(value,a.goal).toLocaleString()} / ${a.goal.toLocaleString()}`}</small></div>${yes?`<span class="achievement-stamp">✓ Added to collection</span>`:""}</article>`}).join("")}</div>`;
+}
+$("achievements").addEventListener("click",e=>{const b=e.target.closest("[data-ach-filter]");if(!b)return;achievementFilter=b.dataset.achFilter;drawAchievements()});
+
 /* ---------- NAVIGATION ---------- */
-const PAGES=["login","home","mockingbird","preview","progress","reviews","profile","admin","cards","notes","round","board","credits","settings","poem","riddle","shop"];
+const PAGES=["login","home","mockingbird","tkamrecaps","tkamcharacters","tkamquiz","tkamtimeline","tkamthemes","tkamvocab","tkamtest","preview","progress","mistakes","achievements","reviews","profile","admin","cards","notes","round","board","credits","settings","poem","riddle","shop"];
 let timer=null;
 function show(page){
   if(!me()&&page!=="reviews")page="login";
@@ -1343,7 +1746,9 @@ function show(page){
   if(me()){me().page=page;save();}
   document.body.classList.toggle("out",!me());document.body.classList.remove("drawer");
   if(me())drawCourse();
-  if(page==="home")drawDailyQuestPanel();
+  if(page==="home"){drawDailyQuestPanel();drawWeeklyQuestPanel();}
+  if(page==="mistakes")drawMistakes();
+  if(page==="achievements")drawAchievements();
   document.querySelectorAll(".item").forEach(b=>b.classList.toggle("active",b.dataset.go===page||(page==="round"&&b.dataset.start===me().active)));
   if(page==="cards")startCards();
   if(page==="board")drawBoard();
@@ -1388,13 +1793,14 @@ async function scramble(password,salt){
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},key,256));
 }
-const blank=()=>({skills:{},recent:[],days:0,lastDay:"",run:0,bestRun:0,seen:{},totals:{},best:{},wordQueue:[],rounds:{},history:[],scoreReviews:[],cards:null,page:"home"});
+const blank=()=>({skills:{},recent:[],days:0,lastDay:"",run:0,bestRun:0,seen:{},totals:{},best:{},wordQueue:[],rounds:{},history:[],scoreReviews:[],mistakes:[],achievements:[],achievementStats:{answers:0,rounds:0,perfectRounds:0,duels:0,duelWins:0,botWins:0,highestBotLevel:0,riddlesSolved:0,poemLines:0},cards:null,page:"home"});
 function ensureAccountShape(u){
   if(!u||typeof u!=="object")return;
   const d=blank();
   for(const [k,v] of Object.entries(d))if(u[k]===undefined||u[k]===null)u[k]=JSON.parse(JSON.stringify(v));
-  for(const k of ["skills","seen","totals","best","rounds"])if(!u[k]||typeof u[k]!=="object"||Array.isArray(u[k]))u[k]={};
-  for(const k of ["recent","wordQueue","history","scoreReviews"])if(!Array.isArray(u[k]))u[k]=[];
+  for(const k of ["skills","seen","totals","best","rounds","achievementStats"])if(!u[k]||typeof u[k]!=="object"||Array.isArray(u[k]))u[k]={};
+  for(const k of ["recent","wordQueue","history","scoreReviews","mistakes","achievements"])if(!Array.isArray(u[k]))u[k]=[];
+  for(const k of ["answers","rounds","perfectRounds","duels","duelWins","botWins","highestBotLevel","riddlesSolved","poemLines"])if(!Number.isFinite(Number(u.achievementStats[k])))u.achievementStats[k]=0;
 }
 Object.values(db.users||{}).forEach(u=>{if(u){delete u.blk;ensureAccountShape(u)}});
 if(db.guest){delete db.guest.blk;ensureAccountShape(db.guest)}
@@ -1931,10 +2337,18 @@ function nextButton(auto){
   return next;
 }
 /* only the first try counts for score, streak and mastery */
-function firstTry(right,key){
+function firstTry(right,key,userAnswer){
   const q=round.q;
   if(q.first!==undefined)return;
   q.first=right;if(right)round.score++;
+  if(!right){
+    const cat=round.cat;let question=q.text||"",answer=q.answer||"",choices=Array.isArray(q.options)?q.options:[],attempted=String(userAnswer??"");
+    if(cat==="pos"){
+      question=`Select every ${String(q.answer).toLowerCase()} in this sentence: “${q.tokens.map(t=>t.w).join(" ") }”`;
+      answer=q.tokens.filter(t=>t.g===q.tag).map(t=>t.w).join(", ");choices=[];
+    }
+    addMistake({source:CATS[cat]?.[0]||"Practice",category:cat==="vocab"||cat==="fill"?"Vocabulary":"Grammar",question,answer,userAnswer:attempted,choices,kind:choices.length?"choice":"text",key:`round:${cat}:${mlNorm(question)}:${mlNorm(answer)}`});
+  }
   countAnswer(right,key,!!q.hints);
 }
 function resolve(){if(round.i+1===round.total)round.time=seconds();save();}
@@ -1972,7 +2386,7 @@ function drawQuestion(){
   });
   check.onclick=()=>{
     const pick=chosen.textContent,right=pick===q.answer;
-    firstTry(right,key);bar.redraw();
+    firstTry(right,key,pick);bar.redraw();
     if(right){q.picked=pick;resolve();reveal(true);}
     else{
       tried.push(pick);save();chosen.classList.remove("picked");mark();wrong();shake(chosen);check.disabled=true;
@@ -2014,7 +2428,7 @@ function drawFind(){
   check.onclick=()=>{
     const want=q.tokens.map((t,k)=>t.g===q.tag?k:-1).filter(k=>k>=0);
     const right=want.length===q.sel.length&&want.every(k=>q.sel.includes(k));
-    firstTry(right,"pos:"+q.tag);bar.redraw();
+    firstTry(right,"pos:"+q.tag,q.tokens.filter((t,k)=>q.sel.includes(k)).map(t=>t.w).join(", "));bar.redraw();
     if(right){q.picked=true;resolve();reveal(true);}
     else{
       save();message.innerHTML="";message.appendChild(el("div","feedback",tryAgain));
@@ -2111,7 +2525,7 @@ function drawFill(){
     body.insertBefore(el("p","score",`${round.score} / ${round.total} correct`),body.querySelector(".actionbar"));tools.right.appendChild(done);
   }
   function mark(k){const b=blanks[k];if(b.classList.contains("correct")||b.classList.contains("incorrect"))return;const right=q.placed[k]===q.words[k];b.classList.add(right?"correct":"incorrect");if(!right)b.after(el("b","",` (answer: ${q.words[k]}) `));}
-  function checkOne(k,quiet){if(q.done[k]||!q.placed[k])return;q.done[k]=true;const right=q.placed[k]===q.words[k];if(right)round.score++;countAnswer(right,"w:"+q.words[k],!!q.hints);mark(k);if(!quiet)after();}
+  function checkOne(k,quiet){if(q.done[k]||!q.placed[k])return;q.done[k]=true;const right=q.placed[k]===q.words[k];if(right)round.score++;else addMistake({source:"Drop the Word",category:"Vocabulary",question:`Fill in the blank: ${q.texts[k]}`,answer:q.words[k],userAnswer:q.placed[k],kind:"text",key:`fill:${q.texts[k]}:${q.words[k]}`});countAnswer(right,"w:"+q.words[k],!!q.hints);mark(k);if(!quiet)after();}
   function after(){save();info();tools.redraw();refresh();if(q.done.every(Boolean)){q.checked=true;round.time=seconds();save();info();reveal();if(round.score===round.total)cheer(body);}}
   check.onclick=()=>{q.words.forEach((w,k)=>checkOne(k,true));after();};
   refresh();blanks.forEach((b,k)=>{if(q.done[k])mark(k)});
@@ -2129,6 +2543,7 @@ function finish(){
   clearInterval(timer);delete u.rounds[cat];
   u.history=Array.isArray(u.history)?u.history:[];
   u.history.push(result);
+  trackAchievement("rounds",1);if(score===total)trackAchievement("perfectRounds",1);
   u.totals[cat]=(u.totals[cat]||0)+score;
   recordDailyQuestEvent("rounds");
   const qualifies=score>=Math.ceil(total*.8);
@@ -2141,8 +2556,8 @@ function finish(){
   const box=el("div","center");
   box.append(el("h2","","Round Complete!"),el("p","score",`${score} / ${total} in ${time.toFixed(1)}s`),
     el("p","",record?"🎉 New personal best time!":qualifies?"Great job!":"Score 80% or higher to get a ranked time."));
-  const pctR=score/total,tk=pctR>=.75?Math.max(1,Math.min(5,Math.round((pctR-.75)/.25*4)+1)):0;if(tk){u.tk=(u.tk||0)+tk;save()}
-  box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!":"🪙 No coins this time. Score 75% or higher to earn coins."));
+  const pctR=score/total,baseTk=pctR>=.75?Math.max(1,Math.min(5,Math.round((pctR-.75)/.25*4)+1)):0,coinPayout=awardCoins(baseTk,u),tk=coinPayout.amount;
+  box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!"+coinPayoutNote(coinPayout):"🪙 No coins this time. Score 75% or higher to earn coins."));
   const again=el("button","","Play Again");again.onclick=()=>startRound(cat,true);
   const board=el("button","gray","Leaderboard");board.onclick=()=>{boardCat=cat;show("board");};
   const shopB=el("button","gray","🛍 Shop");shopB.onclick=()=>show("shop");
@@ -2500,6 +2915,8 @@ $("xdash").addEventListener("change",e=>{if(e.target.id==="cmpSel"){cmp=e.target
 /* ---------- duels: live vs a friend, or bot battles with levels ---------- */
 let D=null;const ROUNDS=8,LIM=12;
 const BOTS=[["Rookie","🐣",.45,9],["Student","📘",.6,7.5],["Scholar","🎓",.72,6],["Master","🥋",.84,4.6],["Genius","🧠",.93,3.2],["Legend","👑",.98,2.3]];
+/* Bot wins pay more at each harder level: Rookie 10, up to Legend 35 base coins. */
+const botWinCoinReward=lv=>10+Math.max(0,Math.min(BOTS.length-1,Number(lv)||0))*5;
 const botLv=()=>U().botLv||0;
 const clearT=()=>{if(D){D.tm.forEach(clearTimeout);clearInterval(D.iv);clearInterval(D.pv)}};
 const mult=s=>1+Math.min(s,4)*.5;
@@ -2573,28 +2990,28 @@ function ask(){const d=D,p=d.p;d.left=LIM;d.ans=null;d.q0=performance.now();d.or
   drawDuel();d.iv=setInterval(()=>{d.left=Math.max(0,LIM-(performance.now()-d.q0)/1000);const b=q("#xduel .tbar i");if(b)b.style.transform=`scaleX(${d.left/LIM})`;if(d.left<=0){clearInterval(d.iv);if(d.ans===null)ans(-1)}},100)}
 function oRev(){const d=D;if(!d||d.orev)return;d.orev=true;if(d.o.ok){d.os+=d.o.pts;d.ost++}else d.ost=0;d.or.push({ok:d.o.ok,t:Math.min(d.o.t,LIM)});drawDuel()}
 function ans(i){const d=D;if(!d||d.phase!=="play"||d.ans!==null)return;clearInterval(d.iv);const Q=d.qs[d.i],t=+Math.min(LIM,(performance.now()-d.q0)/1000).toFixed(2),ok=i===Q.a;
-  const pts=ptsOf(ok,t,d.st);d.ans=i;if(ok){d.sc+=pts;d.st++;d.best=Math.max(d.best,d.st)}else d.st=0;d.mr.push({ok,t});
+  const pts=ptsOf(ok,t,d.st);d.ans=i;if(ok){d.sc+=pts;d.st++;d.best=Math.max(d.best,d.st)}else{d.st=0;if(window.addMistake)window.addMistake({source:d.mode==="bot"?"Bot Battle":"Study Duel",category:Q.t||"Mixed",question:Q.d,answer:Q.o[Q.a],userAnswer:Q.o[i]||"No answer",choices:Q.o,kind:"choice",key:`duel:${Q.t||"mixed"}:${Q.d}:${Q.o[Q.a]}`})}d.mr.push({ok,t});
   if(d.mode==="live"){d.wait=Date.now();d.sig="";livePut();drawDuel();livePoll();return}
   drawDuel();d.tm.push(setTimeout(()=>{oRev();d.i++;if(d.i<d.qs.length)ask();else end()},1300))}
 function end(){const d=D;clearInterval(d.pv);d.phase="end";if(d.mode==="live")d.os=scoreOf(d.or).sc;
   const w=d.oleft?"win":d.sc>d.os?"win":d.sc<d.os?"loss":"tie",lvM=d.mode==="bot"?1+d.lv*.25:1,xp=Math.round((w==="win"?60+d.sc/10:w==="tie"?40:20+d.sc/25)*lvM);d.w=w;d.xp=xp;
   const p=U();p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now()});p.duel=p.duel.slice(-20);
   if(d.mode==="bot"&&w==="win"&&d.lv===botLv()&&d.lv<BOTS.length-1&&d.qs.length>=8){p.botLv=d.lv+1;d.unlocked=true}
-  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,coins=acc>=.75?(w==="win"?10:w==="tie"?5:3):0;d.coins=coins;try{const m=me();m.tk=(m.tk||0)+coins;window.recordDailyQuestEvent&&window.recordDailyQuestEvent("duels");if(w==="win"&&window.recordDailyQuestEvent)window.recordDailyQuestEvent("wins");save()}catch(_){}
-  S();try{showStats()}catch(_){}bump(2);drawDuel();toast((d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP")+(coins?" · +"+coins+" 🪙":" · no coins (need 75%)"));
+  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,baseCoins=acc>=.75?(w==="win"?(d.mode==="bot"?botWinCoinReward(d.lv):10):w==="tie"?5:3):0;try{const m=me(),payout=awardCoins(baseCoins,m);d.coins=payout.amount;d.coinPayout=payout;trackAchievement("duels",1);if(w==="win"){trackAchievement("duelWins",1);if(d.mode==="bot"){trackAchievement("botWins",1);trackAchievement("highestBotLevel",d.lv+1)}}window.recordDailyQuestEvent&&window.recordDailyQuestEvent("duels");if(w==="win"&&window.recordDailyQuestEvent)window.recordDailyQuestEvent("wins");save()}catch(_){d.coins=0}
+  S();try{showStats()}catch(_){}bump(2);drawDuel();toast((d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP")+(d.coins?" · +"+d.coins+" 🪙":" · no coins (need 75%)"));
   if(d.mode==="live"&&d.side==="a")setTimeout(()=>cj("PUT","duels/"+d.id,null).catch(()=>{}),20000)}
 const avg=a=>a.length?(a.reduce((x,y)=>x+y.t,0)/a.length).toFixed(1)+"s":"–",accp=a=>a.length?Math.round(a.filter(x=>x.ok).length/(D?D.qs.length:ROUNDS)*100)+"%":"–";
 function drawDuel(){const b=$("xduel"),d=D;
   if(!d){clean();const fl=U().fr.list,bl=botLv();
     b.innerHTML=`<p class="eyebrow">1v1</p><h2>Study duels</h2><p class="muted">Pick a gamemode below (a topic and how many rounds), then fight a bot or a friend. Faster answers score more and streaks build a combo up to ×3. Use keys 1–4 to answer.</p>
-    ${modePicker()}<h3 style="margin-top:20px">🤖 Bot battles</h3><p class="muted">Beat a bot in a Standard or Marathon match to unlock the next level. Higher levels are faster and more accurate, and give more XP.</p>
-    <div class="tile-grid">${BOTS.map((x,i)=>`<button class="tile" data-bot="${i}" ${i>bl?"disabled":""}><h3>${x[1]} Level ${i+1}: ${x[0]}</h3><p>${i>bl?"🔒 Beat level "+i+" to unlock":i<bl?"✅ Beaten · play again":"⚔️ Ready to fight"}</p></button>`).join("")}</div>
+    ${modePicker()}<h3 style="margin-top:20px">🤖 Bot battles</h3><p class="muted">Beat a bot in a Standard or Marathon match to unlock the next level. Higher levels are faster and more accurate, give more XP, and pay more coins. You need at least 75% accuracy to earn coins.</p>
+    <div class="tile-grid">${BOTS.map((x,i)=>`<button class="tile" data-bot="${i}" ${i>bl?"disabled":""}><h3>${x[1]} Level ${i+1}: ${x[0]}</h3><p>${i>bl?"🔒 Beat level "+i+" to unlock":i<bl?"✅ Beaten · play again":"⚔️ Ready to fight"}</p><p>🏆 Win reward: +${botWinCoinReward(i)} base coins</p></button>`).join("")}</div>
     <h3 style="margin-top:24px">🧑‍🤝‍🧑 Duel a friend (live)</h3><p class="muted">Your friend gets an invite and you both answer the same questions at the same time. They need to be online.</p>`+
     (!CLOUD_ON?`<p class="muted">Live duels need the online server to be set up.</p>`:fl.length?`<div class="tile-grid">${fl.map(k=>{const p=P2(k),on=stOf(p)==="online";return`<button class="tile" data-duel="${k}" ${on?"":"disabled"}><h3>${who(p)}</h3><p>${on?"🟢 Online · challenge them":"Offline right now"}</p></button>`}).join("")}</div>`:`<p>Add a friend first (they need an account on this site).</p><button id="xof">Open Friends</button>`);return}
   if(d.phase==="lobby"){b.innerHTML=`<div class="center"><p class="eyebrow">Duel lobby</p><h2>You vs ${esc(d.p.n)}</h2><div class="dq">${esc(d.msg)}</div><button class="gray" data-quit="1">Cancel</button></div>`;return}
   if(d.phase==="play"){const Q=d.qs[d.i];b.innerHTML=`<p class="eyebrow">Round ${d.i+1} of ${d.qs.length}${Q.t?" · "+esc(Q.t):""}${d.mode==="live"?" · live":""}</p><div class="dscore"><div><span class="muted">You</span><br><b>${d.sc}</b> ${d.st>1?`<span class="combo">×${mult(d.st).toFixed(1)} combo</span>`:""}</div><div><span class="muted">${esc(d.p.n)}</span><br><b>${d.os}</b> ${d.orev?(d.o.ok?"✓":"✗"):d.oans?"<span class='muted'>answered</span>":"<span class='muted'>thinking…</span>"}</div></div><div class="tbar"><i style="transform:scaleX(${d.left/LIM})"></i></div><div class="dq">${esc(Q.d)}</div>${Q.o.map((o,i)=>`<button class="option ${d.ans!==null?(i===Q.a?"correct":i===d.ans?"incorrect":""):""}" data-a="${i}" ${d.ans!==null?"disabled":""}><b>${i+1}</b> ${esc(o)}</button>`).join("")}${d.ans!==null&&d.mode==="live"&&!d.adv?`<p class="muted center">Waiting for ${esc(d.p.n)}…</p>`:""}${d.mode==="live"?`<p class="center"><button class="gray" data-quit="1">Leave duel</button></p>`:""}`;return}
-  const r=[["Score",d.sc,d.os],["Accuracy",accp(d.mr),accp(d.or)],["Avg speed",avg(d.mr),avg(d.or)],["Best combo",d.best,scoreOf(d.or).best||"–"],["XP earned","+"+d.xp,"–"],["Coins earned",d.coins?"+"+d.coins+" 🪙":"0 (need 75%)","–"]];
-  b.innerHTML=`<div class="center"><p class="eyebrow">Match result</p><h2>${d.w==="win"?"🏆 You won!":d.w==="tie"?"🤝 It's a tie":"💪 Good fight!"}</h2>${d.unlocked?`<p><b>🔓 Level ${d.lv+2} unlocked: ${BOTS[d.lv+1][1]} ${BOTS[d.lv+1][0]}</b></p>`:""}</div><table><tr><th></th><th>You</th><th>${esc(d.p.n)}</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join("")}</table><p class="center"><button data-rematch="1">Rematch</button>${d.unlocked?`<button data-next="1">Next level ▶</button>`:""}<button class="gray" data-quit="1">Back to lobby</button></p>`}
+  const r=[["Score",d.sc,d.os],["Accuracy",accp(d.mr),accp(d.or)],["Avg speed",avg(d.mr),avg(d.or)],["Best combo",d.best,scoreOf(d.or).best||"–"],["XP earned","+"+d.xp,"–"],["Coins earned",d.coins?"+"+d.coins+" 🪙 ("+(d.coinPayout?d.coinPayout.base:0)+" base)":"0 (need 75%)","–"]];
+  b.innerHTML=`<div class="center"><p class="eyebrow">Match result</p><h2>${d.w==="win"?"🏆 You won!":d.w==="tie"?"🤝 It's a tie":"💪 Good fight!"}</h2>${d.unlocked?`<p><b>🔓 Level ${d.lv+2} unlocked: ${BOTS[d.lv+1][1]} ${BOTS[d.lv+1][0]}</b></p>`:""}</div><table><tr><th></th><th>You</th><th>${esc(d.p.n)}</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join("")}</table><p class="muted center">${d.mode==="bot"?"Defeating this bot pays +"+botWinCoinReward(d.lv)+" base coins. You need at least 75% accuracy to earn coins; badge and weekend boosts can increase the final amount.":"You need at least 75% accuracy to earn coins; badge and weekend boosts can increase the final amount."}</p><p class="center"><button data-rematch="1">Rematch</button>${d.unlocked?`<button data-next="1">Next level ▶</button>`:""}<button class="gray" data-quit="1">Back to lobby</button></p>`}
 $("xduel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.topic||b.dataset.len){const c=U().dcfg=dc();if(b.dataset.topic)c.topic=b.dataset.topic;if(b.dataset.len)c.len=+b.dataset.len;S();return drawDuel()}
   if(b.dataset.duel)startDuel(b.dataset.duel);else if(b.dataset.bot)startBot(+b.dataset.bot);else if(b.dataset.a)ans(+b.dataset.a);
@@ -2724,6 +3141,8 @@ function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST)retu
 async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
   try{
     if(!await epochCheck())return false;
+    const deleted=await cj("GET","deletedAccounts/"+enc(m));
+    if(deleted){delete db.users[m];delete P[m];db.current=null;save();if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S();return false;}
     await syncSelf(m).catch(()=>{});
     const u=db.users[m];
     if(u&&u.hash){const sn=usnap(u);if(sent.u[m]!==sn){u.upd=Date.now();await cj("PUT","users/"+enc(m),{j:JSON.stringify(u)});sent.u[m]=sn;sent.ru[m]=u.upd}}
@@ -2758,18 +3177,19 @@ async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return
   }catch(e){lastCloudError=e&&e.message?String(e.message):"Cloud sync failed";setChip("err");return false}}
 function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
 function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;
-  cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl]=await Promise.all([cj("GET","users"),cj("GET","plus")]);
-    const map={};
+  cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl,deleted]=await Promise.all([cj("GET","users"),cj("GET","plus"),cj("GET","deletedAccounts")]);
+    const map={};let activeAccountDeleted=false;
+    for(const k of Object.keys(db.users||{}))if(deleted&&deleted[enc(k)]){delete db.users[k];delete P[k];if(db.current===k){db.current=null;activeAccountDeleted=true}}
     for(const key in us||{}){let r;try{r=JSON.parse(us[key].j)}catch(_){continue}
-      if(!r||!r.email||!r.hash||typeof r.username!=="string")continue;delete r.blk;const k=r.email,l=db.users[k];
+      if(!r||!r.email||!r.hash||typeof r.username!=="string")continue;const k=r.email;if(deleted&&deleted[enc(k)])continue;delete r.blk;const l=db.users[k];
       if(k===db.current&&l){map[enc(k)]=k;continue}
       if(!l||(r.upd||0)>(l.upd||0)){db.users[k]=r;sent.u[k]=usnap(r)}map[enc(k)]=k}
     Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
       const o=P[k]||{};cleanLegacyPlusProfile(o);cleanLegacyPlusProfile(r);P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
-    save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
+    save();if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S();setChip("ok");if(activeAccountDeleted){try{setMode(false);show("login")}catch(_){}}}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
 async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
-  try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
+  try{if(!await epochCheck())return;if(m!==GUEST&&await cj("GET","deletedAccounts/"+enc(m)))return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
     const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
     for(const key in (m===GUEST?{}:fr||{})){
@@ -2865,6 +3285,93 @@ $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.cb)openFR();else if(d.cduel){closeDr();show("xduel");startDuel(d.cduel)}});
 $("xdb").addEventListener("input",e=>{if(e.target.id==="cnum")e.target.value=e.target.value.replace(/[^\d.]/g,"")});
 $("xdb").addEventListener("keydown",e=>{if(e.target.id==="cnum"&&e.key==="Enter"){e.preventDefault();q("[data-cnum]").click()}});
+window.cloudIsEnabled=()=>CLOUD_ON;
+window.cloudVerifyAccountPassword=async(k,password,u)=>{
+  if(!k||k===GUEST||db.current!==k||!u)throw new Error("The signed-in account changed. Sign in again.");
+  if(await scramble(password,u.salt)!==u.hash)throw new Error("That password is incorrect.");
+  if(!CLOUD_ON)return true;
+  if(await cj("GET","deletedAccounts/"+enc(k)))throw new Error("This account is already marked as deleted. Sign out and refresh the site.");
+  const remote=await cj("GET","users/"+enc(k));
+  if(remote===null)return true; /* allow cleanup to finish after an interrupted deletion */
+  if(typeof remote.j!=="string")throw new Error("The saved account record could not be verified. Please try again.");
+  let remoteUser;try{remoteUser=JSON.parse(remote.j)}catch(_){throw new Error("The saved account record could not be verified. Please try again.")}
+  if(remoteUser.email!==k||!remoteUser.salt||!remoteUser.hash||await scramble(password,remoteUser.salt)!==remoteUser.hash)
+    throw new Error("The server password does not match this account. Sign out and sign back in before deleting.");
+  if(remoteUser.hash!==u.hash||remoteUser.salt!==u.salt)
+    throw new Error("Your account changed on another device. Sign out, sign back in, and retry.");
+  return true;
+};
+window.cloudCheckDeletionAccount=async(k,hash)=>{
+  if(!CLOUD_ON)return true;
+  const remote=await cj("GET","users/"+enc(k));
+  if(remote===null)return true; /* permits a retry after a partially completed deletion */
+  let user=null;try{user=remote&&remote.j?JSON.parse(remote.j):null}catch(_){}
+  if(!user||user.email!==k||user.hash!==hash)throw new Error("The account could not be re-verified on the server. Please sign in again and retry.");
+  return true;
+};
+window.cloudClearDeletedLocal=k=>{
+  try{
+    if(ctimer){clearTimeout(ctimer);ctimer=0}
+    delete sent.u[k];delete sent.p[k];delete sent.f[k];delete sent.ru[k];delete sent.rp[k];
+    dirtyFriendKeys.delete(k);persistFriendDirty();
+    delete inbox[k];delete toasted[k];if(CH&&CH.k===k)CH=null;
+    delete P[k];
+    Object.values(P).forEach(profile=>{if(!profile||!profile.fr)return;profile.fr.list=Array.isArray(profile.fr.list)?profile.fr.list.filter(x=>x!==k):[];profile.fr.inc=Array.isArray(profile.fr.inc)?profile.fr.inc.filter(x=>x!==k):[];profile.fr.out=Array.isArray(profile.fr.out)?profile.fr.out.filter(x=>x&&x.k!==k):[]});
+    localStorage.setItem(PK,JSON.stringify(P));
+  }catch(_){}
+};
+window.cloudEraseAccount=async(k,u)=>{
+  if(!CLOUD_ON)throw new Error("The online account server is unavailable.");
+  if(!k||k===GUEST||db.current!==k)throw new Error("The signed-in account changed. Sign in again.");
+  if(ctimer){clearTimeout(ctimer);ctimer=0}
+  const own=enc(k),ownerKey=String(u&&u.reviewOwnerKey||"");
+  /* Load the account-linked indexes first so related records can be removed too. */
+  const warnings=[],readOptional=async path=>{try{return await cj("GET",path)}catch(_){warnings.push(path);return null}};
+  const [friendDir,inboxDir,chatDir,reviewDir,duelDir,inviteDir]=await Promise.all([
+    readOptional("fr"),readOptional("inbox"),readOptional("chat"),readOptional("publicReviews"),readOptional("duels"),readOptional("invites")
+  ]);
+  const jobs=[];
+  for(const [other,row] of Object.entries(friendDir||{})){
+    if(other===own||!row||typeof row.j!=="string")continue;
+    let f;try{f=JSON.parse(row.j)}catch(_){continue}
+    const before=JSON.stringify(f);
+    f.list=Array.isArray(f.list)?f.list.filter(x=>x!==k):[];
+    f.inc=Array.isArray(f.inc)?f.inc.filter(x=>x!==k):[];
+    f.out=Array.isArray(f.out)?f.out.filter(x=>x&&x.k!==k):[];
+    if(JSON.stringify(f)!==before)jobs.push(cj("PUT","fr/"+other,{j:JSON.stringify(f)}));
+  }
+  for(const [other,threads] of Object.entries(inboxDir||{})){
+    if(other===own||!threads||!Object.prototype.hasOwnProperty.call(threads,own))continue;
+    jobs.push(cj("DELETE","inbox/"+other+"/"+own));
+  }
+  for(const thread of Object.keys(chatDir||{})){
+    if(String(thread).split("~").includes(own))jobs.push(cj("DELETE","chat/"+thread));
+  }
+  if(ownerKey){
+    for(const [id,review] of Object.entries(reviewDir||{})){
+      if(review&&String(review.ownerKey||"")===ownerKey)jobs.push(cj("DELETE","publicReviews/"+enc(id)));
+    }
+  }
+  for(const [id,duel] of Object.entries(duelDir||{})){
+    if(duel&&duel.p&&Object.prototype.hasOwnProperty.call(duel.p,own))jobs.push(cj("DELETE","duels/"+enc(id)));
+  }
+  for(const [recipient,invite] of Object.entries(inviteDir||{})){
+    if(recipient!==own&&invite&&invite.from===k)jobs.push(cj("DELETE","invites/"+recipient));
+  }
+  const settled=await Promise.allSettled(jobs);
+  if(settled.some(result=>result.status==="rejected"))warnings.push("linked-record cleanup");
+  await Promise.all(["users","plus","presence","fr","inbox","invites"].map(n=>cj("DELETE",n+"/"+own)));
+  /* Tombstone prevents this version of the site from restoring a deleted account
+     from another device's old local cache. It contains no password or profile data. */
+  await cj("PUT","deletedAccounts/"+own,{at:Date.now()});
+  const paths=["users/"+own,"plus/"+own,"presence/"+own,"fr/"+own,"inbox/"+own,"invites/"+own];
+  const checks=await Promise.all(paths.map(path=>cj("GET",path)));
+  if(checks.some(value=>value!==null))throw new Error("The server did not confirm every account-data deletion. Keep this page open and retry.");
+  const tombstone=await cj("GET","deletedAccounts/"+own);
+  if(!tombstone)throw new Error("The server did not confirm the deletion lock. Please retry.");
+  window.cloudClearDeletedLocal(k);
+  return {warnings};
+};
 window.cloudDelUser=async k=>{if(!CLOUD_ON)return;await Promise.all(["users","plus","presence"].map(n=>cj("PUT",n+"/"+enc(k),null)))};
 window.cloudPutUser=async k=>{const u=db.users[k];if(!CLOUD_ON||!u)return;u.upd=Date.now();await cj("PUT","users/"+enc(k),{j:JSON.stringify(u)})};
 async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;
@@ -2873,7 +3380,9 @@ async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;
       if(toasted[k]!==m.t){const unseen=m.t>(csOf()[k]||0),open=CH&&fn===rChat&&CH.k===k;if(tFirst&&unseen&&!open&&cfg().chatToasts!==false)toast("💬 "+P2(k).n+": "+cTxt(m));toasted[k]=m.t;if(open)pollChat()}}
     tFirst=true;badge();if(fn===rFR)redraw()}catch(e){}}
 const _lf=$("loginForm").onsubmit;
-$("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();$("authError").textContent="";return _lf(e)};
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();
+  if(signingUp&&CLOUD_ON){const email=$("emailInput").value.trim().toLowerCase();if(email){try{if(await cj("GET","deletedAccounts/"+enc(email))){$("authError").textContent="This email has a deleted account. Contact the site admin if you need help.";return}}catch(_){$("authError").textContent="Could not check account status. Check your connection and try again.";return}}}
+  $("authError").textContent="";return _lf(e)};
 const _sv=save;save=function(){_sv();cloudDirty()};
 const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
 const _sg=show;show=function(p){const g=db.current===GUEST;
@@ -2940,7 +3449,8 @@ const SCHEMA=[
  {k:"export",t:"Download my study data",d:"Saves your progress, history and settings as a file.",type:"button",label:"Download"},
  {k:"sync",t:"Sync now",d:"Pushes your changes online and pulls the latest from your other devices.",type:"button",label:"Sync"},
  {k:"padclear",t:"Clear the scratchpad",type:"button",label:"Clear"},
- {k:"reset",t:"Reset all settings",d:"Puts everything on this page back to normal, including theme and sound. Your progress isn't touched.",type:"button",label:"Reset"}]}
+ {k:"reset",t:"Reset all settings",d:"Puts everything on this page back to normal, including theme and sound. Your progress isn't touched.",type:"button",label:"Reset"},
+ {k:"deleteAccount",t:"Delete my account",d:"Permanently remove your account and its saved study data. Password and a one-time paste code are required.",type:"button",label:"Delete account",danger:true,noguest:true}]}
 ];
 const find=k=>{for(const g of SCHEMA)for(const it of g.items)if(it.k===k)return it};
 const val=it=>it.get?it.get():cfg()[it.k];
@@ -2949,7 +3459,7 @@ function ctl(it){const v=val(it),a=esc(it.t||"");
   if(it.type==="select"){const o=typeof it.opts==="function"?it.opts():it.opts;return `<select data-k="${it.k}" aria-label="${a}">${o.map(([x,y])=>`<option value="${esc(x)}" ${String(x)===String(v)?"selected":""}>${esc(y)}</option>`).join("")}</select>`}
   if(it.type==="range")return `<input type="range" data-k="${it.k}" aria-label="${a}" min="${it.min}" max="${it.max}" step="${it.step}" value="${v}"><output>${it.fmt?it.fmt(v):v}</output>`;
   if(it.type==="color")return `<input type="color" data-k="${it.k}" aria-label="${a}" value="${esc(v)}">`;
-  if(it.type==="button")return `<button class="gray" data-act="${it.k}">${it.label}</button>`;
+  if(it.type==="button")return `<button class="${it.danger?"danger":"gray"}" data-act="${it.k}">${it.label}</button>`;
   return ""}
 function row(g,it){
   if(it.type==="preview")return `<div class="srow" data-s="text size preview sample"><div class="sentence" style="margin:0;width:100%">This is how question text will look. “Although the tired librarian searched the museum, the map stayed hidden.”</div></div>`;
@@ -2957,7 +3467,7 @@ function row(g,it){
 function drawSettings(){
   if(!me())return;const guest=db.current===GUEST,keep=$("sq")?$("sq").value:"";
   root.innerHTML=`<p class="eyebrow">Make it yours</p><h2>⚙️ Settings</h2><p class="muted">Changes apply right away and are saved ${guest?"on this device":"to your account, so they follow you to other devices"}.</p><input id="sq" type="search" placeholder="Search settings…" aria-label="Search settings" value="${esc(keep)}">`+
-    SCHEMA.filter(g=>!(guest&&g.noguest)).map(g=>`<div class="sgroup"><h3><span aria-hidden="true">${g.i}</span> ${g.g}</h3>${g.items.map(it=>row(g,it)).join("")}</div>`).join("")+`<p class="muted" id="sNone" hidden>No settings match that search.</p>`;
+    SCHEMA.filter(g=>!(guest&&g.noguest)).map(g=>{const items=g.items.filter(it=>!(guest&&it.noguest));return items.length?`<div class="sgroup"><h3><span aria-hidden="true">${g.i}</span> ${g.g}</h3>${items.map(it=>row(g,it)).join("")}</div>`:""}).join("")+`<p class="muted" id="sNone" hidden>No settings match that search.</p>`;
   if(keep)filter(keep)}
 function filter(s){s=s.trim().toLowerCase();let any=false;
   root.querySelectorAll(".srow").forEach(r=>r.classList.toggle("hidden",!!s&&!r.dataset.s.includes(s)));
@@ -2980,8 +3490,93 @@ function exportData(){
   let plus={};try{plus=JSON.parse(localStorage.getItem("gannonPlus.v1")||"{}")[db.current]||{}}catch(_){}
   const b=new Blob([JSON.stringify({exported:new Date().toISOString(),account:u,extras:plus},null,2)],{type:"application/json"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="my-study-data.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say("Downloaded your study data")}
+let deleteAccountChallenge=null;
+function closeDeleteAccountFlow(){
+  deleteAccountChallenge=null;
+  const box=$("deleteAccountFlow");if(box)box.remove();
+}
+function openDeleteAccountFlow(){
+  if(!me()||db.current===GUEST)return say("Sign in with a student account to delete it.");
+  if(me().email===TEACHER_EMAIL)return say("Teacher accounts cannot be deleted from student settings.");
+  closeDeleteAccountFlow();
+  const box=el("section","delete-account-flow");box.id="deleteAccountFlow";
+  box.innerHTML=`<h3>⚠️ Permanently delete your account</h3>
+    <p>This removes your account, study progress, coins, profile, friends data and account-linked public reviews from this website. You will be signed out. <b>This cannot be undone.</b></p>
+    <label for="deleteAccountPassword">Current site password</label>
+    <input id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="Enter your Mr. Gannon Test Helper password">
+    <div class="delete-actions"><button type="button" id="deleteAccountVerify" class="danger">Verify password &amp; generate code</button></div>
+    <p id="deleteAccountStatus" class="muted" role="status" aria-live="polite"></p>
+    <div id="deleteAccountConfirmStep" hidden>
+      <p><b>Step 2:</b> Copy this one-time code, then paste it into the box below.</p>
+      <code id="deleteAccountCode" class="delete-code"></code>
+      <div class="delete-actions"><button type="button" class="gray" id="deleteAccountCopy">Copy code</button></div>
+      <label for="deleteAccountCodeInput">Paste the code here</label>
+      <input id="deleteAccountCodeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste the full deletion code">
+      <div class="delete-actions"><button type="button" class="danger" id="deleteAccountConfirm" disabled>Delete my account permanently</button></div>
+      <p class="muted">The code expires after 5 minutes. Refreshing or cancelling also clears it.</p>
+    </div>
+    <div class="delete-actions"><button type="button" class="gray" id="deleteAccountCancel">Cancel</button></div>`;
+  root.appendChild(box);
+  const status=$("deleteAccountStatus"),verify=$("deleteAccountVerify"),input=$("deleteAccountCodeInput"),confirmBtn=$("deleteAccountConfirm");
+  const setStatus=(msg,bad=false)=>{status.textContent=msg;status.style.color=bad?"#b42318":"var(--muted)"};
+  verify.onclick=async()=>{
+    const key=db.current,u=me(),password=$("deleteAccountPassword").value;
+    if(!key||key===GUEST||!u||!u.hash||!u.salt)return setStatus("This account cannot be verified for deletion.",true);
+    if(!password)return setStatus("Enter your current site password first.",true);
+    verify.disabled=true;setStatus("Checking your password and account…");
+    try{
+      if(!window.crypto?.subtle)throw new Error("Secure password verification requires HTTPS.");
+      if(await scramble(password,u.salt)!==u.hash)throw new Error("That password is incorrect.");
+      if(typeof window.cloudVerifyAccountPassword!=="function")throw new Error("Account verification is unavailable. Refresh the page and try again.");
+      await window.cloudVerifyAccountPassword(key,password,u);
+      const bytes=crypto.getRandomValues(new Uint8Array(6));
+      const code="DELETE-"+[...bytes].map(n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
+      deleteAccountChallenge={key,hash:u.hash,code,expiresAt:Date.now()+5*60*1000};
+      $("deleteAccountCode").textContent=code;
+      $("deleteAccountConfirmStep").hidden=false;
+      $("deleteAccountPassword").value="";
+      setStatus("Password verified. Paste the one-time code below to continue.");
+      input.focus();
+    }catch(err){deleteAccountChallenge=null;$("deleteAccountConfirmStep").hidden=true;setStatus(err&&err.message?err.message:"Account verification failed.",true)}
+    finally{verify.disabled=false}
+  };
+  $("deleteAccountCopy").onclick=async()=>{
+    const code=deleteAccountChallenge&&deleteAccountChallenge.code;if(!code)return;
+    try{await navigator.clipboard.writeText(code);setStatus("Code copied. Paste it into the confirmation box.")}
+    catch(_){setStatus("Copy is unavailable here. Select the code and copy it manually.")}
+  };
+  input.addEventListener("input",()=>{confirmBtn.disabled=!(deleteAccountChallenge&&input.value.trim()===deleteAccountChallenge.code)});
+  confirmBtn.onclick=async()=>{
+    const challenge=deleteAccountChallenge,key=challenge&&challenge.key,u=key&&db.users[key];
+    if(!challenge||Date.now()>challenge.expiresAt)return setStatus("That code expired. Verify your password again.",true);
+    if(input.value.trim()!==challenge.code)return setStatus("The pasted code does not match.",true);
+    if(db.current!==key||!u||u.hash!==challenge.hash)return setStatus("The signed-in account changed. Cancel and start again.",true);
+    confirmBtn.disabled=true;verify.disabled=true;$("deleteAccountCancel").disabled=true;setStatus("Deleting your account and associated cloud data…");
+    try{
+      if(typeof window.cloudIsEnabled!=="function"||typeof window.cloudCheckDeletionAccount!=="function"||typeof window.cloudEraseAccount!=="function")
+        throw new Error("Cloud deletion is unavailable in this version. Refresh and retry.");
+      let deletionResult={warnings:[]};
+      if(window.cloudIsEnabled()){
+        await window.cloudCheckDeletionAccount(key,challenge.hash);
+        deletionResult=await window.cloudEraseAccount(key,u)||deletionResult;
+      }
+      if(typeof window.cloudClearDeletedLocal==="function")window.cloudClearDeletedLocal(key);
+      delete db.users[key];if(db.current===key)db.current=null;
+      save();
+      if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}
+      deleteAccountChallenge=null;setMode(false);show("login");
+      const loginMsg=$("authError");if(loginMsg)loginMsg.textContent=deletionResult.warnings&&deletionResult.warnings.length
+        ?"Your account and main saved data were deleted. Some older linked social content could not be automatically cleared."
+        :"Your account and its saved data have been deleted.";
+    }catch(err){confirmBtn.disabled=false;verify.disabled=false;$("deleteAccountCancel").disabled=false;setStatus(err&&err.message?err.message:"Account deletion failed. Your account is still available; retry when the connection is stable.",true)}
+  };
+  $("deleteAccountCancel").onclick=closeDeleteAccountFlow;
+  box.scrollIntoView({block:"nearest",behavior:document.body.classList.contains("nomotion")?"auto":"smooth"});
+}
+
 root.addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="export")exportData();
+  else if(a==="deleteAccount")openDeleteAccountFlow();
   else if(a==="sync"){const c=$("xcloud");if(c&&c.textContent)c.click();else say("Online sync isn't available right now")}
   else if(a==="padclear"){wipe();say("Scratchpad cleared")}
   else if(a==="reset"){if(!confirm("Reset every setting back to the defaults? Your progress isn't touched."))return;
@@ -3136,7 +3731,11 @@ window.padAPI={wipe};
 /* =====================  NAV, TITLES, WIRING  ===================== */
 const nav=document.querySelector(".topnav"),sb=document.createElement("button");
 sb.className="text-link signedin";sb.textContent="⚙️ Settings";sb.onclick=()=>show("settings");nav.insertBefore(sb,$("logout"));
-const TITLES={home:"Course",mockingbird:"To Kill a Mockingbird Study Hub",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",reviews:"Reviews",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
+const navScrollButtons=[...document.querySelectorAll("[data-nav-scroll]")];
+function updateNavScrollButtons(){if(!nav)return;const max=Math.max(0,nav.scrollWidth-nav.clientWidth);navScrollButtons.forEach(b=>{const dir=Number(b.dataset.navScroll);b.disabled=dir<0?nav.scrollLeft<=3:nav.scrollLeft>=max-3;b.setAttribute("aria-disabled",String(b.disabled))})}
+navScrollButtons.forEach(b=>b.addEventListener("click",()=>{const dir=Number(b.dataset.navScroll)||1;nav.scrollBy({left:dir*Math.max(180,Math.round(nav.clientWidth*.72)),behavior:"smooth"})}));
+nav.addEventListener("scroll",updateNavScrollButtons,{passive:true});window.addEventListener("resize",updateNavScrollButtons);requestAnimationFrame(updateNavScrollButtons);
+const TITLES={home:"Course",mistakes:"Mistake Locker",achievements:"Achievement Collection",mockingbird:"To Kill a Mockingbird · Unit 3",tkamrecaps:"Chapter Recaps · Unit 3",tkamcharacters:"Character Center · Unit 3",tkamquiz:"Random Quiz · Unit 3",tkamtimeline:"Event Timeline · Unit 3",tkamthemes:"Symbols & Themes · Unit 3",tkamvocab:"Vocabulary · Unit 3",tkamtest:"30-Question Mock Test · Unit 3",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",reviews:"Reviews",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
 const _s3=show;
 show=function(p){_s3(p);const a=me()?me().page:"login";if(me()&&a==="settings")drawSettings();document.title=(TITLES[a]?TITLES[a]+" · ":"")+"Mr. Gannon Test Helper"};
 applySettings();
@@ -3185,10 +3784,15 @@ function savePoem(){const t=$("pText").value.trim(),L=toLines(t);if(L.length<2){
  savePoems(a);editId=null;listView()}
 
 function start(id,mode){const p=poems().find(x=>x.id===id);if(!p)return;const L=toLines(p.text);
- PS={id,mode,title:p.title,L,order:L.map((_,i)=>i),k:0,res:{},hints:0,tries:0,lvl:2,done:false};draw()}
+ PS={id,mode,title:p.title,L,order:L.map((_,i)=>i),k:0,res:{},hints:0,tries:0,lvl:2,done:false,achCounted:{}};draw()}
 
 const hdr=()=>{const n=PS.order.length;return`<div class="gp-head"><button class="gray" data-act="back">← My poems</button><b>${E(PS.title)}</b><span class="muted">${PS.mode==="full"?"Recite it all":"Line "+(PS.k+1)+" of "+n}</span></div>${PS.mode==="full"?"":meter(Math.round(PS.k/n*100))}`};
 const cur=()=>PS.order[PS.k];
+function recordPoemAchievementLine(i){if(!PS)return;PS.achCounted=PS.achCounted||{};if(PS.achCounted[i])return;PS.achCounted[i]=true;if(window.trackAchievementEvent)window.trackAchievementEvent("poemLines",1)}
+function rememberPoemLine(i,typed,mode){
+ if(!PS||!PS.L[i])return;recordPoemAchievementLine(i);if(!window.addMistake)return;
+ window.addMistake({source:"Poem Helper",category:"Poems",kind:"poem",question:`${mode||"Recite"}: What is line ${i+1} of “${PS.title}”?`,answer:PS.L[i],userAnswer:typed||"(not recalled)",context:`${PS.title} · Line ${i+1}`,key:`poem:${PS.id}:${i}`});
+}
 function hintText(line,lvl){const W=line.split(/\s+/);if(lvl<=1)return W[0]+" …";if(lvl===2)return W.map(w=>w[0]+"_".repeat(Math.max(0,w.length-1))).join(" ");return W.slice(0,Math.ceil(W.length/2)).join(" ")+" …"}
 
 function nextView(){const i=cur(),L=PS.L;
@@ -3199,12 +3803,13 @@ function nextView(){const i=cur(),L=PS.L;
 
 function fbHTML(acc,tg,typed,extra){const pass=acc>=90;return`<div class="gp-fb"><div class="gp-big">${acc}%</div>${meter(acc)}<h3>${verdict(acc)}</h3>${typed!==undefined?`<p>${diff(tg,typed)}</p>`:""}${pass?"":`<p class="muted">Correct line: <b>${E(tg)}</b></p>`}<div class="gp-row">${extra}</div></div>`}
 
-function doCheck(){const i=cur(),tg=PS.L[i],v=$("pIn").value;if(!v.trim())return;const acc=sim(tg,v);PS.tries++;
+function doCheck(){const i=cur(),tg=PS.L[i],v=$("pIn").value;if(!v.trim())return;recordPoemAchievementLine(i);const acc=sim(tg,v);PS.tries++;
+ if(acc<90)rememberPoemLine(i,v,"Next-line quiz");
  if(!PS.res[i])PS.res[i]={acc,typed:v,hints:PS.hints};
  const pass=acc>=90;$("pFb").innerHTML=fbHTML(acc,tg,v,pass?'<button data-act="next" id="pNext">Next line ▶</button>':'<button data-act="retry">Try again</button><button class="gray" data-act="next" id="pNext">Skip to next ▶</button>');
  if(pass)$("pNext").focus()}
 function doHint(){PS.hints++;$("pHint").innerHTML="💡 "+E(hintText(PS.L[cur()],Math.min(PS.hints,3)))}
-function doShow(){const i=cur();if(!PS.res[i])PS.res[i]={acc:0,typed:"",hints:PS.hints,shown:true};$("pFb").innerHTML=`<div class="gp-fb"><p class="gp-l">${E(PS.L[i])}</p><div class="gp-row"><button data-act="next" id="pNext">Next line ▶</button></div></div>`;$("pNext").focus()}
+function doShow(){const i=cur();recordPoemAchievementLine(i);if(!PS.res[i]){PS.res[i]={acc:0,typed:"",hints:PS.hints,shown:true};rememberPoemLine(i,"(looked at the line)","Revealed line");}$("pFb").innerHTML=`<div class="gp-fb"><p class="gp-l">${E(PS.L[i])}</p><div class="gp-row"><button data-act="next" id="pNext">Next line ▶</button></div></div>`;$("pNext").focus()}
 function advance(){PS.k++;PS.hints=0;PS.tries=0;PS.k>=PS.order.length?finish():draw()}
 
 function blanksFor(line,i,lvl){const W=line.split(/\s+/),el=W.map((_,k)=>k).filter(k=>norm(W[k]).length>=3),pool=el.length?el:W.map((_,k)=>k),f=[.25,.5,1][lvl-1],n=Math.max(1,Math.ceil(pool.length*f));
@@ -3214,15 +3819,17 @@ function fillView(){const i=cur(),line=PS.L[i],{W,set}=blanksFor(line,i,PS.lvl);
  box.innerHTML=hdr()+`<div class="gp-row gp-lvl"><span class="muted">Blanks:</span>${[["Few",1],["Half",2],["Most",3]].map(([t,v])=>`<button class="gray ${PS.lvl===v?"on":""}" data-act="lvl" data-v="${v}">${t}</button>`).join("")}</div><div class="gp-fill" id="pFill">${html}</div>
  <div class="gp-row"><button data-act="check">Check</button><button class="gray" data-act="show">👀 Show line</button></div><div id="pFb"></div>`;
  const f=box.querySelector(".gp-bl");if(f)f.focus()}
-function fillCheck(){const i=cur(),ins=[...box.querySelectorAll(".gp-bl")];if(ins.every(x=>!x.value.trim()))return;let tot=0;
+function fillCheck(){const i=cur(),ins=[...box.querySelectorAll(".gp-bl")];if(ins.every(x=>!x.value.trim()))return;recordPoemAchievementLine(i);let tot=0;
+ const responseWords=PS.L[i].split(/\s+/);ins.forEach(x=>{responseWords[+x.dataset.k]=x.value.trim()||"___"});const typedLine=responseWords.join(" ");
  ins.forEach(x=>{const s=sim(x.value,x.dataset.a);tot+=s;x.classList.add(s>=85?"ok":"bad");if(s<85)x.value=x.value+" → "+x.dataset.a;x.readOnly=true});
- const acc=Math.round(tot/ins.length);if(!PS.res[i])PS.res[i]={acc,typed:ins.map(x=>x.value).join(" "),hints:0,fill:true};
+ const acc=Math.round(tot/ins.length);if(acc<90)rememberPoemLine(i,typedLine,"Fill-the-blanks quiz");if(!PS.res[i])PS.res[i]={acc,typed:typedLine,hints:0,fill:true};
  $("pFb").innerHTML=`<div class="gp-fb"><div class="gp-big">${acc}%</div>${meter(acc)}<h3>${verdict(acc)}</h3><div class="gp-row"><button data-act="next" id="pNext">Next line ▶</button></div></div>`;$("pNext").focus()}
 
 function fullView(){box.innerHTML=hdr()+`<p>Type the whole poem from memory, one line per line. Don't peek!</p><textarea id="pAll" rows="12" spellcheck="false" autocapitalize="off" placeholder="Start reciting here..."></textarea><div class="gp-row"><button data-act="check">Check my poem</button></div>`;$("pAll").focus()}
-function fullCheck(){const T=$("pAll").value,typed=toLines(T);if(!typed.length)return;let j=0;PS.res={};
+function fullCheck(){const T=$("pAll").value,typed=toLines(T);if(!typed.length)return;PS.L.forEach((_,i)=>recordPoemAchievementLine(i));let j=0;PS.res={};
  PS.L.forEach((tg,i)=>{let best=-1,bk=-1;for(let k=j;k<Math.min(typed.length,j+4);k++){const s=sim(tg,typed[k]);if(s>best){best=s;bk=k}}
-  if(bk>=0&&best>=40){PS.res[i]={acc:best,typed:typed[bk],hints:0};j=bk+1}else PS.res[i]={acc:0,typed:"",hints:0,missing:true}});finish()}
+  if(bk>=0&&best>=40){PS.res[i]={acc:best,typed:typed[bk],hints:0};j=bk+1}else PS.res[i]={acc:0,typed:"",hints:0,missing:true}});
+ PS.L.forEach((tg,i)=>{const r=PS.res[i];if(!r||r.acc<90)rememberPoemLine(i,r&&r.typed||"(missing from recital)","Full-poem recital")});finish()}
 
 function finish(){PS.done=true;const n=PS.order.length,avg=Math.round(PS.order.reduce((s,i)=>s+(PS.res[i]?PS.res[i].acc:0),0)/n);PS.avg=avg;
  const a=poems(),p=a.find(x=>x.id===PS.id);if(p){p.best=p.best||{};p.runs=(p.runs||0)+1;if(!PS.weak&&(p.best[PS.mode]||0)<avg)p.best[PS.mode]=avg;savePoems(a)}
@@ -3246,7 +3853,7 @@ box.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)re
  else if(a==="next")advance();
  else if(a==="lvl"){PS.lvl=+b.dataset.v;fillView()}
  else if(a==="again"){start(PS.id,PS.mode==="full"?"full":PS.mode)}
- else if(a==="weak"){const w=PS.order.filter(i=>!PS.res[i]||PS.res[i].acc<90);PS={...PS,mode:PS.mode==="full"?"next":PS.mode,order:w,k:0,res:{},hints:0,tries:0,done:false,weak:true};draw()}});
+ else if(a==="weak"){const w=PS.order.filter(i=>!PS.res[i]||PS.res[i].acc<90);PS={...PS,mode:PS.mode==="full"?"next":PS.mode,order:w,k:0,res:{},hints:0,tries:0,done:false,weak:true,achCounted:{}};draw()}});
 box.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||!PS||PS.done)return;const t=e.target;
  if(t.id==="pIn"){e.preventDefault();const n=$("pNext");n?n.click():doCheck()}
  else if(t.classList&&t.classList.contains("gp-bl")){e.preventDefault();const n=$("pNext");if(n){n.click();return}const all=[...box.querySelectorAll(".gp-bl")],k=all.indexOf(t);k<all.length-1?all[k+1].focus():fillCheck()}});
@@ -3310,14 +3917,14 @@ function drawRiddle(){if(!RS.cur)pick();const r=RS.cur,s=rst(),avg=s.att?Math.ro
  <p><button class="text-link" data-r="reset">Reset my riddle stats</button></p>`;
  if(!RS.done){mic($("rMic"),$("rIn"));$("rIn").focus()}}
 function syncR(s){try{const u=me();if(!u)return;const o=u.rstat||{};if(o.att===s.att&&o.solved===s.solved&&o.first===s.first&&o.sum===s.sum)return;u.rstat={att:s.att,solved:s.solved,first:s.first,sum:s.sum};save()}catch(_){}}
-function resolve(solved,sc){const s=rst();s.att++;s.sum+=sc;if(solved){s.solved++;if(RS.tries===1&&RS.hint===0)s.first++}RS.done=true;s.cur=RS.cur;s.tries=RS.tries;s.hint=RS.hint;s.msg=RS.msg;s.curId=RS.cur?RS.cur.id:s.curId;s.done=true;put(KR(),s);syncR(s)}
+function resolve(solved,sc){const s=rst();s.att++;s.sum+=sc;if(solved){s.solved++;if(window.trackAchievementEvent)window.trackAchievementEvent("riddlesSolved",1);if(RS.tries===1&&RS.hint===0)s.first++}RS.done=true;s.cur=RS.cur;s.tries=RS.tries;s.hint=RS.hint;s.msg=RS.msg;s.curId=RS.cur?RS.cur.id:s.curId;s.done=true;put(KR(),s);syncR(s)}
 rbox.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r,r=RS.cur;
  if(a==="guess"){const v=$("rIn").value;if(!v.trim())return;RS.tries++;const m=rmatch(v,r.a);
   if(m.ok){const sc=score();resolve(true,sc);RS.msg=`<div class="gp-fb"><div class="gp-big">${sc}%</div>${meter(sc)}<h3>🎉 Correct! It's ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p><p class="muted">Solved in ${RS.tries} guess${RS.tries>1?"es":""} with ${RS.hint} hint${RS.hint===1?"":"s"}.</p></div>`}
-  else RS.msg=`<div class="gp-fb"><h3>❌ Not quite</h3><p>Your guess is about <b>${m.best}%</b> close.</p>${meter(m.best)}<p class="muted">Guesses so far: ${RS.tries}. Try again or take a hint.</p></div>`;
+  else {if(window.addMistake)window.addMistake({source:"Riddle Poems",category:"Poems",kind:"poem",question:`What does this riddle poem describe?\n\n${r.p.join("\n")}`,answer:r.a[0],aliases:r.a,userAnswer:v,context:`Riddle · ${r.id}`,key:`riddle:${r.id}`});RS.msg=`<div class="gp-fb"><h3>❌ Not quite</h3><p>Your guess is about <b>${m.best}%</b> close.</p>${meter(m.best)}<p class="muted">Guesses so far: ${RS.tries}. Try again or take a hint.</p></div>`;}
   saveCurrent();drawRiddle();if(!RS.done){$("rIn").focus()}}
  else if(a==="hint"){if(RS.hint<2)RS.hint++;saveCurrent();drawRiddle()}
- else if(a==="give"){resolve(false,0);RS.msg=`<div class="gp-fb"><div class="gp-big">0%</div><h3>The answer was ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p></div>`;saveCurrent();drawRiddle()}
+ else if(a==="give"){if(RS.tries===0&&window.addMistake)window.addMistake({source:"Riddle Poems",category:"Poems",kind:"poem",question:`What does this riddle poem describe?\n\n${r.p.join("\n")}`,answer:r.a[0],aliases:r.a,userAnswer:"(gave up)",context:`Riddle · ${r.id}`,key:`riddle:${r.id}`});resolve(false,0);RS.msg=`<div class="gp-fb"><div class="gp-big">0%</div><h3>The answer was ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p></div>`;saveCurrent();drawRiddle()}
  else if(a==="next"){const s=rst();s.curId=null;s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s);RS={cur:null,tries:0,hint:0,done:false,msg:""};pick();drawRiddle()}
  else if(a==="reset"){if(b.dataset.sure){const s=rst();s.att=0;s.first=0;s.solved=0;s.sum=0;if(s.done){s.curId=null;s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s);RS={cur:null,tries:0,hint:0,done:false,msg:""};pick()}else{RS.tries=0;RS.hint=0;RS.done=false;RS.msg="";s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s)}drawRiddle()}else{b.dataset.sure=1;b.textContent="Tap again to reset"}}});
 rbox.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="rIn"){e.preventDefault();rbox.querySelector('[data-r="guess"]').click()}});
@@ -3491,7 +4098,15 @@ const FR=[
 {id:"neongold",n:"Neon Gold",p:125,t:"Glow",s:glow("#FACC15",20)},
 {id:"starlight",n:"Starlight",p:175,t:"Animated",k:["#64748B","#E0F2FE","#A78BFA","#64748B"],g:1,d:"3.2s"},
 {id:"oceanwave",n:"Ocean Wave",p:150,t:"Animated",k:["#0E7490","#67E8F9","#3B82F6","#0E7490"],g:1,d:"2.8s"},
-{id:"prism",n:"Prism",p:210,t:"Animated",k:["#F472B6","#A78BFA","#60A5FA","#34D399","#F472B6"],g:1,d:"3.6s"}
+{id:"prism",n:"Prism",p:210,t:"Animated",k:["#F472B6","#A78BFA","#60A5FA","#34D399","#F472B6"],g:1,d:"3.6s"},
+{id:"pearlhalo",n:"Pearl Halo",p:55,t:"Fancy",s:`${gap},0 0 0 3px #F8FAFC,0 0 0 6px #94A3B8`},
+{id:"tealglow",n:"Teal Glow",p:85,t:"Glow",s:glow("#2DD4BF",18)},
+{id:"coralglow",n:"Coral Glow",p:90,t:"Glow",s:glow("#FB7185",18)},
+{id:"arcticblue",n:"Arctic Blue",p:100,t:"Glow",s:glow("#7DD3FC",20)},
+{id:"lavenderorbit",n:"Lavender Orbit",p:145,t:"Animated",k:["#C4B5FD","#F5D0FE","#818CF8","#C4B5FD"],g:1,d:"3.4s"},
+{id:"emeraldpulse",n:"Emerald Pulse",p:155,t:"Animated",k:["#065F46","#34D399","#A7F3D0","#065F46"],g:1,d:"2.5s"},
+{id:"solarflare",n:"Solar Flare",p:175,t:"Animated",k:["#F97316","#FDE047","#FBBF24","#F97316"],g:1,d:"2.8s"},
+{id:"stardusthalo",n:"Stardust Halo",p:190,t:"Animated",k:["#E0E7FF","#A78BFA","#F0ABFC","#E0E7FF"],g:1,d:"3.8s"}
 ];
 FR.forEach(f=>f.p=Math.round(f.p*1.5/5)*5);
 const FRIDS=new Set(FR.map(f=>f.id)),fby=id=>FR.find(f=>f.id===id);
@@ -3500,12 +4115,12 @@ fst.textContent=FR.map(f=>`.pfp.fr-${f.id}{${f.k?`animation:frk-${f.id} ${f.d} e
 document.head.appendChild(fst);
 const fOwn=(u,id)=>!!(u&&u.own&&u.own["f_"+id]);
 function frameCard(f,u,b){const own=fOwn(u,f.id),on=u.frame===f.id,pv=avatar(Object.assign({},u,{frame:f.id,own:{["f_"+f.id]:1}}),true);pv.style.marginTop="0";
-  return `<div class="scard"><div class="fprev">${pv.outerHTML}</div><h3>${esc(f.n)}</h3>
+  return `<div class="scard"><div class="fprev">${pv.outerHTML}</div><h3>${esc(f.n)}</h3><p class="muted">${esc(f.t)} frame</p>
   <div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-fuse="${f.id}">Equip</button>`):`<button data-fbuy="${f.id}" ${b>=f.p?"":"disabled"}>${b>=f.p?"Buy":"Need "+(f.p-b)+" more"} · ${f.p} 🪙</button>`}</div>${own?`<p class="muted">Owned</p>`:""}</div>`}
-function framesHTML(u,b){const tiers=["Classic","Fancy","Shape","Glow","Animated"];
-  return `<p class="muted">Frames go around your profile picture. <b>Everyone</b> sees yours on the leaderboard, in People, in Friends and on your profile.</p>
+function framesHTML(u,b){
+  return `<p class="muted">Frames go around your profile picture. <b>Everyone</b> sees yours on the leaderboard, in People, in Friends and on your profile. Items are sorted from lowest to highest price.</p>
   ${u.frame&&fOwn(u,u.frame)?`<p><button class="gray" data-fnone="1">Remove my frame</button></p>`:""}
-  ${tiers.map(t=>`<h3 class="ftier">${t}</h3><div class="shopgrid">${FR.filter(f=>f.t===t).map(f=>frameCard(f,u,b)).join("")}</div>`).join("")}`}
+  <div class="shopgrid">${FR.map(f=>frameCard(f,u,b)).join("")}</div>`}
 
 /* Discord-style profile decorations: these surround the full profile card only. */
 const PROFILE_FRAMES=[
@@ -3515,8 +4130,39 @@ const PROFILE_FRAMES=[
   {id:"galaxy",n:"Galaxy",p:210,icon:"✨",desc:"A purple cosmic border with a starry glow."},
   {id:"sakura",n:"Sakura Bloom",p:160,icon:"🌸",desc:"Soft pink blossom accents."},
   {id:"golden",n:"Royal Gold",p:240,icon:"👑",desc:"A polished double-gold profile frame."},
-  {id:"ice",n:"Frostbound",p:150,icon:"❄️",desc:"Icy cyan edges and a frosted shine."}
+  {id:"ice",n:"Frostbound",p:150,icon:"❄️",desc:"Icy cyan edges and a frosted shine."},
+  {id:"crimson",n:"Crimson Edge",p:135,icon:"🩸",desc:"A deep crimson border with a sharp red glow."},
+  {id:"rosegold",n:"Rose Gold",p:185,icon:"🌹",desc:"Warm rose-gold trim with a polished shine."},
+  {id:"toxic",n:"Toxic Reactor",p:195,icon:"☢️",desc:"Radioactive green energy with a pulsing glow."},
+  {id:"void",n:"Void Walker",p:220,icon:"🌑",desc:"A dark violet edge with a mysterious outer glow."},
+  {id:"mint",n:"Mint Chill",p:115,icon:"🍃",desc:"Fresh mint and pale aqua borders."},
+  {id:"cybergrid",n:"Cyber Grid",p:205,icon:"💠",desc:"Electric blue circuitry-inspired corners and edges."},
+  {id:"royalsapphire",n:"Royal Sapphire",p:230,icon:"💎",desc:"A rich sapphire frame with a silver inner line."},
+  {id:"honeycomb",n:"Honeycomb",p:165,icon:"🍯",desc:"Golden honey tones with a geometric double edge."},
+  {id:"cloudnine",n:"Cloud Nine",p:125,icon:"☁️",desc:"Soft sky-blue and white cloudlike highlights."},
+  {id:"pixelburst",n:"Pixel Burst",p:185,icon:"🟪",desc:"A retro pixel-inspired magenta and violet frame."},
+  {id:"solareclipse",n:"Solar Eclipse",p:260,icon:"🌘",desc:"A bright solar corona surrounding a dark golden edge."},
+  {id:"prismprofile",n:"Prism Profile",p:280,icon:"🔮",desc:"A shifting spectrum of jewel colors."},
+  {id:"cherrynight",n:"Cherry Blossom Night",p:215,icon:"🌸",desc:"Pink blossoms against a midnight-purple border."},
+  {id:"deepsea",n:"Deep Sea",p:175,icon:"🐚",desc:"A layered ocean-blue frame with a cool shimmer."},
+  {id:"copperforge",n:"Copper Forge",p:155,icon:"⚒️",desc:"Burnished copper rails with a warm metallic edge."},
+  {id:"glacier",n:"Glacier Crown",p:245,icon:"🧊",desc:"A crisp ice-blue double border with a frosted shine."},
+  {id:"electriclime",n:"Electric Lime",p:190,icon:"⚡",desc:"Bright lime-green energy with a lively pulse."},
+  {id:"starlitrose",n:"Starlit Rose",p:235,icon:"🌠",desc:"A romantic-looking rose-pink shimmer with starlight accents."},
+  {id:"monochrome",n:"Monochrome",p:140,icon:"◐",desc:"A clean black, white, and silver layered frame."}
 ];
+/* Raise every shop category by 20% from its already-configured current price.
+   Apply once after every catalogue has been declared, before any prices are rendered. */
+const SHOP_PRICE_INCREASE=1.20;
+[SHOP,FR,PROFILE_FRAMES,NFX,BADGES,PLATES].forEach(catalog=>{
+  catalog.forEach(item=>{if(Number.isFinite(item.p))item.p=Math.round(item.p*SHOP_PRICE_INCREASE);});
+});
+/* Badge prices are doubled on top of the site's existing 20% shop increase. */
+BADGES.forEach(item=>{item.p=Math.round(item.p*2);});
+/* Keep every shop tab in ascending price order; names break equal-price ties. */
+[SHOP,FR,PROFILE_FRAMES,NFX,BADGES,PLATES].forEach(catalog=>{
+  catalog.sort((a,b)=>(Number(a.p)||0)-(Number(b.p)||0)||String(a.n||"").localeCompare(String(b.n||"")));
+});
 const profileFrameOwned=(u,id)=>!!(u&&u.own&&u.own["pf_"+id]);
 function profileFrameDemo(u,x){
   return `<div class="pframe-sample pframe-${x.id}"><div class="pfs-banner"></div><div class="pfs-body">${avatar(Object.assign({},u,{coinRing:false}),true).outerHTML}<span><b>${esc(nameOf(u))}</b><small>Profile preview</small></span></div></div>`;
@@ -3621,8 +4267,8 @@ NFX.forEach(x=>x.p=Math.round(x.p*1.5/5)*5);BADGES.forEach(x=>x.p=Math.round(x.p
 const pbtn=(attr,id,p,b)=>`<button data-${attr}="${id}" ${b>=p?"":"disabled"}>${b>=p?"Buy":"Need "+(p-b)+" more"} · ${p} 🪙</button>`;
 function nameCards(u,b){const nm=esc(nameOf(u));return `<p class="muted">Name effects change how your name looks <b>everywhere</b>: leaderboards, People, Friends and your profile.</p>${u.nameFx&&u.own&&u.own["n_"+u.nameFx]?`<p><button class="gray" data-nnone="1">Remove my name effect</button></p>`:""}<div class="shopgrid">${NFX.map(x=>{const own=u.own&&u.own["n_"+x.id],on=u.nameFx===x.id&&own;
   return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
-function badgeCards(u,b){return `<p class="muted">A badge shows next to your name for everyone to see.</p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own;
-  return `<div class="scard"><div class="npv big">${x.e}</div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+function badgeCards(u,b){return `<p class="muted">Badges appear next to your name. Each owned badge adds its own coin bonus to every coin payout. <b>Bonuses stack, even when a badge is not equipped.</b> Your current stacked bonus: <b>+${badgeCoinBoost(u)} 🪙 per payout.</b></p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own,boost=BADGE_COIN_BOOSTS[x.id]||1;
+  return `<div class="scard"><div class="npv big">${x.e}</div><h3>${esc(x.n)}</h3><p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 const PLby=id=>PLATES.find(x=>x.id===id);
 const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<b>${esc(nameOf(u))}</b></div>`;
 function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
@@ -3644,7 +4290,7 @@ function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u
   else body=badgeCards(u,b);
   box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Coin Shop</h2>
   <div class="shophead"><div class="tokbal">🪙 <b>${b}</b> coins <span class="muted">· ${u.tk||0} earned in total</span></div>
-  <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss. Daily quests also give bonus coins.</p></div>
+  <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss. Daily and weekly quests also give bonus coins.</p><p class="muted">${coinBoostSummary(u)}</p></div>
   <div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`;
   box.classList.remove("shop-redraw");
   if(shopCardObserver){shopCardObserver.disconnect();shopCardObserver=null;}
@@ -4535,6 +5181,32 @@ img,iframe,video,canvas,svg{max-width:100%}
 @keyframes pframeSakura{50%{border-color:#f472b6;box-shadow:inset 0 0 0 3px #be185daa,0 0 30px #f472b6bb}}
 @keyframes pframeGold{50%{border-color:#fff1a8;box-shadow:inset 0 0 0 3px #92400eaa,0 0 0 3px #facc15,0 0 32px #f59e0bcc}}
 @keyframes pframeIce{50%{border-color:#e0f2fe;box-shadow:inset 0 0 0 3px #0369a1aa,0 0 30px #22d3eecc}}
+/* Additional full-profile frame designs (new collection). */
+#profileView.pframe-crimson::after,.pframe-sample.pframe-crimson::after{border:4px solid #ef4444;box-shadow:inset 0 0 0 3px #7f1d1d88,0 0 22px #ef444488}
+#profileView.pframe-rosegold::after,.pframe-sample.pframe-rosegold::after{border:5px double #e7a1a1;box-shadow:inset 0 0 0 3px #9f526488,0 0 22px #e7a1a177}
+#profileView.pframe-toxic::after,.pframe-sample.pframe-toxic::after{border:4px solid #84cc16;box-shadow:inset 0 0 0 3px #36531499,0 0 22px #84cc16aa;animation:pframeToxic 2.2s ease-in-out infinite}
+#profileView.pframe-void::after,.pframe-sample.pframe-void::after{border:4px solid #7c3aed;box-shadow:inset 0 0 0 3px #1e1b4b,0 0 0 2px #c084fc,0 0 24px #7c3aed99}
+#profileView.pframe-mint::after,.pframe-sample.pframe-mint::after{border:4px solid #6ee7b7;box-shadow:inset 0 0 0 3px #0f766e77,0 0 18px #6ee7b777}
+#profileView.pframe-cybergrid::after,.pframe-sample.pframe-cybergrid::after{border:4px solid #22d3ee;outline:2px dashed #2563eb;outline-offset:-9px;box-shadow:inset 0 0 0 3px #164e6388,0 0 22px #06b6d499}
+#profileView.pframe-royalsapphire::after,.pframe-sample.pframe-royalsapphire::after{border:5px double #60a5fa;box-shadow:inset 0 0 0 3px #1e3a8a,0 0 0 2px #e2e8f0,0 0 24px #3b82f688}
+#profileView.pframe-honeycomb::after,.pframe-sample.pframe-honeycomb::after{border:4px solid #fbbf24;outline:2px dotted #92400e;outline-offset:-9px;box-shadow:inset 0 0 0 3px #92400e88,0 0 20px #f59e0b77}
+#profileView.pframe-cloudnine::after,.pframe-sample.pframe-cloudnine::after{border:4px solid #bae6fd;box-shadow:inset 0 0 0 3px #fff9,0 0 20px #7dd3fc99}
+#profileView.pframe-pixelburst::after,.pframe-sample.pframe-pixelburst::after{border:5px dashed #d946ef;outline:3px solid #6b21a8;outline-offset:-10px;box-shadow:inset 0 0 0 3px #581c8777,0 0 22px #c026d388}
+#profileView.pframe-solareclipse::after,.pframe-sample.pframe-solareclipse::after{border:5px double #facc15;box-shadow:inset 0 0 0 4px #713f1288,0 0 0 3px #f97316,0 0 30px #facc1588;animation:pframeSolar 3.2s ease-in-out infinite}
+#profileView.pframe-prismprofile::after,.pframe-sample.pframe-prismprofile::after{border:5px solid #a78bfa;box-shadow:inset 0 0 0 3px #ec489988,0 0 0 2px #22d3ee,0 0 24px #a78bfaaa;animation:pframePrism 4s linear infinite}
+#profileView.pframe-cherrynight::after,.pframe-sample.pframe-cherrynight::after{border:4px solid #f9a8d4;outline:2px dotted #c4b5fd;outline-offset:-9px;box-shadow:inset 0 0 0 3px #4c1d9588,0 0 22px #ec489988}
+#profileView.pframe-deepsea::after,.pframe-sample.pframe-deepsea::after{border:4px solid #0e7490;box-shadow:inset 0 0 0 3px #164e6388,0 0 0 2px #67e8f9,0 0 24px #0891b288;animation:pframeDeep 3.5s ease-in-out infinite}
+#profileView.pframe-copperforge::after,.pframe-sample.pframe-copperforge::after{border:5px double #c08457;box-shadow:inset 0 0 0 3px #78350f99,0 0 0 2px #fbbf24,0 0 20px #b4530988}
+#profileView.pframe-glacier::after,.pframe-sample.pframe-glacier::after{border:5px double #e0f2fe;box-shadow:inset 0 0 0 3px #38bdf888,0 0 0 2px #7dd3fc,0 0 28px #bae6fd99;animation:pframeGlacier 3.6s ease-in-out infinite}
+#profileView.pframe-electriclime::after,.pframe-sample.pframe-electriclime::after{border:4px solid #a3e635;box-shadow:inset 0 0 0 3px #3f621288,0 0 24px #a3e63599;animation:pframeToxic 1.7s ease-in-out infinite}
+#profileView.pframe-starlitrose::after,.pframe-sample.pframe-starlitrose::after{border:5px double #f0abfc;box-shadow:inset 0 0 0 3px #83184388,0 0 0 2px #c4b5fd,0 0 24px #f0abfc99;animation:pframeSakura 4s ease-in-out infinite}
+#profileView.pframe-monochrome::after,.pframe-sample.pframe-monochrome::after{border:5px double #e5e7eb;outline:2px solid #475569;outline-offset:-10px;box-shadow:inset 0 0 0 3px #11182799,0 0 18px #94a3b877}
+@keyframes pframeToxic{50%{box-shadow:inset 0 0 0 3px #365314bb,0 0 32px #a3e635dd}}
+@keyframes pframeSolar{50%{border-color:#fff7ae;box-shadow:inset 0 0 0 4px #713f12aa,0 0 0 4px #f97316,0 0 38px #facc15cc}}
+@keyframes pframePrism{50%{border-color:#22d3ee;box-shadow:inset 0 0 0 3px #ec4899aa,0 0 0 2px #a78bfa,0 0 34px #22d3eecc}}
+@keyframes pframeDeep{50%{border-color:#67e8f9;box-shadow:inset 0 0 0 3px #164e63aa,0 0 32px #0891b2cc}}
+@keyframes pframeGlacier{50%{border-color:#fff;box-shadow:inset 0 0 0 3px #38bdf8aa,0 0 34px #bae6fdcc}}
+@media(prefers-reduced-motion:reduce){#profileView.pframe-toxic::after,.pframe-sample.pframe-toxic::after,#profileView.pframe-solareclipse::after,.pframe-sample.pframe-solareclipse::after,#profileView.pframe-prismprofile::after,.pframe-sample.pframe-prismprofile::after,#profileView.pframe-deepsea::after,.pframe-sample.pframe-deepsea::after,#profileView.pframe-glacier::after,.pframe-sample.pframe-glacier::after,#profileView.pframe-electriclime::after,.pframe-sample.pframe-electriclime::after,#profileView.pframe-starlitrose::after,.pframe-sample.pframe-starlitrose::after{animation:none!important}}
 .pframe-sample{position:relative;isolation:isolate;overflow:hidden;min-height:108px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
 .pframe-sample .pfs-banner{height:35px;background:linear-gradient(110deg,var(--button),var(--acc),var(--button))}
 .pframe-sample .pfs-body{display:flex;align-items:center;gap:9px;padding:9px 12px}
@@ -4756,6 +5428,210 @@ body { padding-top:var(--tbh,64px) !important; }
   #padTools {max-height:calc(100vh - var(--tbh,64px) - 16px) !important;}
 }
 </style>
+
+
+<style id="weekly-quest-badge-boost-system">
+.weekly-quest-panel{border-top:3px solid #B58A22;background:linear-gradient(145deg,color-mix(in srgb,#F5B301 7%,var(--panel)),var(--panel))}
+.weekly-quest-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px;margin-top:12px}
+.weekly-dq-item{border-color:color-mix(in srgb,#C99B31 40%,var(--border));background:color-mix(in srgb,#F5B301 5%,var(--tile))}
+.weekly-dq-item .dq-track i{background:linear-gradient(90deg,#B58A22,#E7BC4D)}
+.dq-boost{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0 0;padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--button) 7%,var(--panel));border:1px solid var(--border)}
+.badge-boost{font-size:12px;font-weight:800;color:var(--heading);background:color-mix(in srgb,#F5B301 13%,var(--tile));border:1px solid color-mix(in srgb,#C99B31 36%,var(--border));border-radius:9px;padding:6px 9px;text-align:center;margin:7px 0}
+@media(max-width:600px){.weekly-quest-list{grid-template-columns:1fr}.weekly-quest-panel .dq-head{align-items:flex-start}.dq-boost{font-size:11px}}
+</style>
+
+<script id="tkam-unit3-pages-script">
+(()=>{
+  const byId=id=>document.getElementById(id);
+  const escapeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const shuffleCopy=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x};
+  const chapterRecaps=[
+    {ch:1,title:"A town, a family, and a mystery",summary:"Scout introduces Maycomb, Alabama, her family, and the way people in town know one another. She describes her father Atticus, her brother Jem, and the Finch family’s history. During the summer, a boy named Dill comes to stay nearby and becomes friends with Scout and Jem. The children are fascinated by the Radley house and the stories people tell about Boo Radley.",key:"The reader sees Maycomb through Scout’s childhood point of view. Separate what the children have actually seen from what they have only heard about Boo.",prompt:"How do rumors about the Radley family shape the children’s imagination?"},
+    {ch:2,title:"Scout’s first day of school",summary:"Scout begins school and quickly discovers that classroom rules do not match what she expected. Her teacher, Miss Caroline Fisher, is surprised that Scout can already read and tells her not to keep learning that way at home. Scout also sees that Miss Caroline does not understand the backgrounds of some Maycomb children, including Walter Cunningham.",key:"Scout’s knowledge and Miss Caroline’s expectations clash. The chapter introduces differences in family circumstances and ways of learning.",prompt:"Why does Miss Caroline misunderstand Scout’s experience?"},
+    {ch:3,title:"Walter’s lunch and a lesson in empathy",summary:"After a disagreement at school, Jem invites Walter Cunningham to lunch. Scout criticizes Walter’s table manners, and Calpurnia reminds her to treat a guest respectfully. Back at school, Miss Caroline has a difficult encounter with Burris Ewell. Later, Atticus helps Scout think about other people’s situations and offers a compromise so she can continue attending school while still reading at home.",key:"Atticus encourages Scout to imagine another person’s point of view before judging them.",prompt:"What does Atticus want Scout to consider before deciding that someone is wrong?"},
+    {ch:4,title:"Small discoveries near the Radley place",summary:"As the school year continues, Scout finds chewing gum and later coins in a knothole in a tree near the Radley property. Dill returns for the summer, and the children become bored with their usual games. They invent a play based on the stories they have heard about Boo Radley. Atticus notices the game and makes it clear that the children should respect the Radleys’ privacy.",key:"The knothole becomes a small mystery, while the children’s game shows how rumors can turn into assumptions.",prompt:"What is the difference between a fact about Boo and a story the children have invented?"},
+    {ch:5,title:"Miss Maudie offers another point of view",summary:"Jem and Dill spend more time together, leaving Scout to seek company with their neighbor Miss Maudie. Scout asks Miss Maudie about Boo Radley and hears a more sympathetic account than the neighborhood rumors. Jem and Dill try to send Boo a note through a window, but Atticus catches them and tells them to stop bothering him.",key:"Miss Maudie challenges the children’s assumptions, and Atticus emphasizes Boo’s right to privacy.",prompt:"How is Miss Maudie’s description of Boo different from the stories the children have heard?"},
+    {ch:6,title:"A nighttime visit",summary:"Near the end of Dill’s summer visit, the children make another attempt to get a look at the Radley house. Their plan goes wrong, and they hurry away after a gunshot sounds. Jem’s pants are caught on a fence as he escapes. He later returns to retrieve them, but does not immediately explain everything he discovered.",key:"The children’s curiosity leads them into a frightening situation. Jem’s secret hints that something unexpected happened after he left the yard.",prompt:"Why do you think Jem chooses not to explain what happened to his pants right away?"},
+    {ch:7,title:"Gifts in the tree",summary:"Jem tells Scout that when he went back for his pants, they had been mended and folded for him. The children continue finding small gifts in the knothole, including twine, carved soap figures, a spelling medal, and a watch. They decide to leave a thank-you note. Before they can do so, Nathan Radley fills the knothole with cement, saying the tree is dying. Atticus says the tree appears healthy, and Jem is deeply upset.",key:"The gifts suggest that someone is quietly trying to connect with the children. Sealing the knothole ends that exchange.",prompt:"What do the gifts suggest about the person leaving them?"},
+    {ch:8,title:"Snow and a neighborhood fire",summary:"Maycomb experiences an unusual snowfall, and Scout and Jem build a snow figure. Later, Miss Maudie’s house catches fire. Neighbors work together while the children watch from a safe place. After the commotion, Scout notices a blanket around her shoulders that she does not remember receiving. Jem suspects Boo Radley placed it there. Miss Maudie responds to losing her house with determination and begins thinking about a new one.",key:"The chapter shows neighbors helping one another and gives the children another reason to question their frightening picture of Boo.",prompt:"What does the blanket make Scout and Jem reconsider about Boo?"},
+    {ch:9,title:"Atticus takes an unpopular case",summary:"Scout hears classmates criticize Atticus because he is defending Tom Robinson, a Black man. Atticus explains why he believes he must do his best to defend Tom, even though he expects the case to be difficult. He asks Scout to control her temper. During the Christmas visit with family, Scout fights her cousin Francis after he insults Atticus. Uncle Jack initially punishes Scout without hearing her full explanation, then learns what happened.",key:"Atticus tries to follow his conscience and teaches Scout that self-control can take courage.",prompt:"Why does Atticus believe defending Tom is something he must do?"},
+    {ch:10,title:"A different side of Atticus",summary:"Scout and Jem think Atticus is too old to be impressive because he does not show off at sports or outdoor activities. When a sick, dangerous dog wanders into the neighborhood, Sheriff Heck Tate asks Atticus to help. Atticus handles the situation with a skill the children did not know he had. Miss Maudie explains that he was once known for his accuracy, and the children begin to see him differently. The chapter also introduces Atticus’s lesson about why mockingbirds should not be harmed.",key:"The children learn that a person’s strengths may be quiet or hidden. The mockingbird becomes an important image of harmlessness and innocence.",prompt:"What does this chapter teach Jem and Scout about judging someone by appearances?"}
+  ];
+  const characters=[
+    ["🧒","Scout Finch","Narrator","Atticus’s daughter and Jem’s younger sister. Curious, direct, and quick to speak her mind. Readers see Maycomb through her perspective."],
+    ["🧑","Jem Finch","Scout’s brother","Scout’s older brother. He joins many of her adventures and begins thinking more carefully about fairness and the feelings of others."],
+    ["⚖️","Atticus Finch","Father and lawyer","Scout and Jem’s father. Calm and thoughtful, he encourages empathy, fairness, and self-control."],
+    ["🏡","Calpurnia","Finch family caretaker","A longtime member of the Finch household who helps raise Scout and Jem. She is firm and expects them to treat people respectfully."],
+    ["🪁","Dill","Summer friend","A lively, imaginative boy who visits Maycomb during the summer and becomes close friends with Scout and Jem."],
+    ["🏠","Boo Radley","Neighbor","A neighbor who stays mostly out of public view. Much of what the children think they know about him comes from rumors rather than firsthand experience."],
+    ["🌻","Miss Maudie Atkinson","Neighbor","A friendly, independent neighbor who speaks honestly with Scout and offers a more understanding view of Boo."],
+    ["🚪","Nathan Radley","Boo’s brother","A member of the Radley household. He fills the tree’s knothole with cement, ending the children’s exchange of gifts."],
+    ["📚","Miss Caroline Fisher","Scout’s teacher","A new teacher who has trouble understanding Scout’s reading background and the different circumstances of her students."],
+    ["🍽️","Walter Cunningham","Scout’s classmate","A classmate from a family that does not accept help it cannot repay. Jem invites him to the Finch home for lunch."],
+    ["🏫","Burris Ewell","Scout’s classmate","A student whose family has a different relationship with school attendance and the town’s rules."],
+    ["🧑‍⚖️","Heck Tate","Maycomb sheriff","The sheriff who responds when a dangerous sick dog appears in the neighborhood and asks Atticus for help."],
+    ["🧑🏾","Tom Robinson","Man Atticus defends","A Black man from the Maycomb area whose case becomes a source of public criticism toward Atticus."],
+    ["🎒","Cecil Jacobs","Scout’s classmate","A student who repeats criticism of Atticus at school, testing Scout’s promise to control her temper."],
+    ["🩺","Uncle Jack Finch","Atticus’s brother","A doctor and Scout and Jem’s uncle. He visits during the Christmas holiday."],
+    ["🎄","Francis","Scout’s cousin","A cousin who repeats hurtful opinions about Atticus during the family’s Christmas visit."],
+    ["🐕","Tim Johnson","Maycomb dog","A familiar neighborhood dog whose illness creates a moment when the community must respond carefully."],
+    ["🌼","Aunt Alexandra","Atticus’s sister","A family member who places importance on family history, social position, and expectations for how children should behave."]
+  ];
+  const timeline=[
+    [1,"Scout introduces Maycomb and the Finch family","The reader learns about Scout, Jem, Atticus, and the town’s stories about the Radley place."],
+    [1,"Dill arrives for the summer","Dill becomes friends with Scout and Jem, and the children’s curiosity about Boo grows."],
+    [2,"Scout starts school","Her first day with Miss Caroline shows a clash between the school’s approach and Scout’s experience."],
+    [3,"Walter visits the Finch home","Jem invites Walter to lunch, and Calpurnia teaches Scout to be considerate toward a guest."],
+    [3,"Atticus teaches Scout about perspective","He asks her to think about another person’s situation before judging them."],
+    [4,"Scout finds things in the tree","Gum and coins appear in a knothole near the Radley property."],
+    [4,"The children create a Boo Radley game","Their game is built from neighborhood stories and guesses."],
+    [5,"Scout spends time with Miss Maudie","She hears a different account of Boo and learns not to treat rumors as facts."],
+    [5,"The note plan is stopped","Atticus tells the children to respect Boo’s privacy."],
+    [6,"The nighttime visit goes wrong","The children hurry away after a gunshot, and Jem leaves his pants behind on the fence."],
+    [7,"Jem explains what happened to his pants","He says they were mended and folded when he went back for them."],
+    [7,"The knothole gifts continue","More objects appear, including carved soap figures and a watch."],
+    [7,"Nathan Radley seals the knothole","He says the tree is dying, while Atticus thinks it looks healthy."],
+    [8,"Snow falls in Maycomb","Scout and Jem make a snow figure during the unusual weather."],
+    [8,"Miss Maudie’s house catches fire","Neighbors help during the fire, and Scout later has a blanket she did not notice being placed on her."],
+    [9,"Atticus explains why he defends Tom Robinson","He tells Scout that he must act according to his conscience despite public criticism."],
+    [9,"Scout faces insults from Cecil and Francis","She tries to control her temper at school but later fights Francis during the holiday visit."],
+    [10,"Tim Johnson becomes dangerously ill","The neighborhood is warned, and Sheriff Heck Tate asks Atticus to help."],
+    [10,"The children learn a new fact about Atticus","Miss Maudie tells them about his remarkable skill and the mockingbird lesson becomes clearer."]
+  ];
+  const themes=[
+    ["🐦","The mockingbird","Symbol","The mockingbird represents harmlessness and innocence. In Chapter 10, Atticus’s rule and Miss Maudie’s explanation connect the bird with the idea that it is wrong to harm something that does no harm."],
+    ["🌳","The knothole and gifts","Symbol","The tree becomes a quiet way for someone to communicate with Scout and Jem. The gifts suggest care and attention, while the cemented hole stops that connection."],
+    ["👟","Empathy","Theme","Atticus encourages Scout to imagine another person’s point of view. Miss Maudie also helps the children question what they assume about Boo."],
+    ["⚖️","Fairness and justice","Theme","Atticus believes he should defend Tom Robinson even when many people disagree. The story asks readers to notice how prejudice affects what people consider fair."],
+    ["🧩","Rumors versus facts","Theme","The children hear dramatic stories about Boo, but their direct observations do not always support those stories. The book encourages readers to separate evidence from gossip."],
+    ["🦁","Courage","Theme","Courage is not only about physical strength. Atticus’s choices show moral courage, and Scout is asked to show self-control when others provoke her."],
+    ["🌱","Growing up","Theme","Scout and Jem begin to see that adults and neighbors are more complicated than they first believed. Their understanding changes as they gain experience."],
+    ["🏘️","Class and reputation","Theme","Family history, money, and social labels affect how Maycomb residents are treated. The children are learning that these labels can hide a person’s real circumstances."]
+  ];
+  const vocab=[
+    ["taciturn","Chapter 1","Quiet or reserved; someone who does not speak very much."],
+    ["unsullied","Chapter 1","Clean, unspoiled, or not stained."],
+    ["vapid","Chapter 1","Dull or lacking liveliness and interest."],
+    ["condescend","Chapter 2","To speak or act as though you are better or more important than someone else."],
+    ["iniquity","Chapter 3","A very unfair or morally wrong action."],
+    ["contemptuous","Chapter 3","Showing strong disrespect or dislike."],
+    ["contentious","Chapter 3","Likely to argue; causing disagreement."],
+    ["predilection","Early chapters","A preference or special liking for something."],
+    ["vexation","Early chapters","Annoyance, frustration, or worry."],
+    ["eccentric","Early chapters","Unusual or different from what most people expect."],
+    ["feeble","Chapter 10","Weak or lacking strength."],
+    ["rudiments","Chapter 10","The basic parts or first principles of something."],
+    ["peril","Chapter 10","Serious danger or risk."],
+    ["benevolent","Early chapters","Kind and wanting to do good for others."],
+    ["malevolent","Early chapters","Showing ill will or wishing harm."]
+  ];
+  const rawQuestions=[
+    [1,"Who tells the story?","Scout Finch",["Jem Finch","Dill","Atticus Finch"],"Scout is the narrator, looking back on her childhood."],
+    [1,"Where does the story take place?","Maycomb, Alabama",["Meridian, Mississippi","Atlanta, Georgia","Montgomery, Alabama"],"Maycomb is a fictional town in Alabama."],
+    [1,"Who comes to Maycomb to stay with his aunt during the summer?","Dill",["Walter Cunningham","Cecil Jacobs","Francis"],"Dill visits his aunt, Miss Rachel, nearby."],
+    [1,"What interests Scout, Jem, and Dill about the Radley place?","The mystery and rumors about Boo Radley",["A school project","A new store","A family picnic"],"The children are curious about a neighbor they rarely see."],
+    [2,"Who is Scout’s first-grade teacher?","Miss Caroline Fisher",["Miss Maudie","Calpurnia","Aunt Alexandra"],"Miss Caroline is new to the Maycomb school."],
+    [2,"Why is Miss Caroline surprised by Scout?","Scout can already read",["Scout cannot write her name","Scout refuses to speak","Scout has skipped a grade"],"Scout’s reading ability does not fit the teacher’s expectations."],
+    [2,"Why does Walter Cunningham refuse the money offered for lunch?","He knows his family cannot repay it",["He already ate","He is not allowed to leave class","He wants to buy a book instead"],"The Cunninghams do not accept help they cannot repay."],
+    [3,"Who invites Walter Cunningham to the Finch home for lunch?","Jem",["Dill","Atticus","Scout’s teacher"],"Jem tries to make things right after Scout’s disagreement with Walter."],
+    [3,"Who reminds Scout to treat Walter respectfully at lunch?","Calpurnia",["Miss Caroline","Miss Maudie","Aunt Alexandra"],"Calpurnia corrects Scout’s rude comments about Walter."],
+    [3,"What idea does Atticus teach Scout?","Try to understand another person’s point of view",["Never ask questions","Always win an argument","Avoid making friends at school"],"Atticus encourages empathy before judgment."],
+    [3,"Who is Burris Ewell?","A student who leaves school after the first day",["Scout’s cousin","The town sheriff","Dill’s brother"],"Burris attends the first day and then leaves for the rest of the year."],
+    [4,"What does Scout first find in the tree’s knothole?","Chewing gum",["A silver coin purse","A letter from Atticus","A schoolbook"],"Scout notices gum in a knothole near the Radley place."],
+    [4,"What do Scout, Jem, and Dill turn into a game?","Stories they have heard about Boo Radley",["The school’s spelling test","A town election","A baseball match"],"Their game reenacts neighborhood rumors about Boo."],
+    [4,"What does Atticus want the children to do about the Radleys?","Respect their privacy",["Visit every afternoon","Leave gifts on the porch","Ask the neighbors for more rumors"],"Atticus tells them not to bother Boo or his family."],
+    [5,"Which neighbor gives Scout a more understanding account of Boo?","Miss Maudie",["Miss Caroline","Mrs. Dubose","Aunt Alexandra"],"Miss Maudie challenges some of the rumors the children have heard."],
+    [5,"How do Jem and Dill try to contact Boo?","They try to send a note toward a window",["They phone the sheriff","They mail a package to school","They ask Scout’s teacher"],"Atticus catches them trying to deliver a note."],
+    [6,"Why do the children hurry away from the Radley property?","A gunshot sounds and frightens them",["A school bell rings","Dill’s aunt calls them home","They see a parade"],"Their nighttime attempt to look at the house goes wrong."],
+    [6,"What happens to Jem’s pants as he escapes?","They get caught on a fence",["He trades them with Dill","He leaves them at school","They fall into a creek"],"Jem has to return later to retrieve them."],
+    [7,"What surprising condition are Jem’s pants in when he retrieves them?","They have been mended and folded",["They are missing","They are covered in paint","They have been replaced"],"Jem tells Scout that someone repaired them."],
+    [7,"Which item is among the gifts in the knothole?","Carved soap figures",["A new pair of shoes","A library card","A classroom bell"],"Other gifts include twine, a medal, gum, and a watch."],
+    [7,"Who fills the knothole with cement?","Nathan Radley",["Atticus Finch","Heck Tate","Mr. Cunningham"],"Nathan says he is sealing it because the tree is dying."],
+    [7,"What does Atticus say about the tree?","It appears healthy",["It has fallen over","It is full of insects","It has no leaves all year"],"Atticus’s observation does not match Nathan’s explanation."],
+    [8,"What unusual weather happens in Maycomb?","Snow falls",["A hurricane arrives","A sandstorm covers town","It rains for a month"],"The snowfall is unusual enough to excite the children."],
+    [8,"Whose house catches fire?","Miss Maudie’s",["The Finch home","The schoolhouse","The post office"],"Neighbors help during the fire."],
+    [8,"What does Scout discover after the fire?","A blanket has been placed around her shoulders",["A letter is in her pocket","Her shoes have disappeared","A gift is on the porch"],"Jem suspects Boo was the person who placed the blanket there."],
+    [9,"Who is Tom Robinson?","A man Atticus agrees to defend",["Scout’s teacher","The town doctor","Dill’s uncle"],"Atticus takes the case despite strong public criticism."],
+    [9,"Why does Atticus say he must defend Tom?","It is the right thing for him to do according to his conscience",["He wants to become sheriff","Tom asks him to leave town","It is a school assignment"],"Atticus believes he must try even when the case will be difficult."],
+    [9,"Who criticizes Atticus at Scout’s school?","Cecil Jacobs",["Walter Cunningham","Dill","Heck Tate"],"Cecil repeats criticism of Atticus’s decision to defend Tom."],
+    [9,"Why does Scout fight Francis?","Francis insults Atticus during the family visit",["Francis takes her book","Francis breaks her toy","Francis refuses to play a game"],"Scout reacts after Francis repeats hurtful opinions about her father."],
+    [9,"Who is Uncle Jack?","Atticus’s brother",["Miss Maudie’s brother","Dill’s father","Scout’s teacher"],"Uncle Jack visits the Finch family during the holidays."],
+    [10,"How do Scout and Jem first think of Atticus?","They think he is old and not very athletic",["They think he is the loudest man in town","They think he is a famous singer","They think he dislikes reading"],"They do not yet understand his quiet strengths."],
+    [10,"What is Atticus’s rule about mockingbirds?","Do not harm them",["Keep them as pets","Feed them only in winter","Use them for target practice"],"The bird is used as an image of harmlessness."],
+    [10,"What is wrong with Tim Johnson?","The dog has rabies",["The dog is lost","The dog is asleep","The dog is afraid of rain"],"The dog’s illness makes the neighborhood take precautions."],
+    [10,"Who is the sheriff who asks Atticus to help?","Heck Tate",["Nathan Radley","Uncle Jack","Mr. Cunningham"],"Sheriff Heck Tate is present when the dog becomes a danger."],
+    [10,"What nickname had Atticus earned for his skill?","One-Shot Finch",["Maycomb Runner","The Bluejay King","Sheriff Finch"],"Miss Maudie explains that Atticus was known for his accuracy."],
+    [10,"What do the children learn about Atticus?","He has abilities he does not show off",["He plans to leave Maycomb","He dislikes his neighbors","He wants to be a teacher"],"The chapter changes their idea of what makes someone impressive."],
+    [1,"What is Scout’s relationship to Jem?","She is his younger sister",["She is his cousin","She is his teacher","She is his neighbor"],"Jem is Scout’s older brother."],
+    [1,"What is Calpurnia’s role in the Finch home?","She helps care for the children and household",["She is the school principal","She owns the Radley home","She is Dill’s aunt"],"Calpurnia is an important adult in Scout and Jem’s daily lives."],
+    [5,"What does Atticus say the children should not do to Boo?","Torment him or treat him like a neighborhood show",["Invite him to school","Give him a book report","Tell Miss Maudie about him"],"Atticus says Boo deserves privacy and respect."],
+    [8,"How does Miss Maudie respond after losing her house?","She stays positive and begins planning what comes next",["She moves away immediately","She blames Scout","She refuses to speak to neighbors"],"Miss Maudie shows resilience after the fire."],
+    [9,"What does Atticus ask Scout to practice when people provoke her?","Self-control",["Avoid reading","Keep every opinion secret","Stop asking questions"],"Atticus believes controlling her temper is important."],
+    [10,"What does Miss Maudie explain about mockingbirds?","They are harmless and make music",["They damage gardens","They frighten every animal","They only sing at night"],"Her explanation helps Scout understand Atticus’s rule."],
+    [4,"What do the children find after the gum?","Two coins",["A pocket watch","A written note","A medal"],"The coins are another early discovery in the tree."],
+    [6,"Who supplies an explanation for the missing pants when Atticus asks?","Dill",["Miss Maudie","Calpurnia","Cecil Jacobs"],"Dill invents an excuse to keep Jem out of trouble."],
+    [7,"What do the children want to leave in the knothole?","A thank-you note",["A school schedule","A map of Maycomb","A list of rumors"],"They want to answer the unknown gift-giver."],
+    [9,"What does Scout do when Cecil first provokes her?","She tries to walk away instead of fighting",["She leaves school forever","She asks him to move in","She tells him to fight Jem"],"Scout remembers Atticus’s request to control her temper."],
+    [3,"What does Atticus offer as a compromise about school?","Scout can keep reading at home while going to school",["Scout can stop attending school","Scout can change teachers immediately","Scout can skip all homework"],"Atticus balances school attendance with Scout’s love of reading."]
+  ];
+  const questionBank=rawQuestions.map(([ch,q,answer,wrong,why])=>({ch,q,answer,why,options:[answer,...wrong]}));
+  const chapters={};chapterRecaps.forEach(x=>chapters[x.ch]=x);
+
+  function saveRead(ch,yes){const u=typeof me==="function"?me():null;if(!u)return;u.tkamRead=u.tkamRead||{};if(yes)u.tkamRead[ch]=true;else delete u.tkamRead[ch];if(typeof save==="function")save();}
+  function drawRecaps(){const root=byId("tkamRecapList");if(!root)return;const u=typeof me==="function"?me():null,read=u&&u.tkamRead||{},count=chapterRecaps.filter(x=>read[x.ch]).length;const countEl=byId("tkamReadCount"),bar=byId("tkamReadBar");if(countEl)countEl.textContent=count+" of 10 reviewed";if(bar)bar.style.width=(count*10)+"%";
+    root.innerHTML=chapterRecaps.map(x=>`<article class="t3-recap"><div class="t3-recap-head"><h3>Chapter ${x.ch}: ${escapeText(x.title)}</h3><button type="button" class="gray t3-read-btn" data-t3-read="${x.ch}" aria-pressed="${!!read[x.ch]}">${read[x.ch]?"✓ Reviewed":"Mark as reviewed"}</button></div><p>${escapeText(x.summary)}</p><div class="t3-keyline"><b>Remember:</b> ${escapeText(x.key)}</div><details><summary>Quick check-in</summary><p>${escapeText(x.prompt)}</p></details></article>`).join("");
+  }
+  function drawCharacters(){const root=byId("tkamCharacterGrid");if(!root)return;const query=(byId("tkamCharacterSearch")?.value||"").trim().toLowerCase();const rows=characters.filter(x=>x.slice(1).join(" ").toLowerCase().includes(query));root.innerHTML=rows.length?rows.map((x,i)=>`<article class="t3-character" style="--mb-i:${i}"><span class="mb-avatar">${x[0]}</span><small>${escapeText(x[2])}</small><h3>${escapeText(x[1])}</h3><p>${escapeText(x[3])}</p></article>`).join(""):`<div class="mistake-empty">No characters match that search.</div>`;}
+  function drawTimeline(){const root=byId("tkamTimelineContent");if(!root)return;const filter=byId("tkamTimelineFilter")?.value||"all";const rows=timeline.filter(x=>filter==="all"||String(x[0])===filter);root.innerHTML=rows.map(([ch,title,desc])=>`<article class="t3-event"><small>Chapter ${ch}</small><h3>${escapeText(title)}</h3><p>${escapeText(desc)}</p></article>`).join("");}
+  function drawThemes(){const root=byId("tkamThemesContent");if(!root)return;root.innerHTML=themes.map(x=>`<article class="t3-theme-card"><h3>${x[0]} ${escapeText(x[1])}</h3><p>${escapeText(x[3])}</p><span class="t3-tag">${escapeText(x[2])} · Chapters 1–10</span></article>`).join("");}
+  function drawVocab(){const root=byId("tkamVocabContent");if(!root)return;root.innerHTML=vocab.map((x,i)=>`<article class="t3-vocab-card"><small>${escapeText(x[1])}</small><b>${escapeText(x[0])}</b><p id="tkamVocabDef${i}" class="hidden">${escapeText(x[2])}</p><button type="button" class="gray" data-t3-vocab-reveal="${i}">Reveal meaning</button></article>`).join("");}
+  const quizState={items:[],index:0,score:0,chosen:null,done:false};
+  function makeRound(n){return shuffleCopy(questionBank).slice(0,n).map(q=>({...q,options:shuffleCopy(q.options)}));}
+  function recordWrong(q,guess,source){if(typeof addMistake!=="function")return;addMistake({source,category:"To Kill a Mockingbird",question:"Chapter "+q.ch+": "+q.q,answer:q.answer,userAnswer:guess||"Skipped",choices:q.options,context:q.why,kind:"choice",key:"tkam|"+source+"|ch"+q.ch+"|"+q.q});}
+  function startQuiz(){quizState.items=makeRound(10);quizState.index=0;quizState.score=0;quizState.chosen=null;quizState.done=false;drawQuiz();}
+  function drawQuiz(){const root=byId("tkamQuizContent");if(!root)return;if(quizState.done){root.innerHTML=`<div class="t3-results"><div class="eyebrow">Round complete</div><div class="score">${quizState.score}/10</div><h2>${quizState.score>=9?"Excellent work!":quizState.score>=7?"Nice job!":"Good practice—keep going!"}</h2><p>Your missed answers have been added to the Mistake Locker.</p><button type="button" id="tkamQuizAgain">🔀 Try another random round</button></div>`;return;}const q=quizState.items[quizState.index];root.innerHTML=`<div class="t3-qtop"><span>Question ${quizState.index+1} of ${quizState.items.length}</span><span>Chapter ${q.ch}</span></div><div class="t3-track"><i style="width:${((quizState.index+1)/quizState.items.length)*100}%"></i></div><div class="t3-question">${escapeText(q.q)}</div><div class="t3-options">${q.options.map((o,i)=>`<button type="button" class="t3-option" data-t3-quiz-choice="${i}"><span class="t3-letter">${String.fromCharCode(65+i)}</span><span>${escapeText(o)}</span></button>`).join("")}</div><div id="tkamQuizFeedback"></div><div class="t3-next-row"><span class="muted">Score: ${quizState.score}</span><button type="button" id="tkamQuizNext" disabled>Next question →</button></div>`;}
+  function answerQuiz(i){if(quizState.chosen!==null||quizState.done)return;const q=quizState.items[quizState.index],guess=q.options[i],ok=guess===q.answer;quizState.chosen=i;if(ok)quizState.score++;else recordWrong(q,guess,"Unit 3 Random Quiz");const root=byId("tkamQuizContent");root.querySelectorAll("[data-t3-quiz-choice]").forEach(b=>{const ix=+b.dataset.t3QuizChoice,val=q.options[ix];b.disabled=true;if(val===q.answer)b.classList.add("good");else if(ix===i)b.classList.add("bad")});const fb=byId("tkamQuizFeedback");if(fb)fb.innerHTML=`<div class="t3-feedback ${ok?"good":"bad"}"><b>${ok?"✅ Correct!":"↻ Not quite."}</b><br>${ok?"You got it.":"Correct answer: "+escapeText(q.answer)}<br><span>${escapeText(q.why)}</span></div>`;const next=byId("tkamQuizNext");if(next){next.disabled=false;next.textContent=quizState.index===9?"See results":"Next question →"}}
+  function nextQuiz(){if(quizState.chosen===null)return;if(quizState.index>=9){quizState.done=true;drawQuiz();return;}quizState.index++;quizState.chosen=null;drawQuiz();}
+
+  let vocabQuiz={items:[],index:0,score:0,chosen:null,done:false};
+  function startVocabQuiz(){vocabQuiz={items:shuffleCopy(vocab).slice(0,10).map(x=>({word:x[0],chapter:x[1],answer:x[2],options:shuffleCopy([x[2],...shuffleCopy(vocab.filter(v=>v[0]!==x[0]).map(v=>v[2])).slice(0,3)] )})),index:0,score:0,chosen:null,done:false};drawVocabQuiz();}
+  function drawVocabQuiz(){const root=byId("tkamVocabQuiz");if(!root)return;root.classList.remove("hidden");if(vocabQuiz.done){root.innerHTML=`<div class="t3-results"><div class="score">${vocabQuiz.score}/10</div><h3>Vocabulary round complete</h3><button type="button" id="tkamVocabAgain">Practice again</button></div>`;return;}const q=vocabQuiz.items[vocabQuiz.index];root.innerHTML=`<div class="t3-qtop"><span>Vocabulary ${vocabQuiz.index+1}/10</span><span>${escapeText(q.chapter)}</span></div><div class="t3-question">What does <b>${escapeText(q.word)}</b> mean?</div><div class="t3-options">${q.options.map((o,i)=>`<button class="t3-option" type="button" data-t3-vquiz-choice="${i}"><span class="t3-letter">${String.fromCharCode(65+i)}</span>${escapeText(o)}</button>`).join("")}</div><div id="tkamVocabFeedback"></div><div class="t3-next-row"><span class="muted">Score: ${vocabQuiz.score}</span><button type="button" id="tkamVocabNext" disabled>Next →</button></div>`;}
+  function answerVocab(i){if(vocabQuiz.chosen!==null||vocabQuiz.done)return;const q=vocabQuiz.items[vocabQuiz.index],guess=q.options[i],ok=guess===q.answer;vocabQuiz.chosen=i;if(ok)vocabQuiz.score++;else if(typeof addMistake==="function")addMistake({source:"Unit 3 Vocabulary",category:"To Kill a Mockingbird Vocabulary",question:"What does '"+q.word+"' mean?",answer:q.answer,userAnswer:guess,choices:q.options,context:q.chapter,kind:"choice"});const root=byId("tkamVocabQuiz");root.querySelectorAll("[data-t3-vquiz-choice]").forEach(b=>{const ix=+b.dataset.t3VquizChoice;b.disabled=true;if(q.options[ix]===q.answer)b.classList.add("good");else if(ix===i)b.classList.add("bad")});byId("tkamVocabFeedback").innerHTML=`<div class="t3-feedback ${ok?"good":"bad"}">${ok?"✅ Correct!":"Correct meaning: "+escapeText(q.answer)}</div>`;const next=byId("tkamVocabNext");next.disabled=false;next.textContent=vocabQuiz.index===9?"Results":"Next →";}
+  function nextVocab(){if(vocabQuiz.chosen===null)return;if(vocabQuiz.index===9){vocabQuiz.done=true;drawVocabQuiz();return;}vocabQuiz.index++;vocabQuiz.chosen=null;drawVocabQuiz();}
+
+  let testState={items:[],answers:{},submitted:false};
+  function startTest(){testState={items:makeRound(30),answers:{},submitted:false};drawTest();}
+  function drawTest(){const root=byId("tkamTestContent");if(!root)return;if(testState.submitted){const score=testState.items.reduce((n,q,i)=>n+(testState.answers[i]===q.answer?1:0),0);const missed=testState.items.length-score;root.innerHTML=`<div class="t3-results"><div class="eyebrow">Mock test complete</div><div class="score">${score}/30</div><h2>${score>=27?"Excellent work!":score>=23?"Strong effort!":score>=18?"Good progress!":"Keep practicing—you can improve!"}</h2><p>${missed} question${missed===1?" was":"s were"} missed or left blank. Those questions have been added to your Mistake Locker.</p><div class="t3-test-summary"><h3>Review your answers</h3>${testState.items.map((q,i)=>{const a=testState.answers[i],ok=a===q.answer;return `<p><b>${i+1}. ${ok?"✓":"✗"} ${escapeText(q.q)}</b><br><span class="muted">Your answer: ${escapeText(a||"Skipped")} · Correct: ${escapeText(q.answer)}</span></p>`}).join("")}</div><button type="button" id="tkamTestRestartResult">↻ Take a new randomized test</button></div>`;return;}
+    root.innerHTML=`<div class="t3-qtop"><span>30 questions</span><span>${Object.keys(testState.answers).length}/30 answered</span></div><div class="t3-track"><i style="width:${Object.keys(testState.answers).length/30*100}%"></i></div>${testState.items.map((q,i)=>`<article class="t3-test-question"><h3>${i+1}. ${escapeText(q.q)} <small class="muted">· Ch. ${q.ch}</small></h3><div class="t3-options">${q.options.map((o,j)=>`<button type="button" class="t3-option ${testState.answers[i]===o?"chosen":""}" data-t3-test-q="${i}" data-t3-test-choice="${j}"><span class="t3-letter">${String.fromCharCode(65+j)}</span>${escapeText(o)}</button>`).join("")}</div></article>`).join("")}<div class="t3-next-row"><span class="muted">Unanswered questions are treated as missed.</span><button type="button" id="tkamTestSubmit">Submit mock test</button></div>`;
+  }
+  function chooseTest(i,j){if(testState.submitted)return;const q=testState.items[i],chosen=q.options[j];testState.answers[i]=chosen;const root=byId("tkamTestContent");root.querySelectorAll(`[data-t3-test-q="${i}"]`).forEach(b=>b.classList.toggle("chosen",+b.dataset.t3TestChoice===j));const count=Object.keys(testState.answers).length;const c=root.querySelector(".t3-qtop span:last-child");if(c)c.textContent=count+"/30 answered";const bar=root.querySelector(".t3-track i");if(bar)bar.style.width=(count/30*100)+"%";}
+  function submitTest(){if(testState.submitted)return;const answered=Object.keys(testState.answers).length;if(answered<30&&!confirm("You answered "+answered+" of 30 questions. Submit anyway? Unanswered questions will count as missed."))return;testState.items.forEach((q,i)=>{if(testState.answers[i]!==q.answer)recordWrong(q,testState.answers[i]||"Skipped","Unit 3 30-Question Mock Test")});testState.submitted=true;drawTest();}
+
+  function setup(){drawRecaps();drawCharacters();drawTimeline();drawThemes();drawVocab();if(!quizState.items.length)startQuiz();if(!testState.items.length)startTest();}
+  const originalShow=show;
+  show=function(page){originalShow(page);if(["mockingbird","tkamrecaps","tkamcharacters","tkamquiz","tkamtimeline","tkamthemes","tkamvocab","tkamtest"].includes(page)){setup();if(page==="tkamquiz"&&!quizState.items.length)startQuiz();if(page==="tkamtest"&&!testState.items.length)startTest();}};
+
+  document.addEventListener("click",e=>{
+    const read=e.target.closest("[data-t3-read]");if(read){const ch=read.dataset.t3Read,u=typeof me==="function"?me():null;if(!u)return;const yes=!(u.tkamRead&&u.tkamRead[ch]);saveRead(ch,yes);drawRecaps();return;}
+    const reveal=e.target.closest("[data-t3-vocab-reveal]");if(reveal){const i=+reveal.dataset.t3VocabReveal,def=byId("tkamVocabDef"+i);if(def){def.classList.toggle("hidden");reveal.textContent=def.classList.contains("hidden")?"Reveal meaning":"Hide meaning";}return;}
+    if(e.target.closest("#tkamQuizNew")){startQuiz();return;}
+    if(e.target.closest("#tkamQuizAgain")){startQuiz();return;}
+    const qchoice=e.target.closest("[data-t3-quiz-choice]");if(qchoice){answerQuiz(+qchoice.dataset.t3QuizChoice);return;}
+    if(e.target.closest("#tkamQuizNext")){nextQuiz();return;}
+    if(e.target.closest("#tkamVocabShuffle")){vocab.splice(0,vocab.length,...shuffleCopy(vocab));drawVocab();return;}
+    if(e.target.closest("#tkamVocabQuizStart")){startVocabQuiz();return;}
+    const vc=e.target.closest("[data-t3-vquiz-choice]");if(vc){answerVocab(+vc.dataset.t3VquizChoice);return;}
+    if(e.target.closest("#tkamVocabNext")){nextVocab();return;}
+    if(e.target.closest("#tkamVocabAgain")){startVocabQuiz();return;}
+    const tc=e.target.closest("[data-t3-test-q][data-t3-test-choice]");if(tc){chooseTest(+tc.dataset.t3TestQ,+tc.dataset.t3TestChoice);return;}
+    if(e.target.closest("#tkamTestSubmit")){submitTest();return;}
+    if(e.target.closest("#tkamTestRestart")||e.target.closest("#tkamTestRestartResult")){startTest();return;}
+  });
+  byId("tkamCharacterSearch")?.addEventListener("input",drawCharacters);
+  byId("tkamTimelineFilter")?.addEventListener("change",drawTimeline);
+  setup();
+})();
+</script>
 
 </body>
 </html>
