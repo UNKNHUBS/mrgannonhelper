@@ -512,7 +512,121 @@ aside details[open]>:not(summary){animation:drop .4s var(--ease) both}
 </style>
 <style>
 /* ===== v39: shop, tokens, duel gamemodes ===== */
+/* ===== Leaderboard navigation + Duel Arena v2 ===== */
+.lb-view-tabs{display:flex;align-items:stretch;gap:8px;width:min(100%,700px);margin:16px 0 22px;padding:6px;border:1px solid var(--border);border-radius:18px;background:var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.lb-view-tabs button{position:relative;display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:68px;margin:0;padding:10px 14px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--text);text-align:left;box-shadow:none;overflow:hidden;transition:background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+.lb-view-tabs button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--panel) 72%,transparent);border-color:var(--border);box-shadow:0 6px 18px -14px rgba(0,0,0,.4)}
+.lb-view-tabs button.active{background:var(--panel);color:var(--heading);border-color:color-mix(in srgb,var(--button) 42%,var(--border));box-shadow:0 5px 18px -12px var(--button),inset 0 0 0 1px color-mix(in srgb,var(--button) 10%,transparent)}
+.lb-tab-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--tile);font-size:21px;transition:transform .25s ease,background .25s ease}
+.lb-view-tabs button.active .lb-tab-icon{background:var(--button);color:#fff;transform:scale(1.04)}
+.lb-tab-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.lb-tab-copy b{font-size:14px;line-height:1.2;letter-spacing:-.01em}
+.lb-tab-copy small{font-size:11px;font-weight:600;color:var(--muted);white-space:normal;line-height:1.35}
+.lb-tab-arrow{flex:none;font-size:23px;line-height:1;color:var(--muted);transition:transform .2s ease,color .2s ease}
+.lb-view-tabs button.active .lb-tab-arrow{color:var(--button);transform:translateX(3px)}
+#practiceLeaderboardPanel,#duelLeaderboardInBoard{min-width:0;width:100%}
+#duelLeaderboardInBoard{overflow:visible}
 .dmode{display:flex;flex-wrap:wrap}
+.duel-leaderboard{display:grid;gap:18px;min-width:0;margin:0;padding:0;border:0;animation:dlbPageIn .42s cubic-bezier(.2,.75,.25,1) both}
+.dlb-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;min-width:0;min-height:174px;margin:0;padding:28px clamp(20px,3vw,34px);border:1px solid rgba(255,255,255,.11);border-radius:24px;background:radial-gradient(circle at 84% 12%,rgba(125,255,194,.22),transparent 28%),linear-gradient(118deg,#09291f 0%,#0d4932 46%,#13734a 100%);color:#f4fff8;box-shadow:0 20px 44px -26px rgba(5,48,30,.72)}
+.dlb-hero:before,.dlb-hero:after{content:"";position:absolute;z-index:0;pointer-events:none;border-radius:50%}
+.dlb-hero:before{width:330px;height:330px;right:8%;top:-235px;border:1px solid rgba(255,255,255,.2);box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 54px rgba(255,255,255,.025),0 0 0 92px rgba(255,255,255,.018);animation:dlbOrbit 32s linear infinite}
+.dlb-hero:after{width:210px;height:210px;right:-50px;bottom:-155px;background:rgba(255,255,255,.075);filter:blur(1px);animation:dlbFloat 7s ease-in-out infinite}
+.dlb-hero-copy,.dlb-refresh{position:relative;z-index:1}
+.dlb-hero-copy{min-width:0;max-width:680px}
+.dlb-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border:1px solid rgba(216,255,230,.24);border-radius:999px;background:rgba(255,255,255,.075);color:#cbf6d8;font-size:9px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}
+.dlb-eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:#70e7a1;box-shadow:0 0 0 4px rgba(112,231,161,.12);animation:dlbPulse 2s ease-in-out infinite}
+.dlb-hero h3{margin:0;color:#fff;font-size:clamp(25px,3.2vw,36px);line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
+.dlb-hero p.dlb-sub{max-width:590px;margin:10px 0 0;color:#d4ecdd;font-size:13px;line-height:1.6}
+.dlb-refresh{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;min-height:44px;margin:0!important;padding:10px 15px!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:12px!important;background:rgba(255,255,255,.105)!important;color:#fff!important;font-size:12px;font-weight:800;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 5px 16px -12px rgba(0,0,0,.7);transition:background .2s ease,transform .2s ease,border-color .2s ease}
+.dlb-refresh:hover:not(:disabled){transform:translateY(-2px);background:rgba(255,255,255,.19)!important;border-color:rgba(255,255,255,.45)!important}
+.dlb-refresh:disabled{opacity:.75;cursor:progress}
+.dlb-refresh:disabled .dlb-refresh-icon{animation:dlbSpin .8s linear infinite}
+.dlb-personal{display:grid;grid-template-columns:minmax(190px,1.35fr) repeat(3,minmax(0,.72fr));gap:11px;align-items:stretch;margin:0}
+.dlb-personal-intro,.dlb-stat{position:relative;overflow:hidden;min-width:0;min-height:108px;padding:16px 17px;border:1px solid var(--border);border-radius:17px;background:var(--panel);box-shadow:0 5px 16px -14px rgba(0,0,0,.28)}
+.dlb-personal-intro{background:linear-gradient(145deg,color-mix(in srgb,var(--button) 11%,var(--panel)),var(--panel) 76%)}
+.dlb-personal-intro:after{content:"⚔";position:absolute;right:12px;bottom:-18px;color:color-mix(in srgb,var(--button) 10%,transparent);font-size:82px;line-height:1;transform:rotate(-12deg);pointer-events:none}
+.dlb-personal-intro .small-label,.dlb-stat span{display:block;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:900}
+.dlb-personal-intro strong{position:relative;z-index:1;display:block;margin:7px 0 3px;color:var(--heading);font-size:clamp(17px,2vw,21px);line-height:1.18;letter-spacing:-.03em}
+.dlb-personal-intro p{position:relative;z-index:1;margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.dlb-stat{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.dlb-stat b{color:var(--heading);font-size:clamp(25px,2.8vw,31px);font-weight:900;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.dlb-stat.primary{border-color:color-mix(in srgb,var(--button) 46%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--button) 12%,var(--panel)),var(--panel))}
+.dlb-stat.primary b{color:var(--button)}
+.dlb-section{min-width:0;padding:18px;border:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--panel) 94%,var(--tile));box-shadow:0 8px 24px -22px rgba(0,0,0,.38)}
+.dlb-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0;margin:0 0 13px}
+.dlb-section-head h4{margin:0;color:var(--heading);font-size:18px;font-weight:900;letter-spacing:-.025em}
+.dlb-section-head p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.dlb-section-kicker{color:var(--button);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.dlb-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;max-width:820px;margin:14px auto 18px}
+/* Center the podium when the leaderboard has fewer than three players. */
+.dlb-podium.count-1{grid-template-columns:minmax(0,min(100%,420px));justify-content:center;max-width:620px}
+.dlb-podium.count-1 .dlb-podium-card{min-height:184px}
+.dlb-podium.count-2{grid-template-columns:repeat(2,minmax(0,330px));justify-content:center;max-width:700px}
+.dlb-podium.count-2 .dlb-podium-card{order:0;min-height:164px}
+.dlb-podium.count-2 .dlb-podium-card.rank-1{min-height:184px}
+.dlb-podium-card{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:150px;padding:17px 10px 15px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(160deg,var(--panel),var(--tile));text-align:center;overflow:hidden;box-shadow:0 8px 20px -18px rgba(0,0,0,.45);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.dlb-podium-card:before{content:"";position:absolute;z-index:-1;inset:0;opacity:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.65),transparent 60%);transition:opacity .25s ease}
+.dlb-podium-card:hover{transform:translateY(-5px);box-shadow:0 16px 28px -20px rgba(0,0,0,.5)}.dlb-podium-card:hover:before{opacity:.8}
+.dlb-podium-card.rank-1{order:2;min-height:190px;border-color:#d4a72d;background:linear-gradient(155deg,rgba(246,196,75,.25),var(--panel) 78%);box-shadow:0 12px 26px -20px rgba(181,126,14,.75)}
+.dlb-podium-card.rank-2{order:1;min-height:164px;border-color:color-mix(in srgb,#98a8ba 55%,var(--border))}
+.dlb-podium-card.rank-3{order:3;min-height:150px;border-color:color-mix(in srgb,#bd8356 52%,var(--border))}
+.dlb-medal{width:40px;height:40px;display:grid;place-items:center;margin-bottom:9px;border:1px solid var(--border);border-radius:50%;background:var(--tile);font-size:21px;box-shadow:0 5px 12px -9px rgba(0,0,0,.5)}
+.rank-1 .dlb-medal{width:48px;height:48px;border-color:rgba(214,168,46,.45);background:rgba(245,179,1,.18);font-size:25px;animation:dlbMedalBob 3s ease-in-out infinite}
+.dlb-podium-name{display:block;max-width:100%;color:var(--heading);font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlb-podium-detail{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4}
+.dlb-podium-wins{display:block;margin-top:9px;color:var(--heading);font-size:27px;font-weight:950;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.rank-1 .dlb-podium-wins{color:#ad7900;font-size:32px}.dlb-podium-wins small{font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--muted)}
+.dlb-list{display:grid;gap:7px;max-width:920px;margin:0 auto}
+.dlb-list-head,.dlb-row{display:grid;grid-template-columns:42px minmax(0,1fr) repeat(3,minmax(65px,.28fr));gap:10px;align-items:center;min-width:0}
+.dlb-list-head{padding:0 14px 7px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.dlb-list-head span:not(:nth-child(-n+2)){text-align:right}
+.dlb-row{padding:10px 14px;border:1px solid var(--border);border-radius:13px;background:var(--panel);transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;animation:dlbRowIn .35s both;animation-delay:calc(var(--dlb-i,0)*28ms)}
+.dlb-row:hover{transform:translateX(3px);border-color:color-mix(in srgb,var(--button) 48%,var(--border));box-shadow:0 7px 16px -15px var(--button)}
+.dlb-row.mine{border-color:color-mix(in srgb,var(--button) 65%,var(--border));background:color-mix(in srgb,var(--button) 8%,var(--panel));box-shadow:inset 3px 0 var(--button)}
+.dlb-rank{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--tile);color:var(--muted);font-size:11px;font-weight:950;font-variant-numeric:tabular-nums}
+.dlb-player{min-width:0}.dlb-player b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--heading);font-size:13px;font-weight:850}.dlb-player small{display:block;margin-top:2px;color:var(--muted);font-size:10px}
+.dlb-metric{text-align:right;min-width:0}.dlb-metric b{display:block;color:var(--heading);font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}.dlb-metric small{display:block;margin-top:2px;color:var(--muted);font-size:9px}
+.dlb-empty{padding:26px 16px;border:1px dashed var(--border);border-radius:15px;background:var(--tile);color:var(--muted);font-size:12px;line-height:1.55;text-align:center}
+.dlb-level-tabs{display:flex;gap:7px;max-width:100%;margin:0 0 13px;padding:3px 2px 9px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;scroll-snap-type:x proximity}
+.dlb-level-tab{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:116px;min-height:43px;margin:0!important;padding:8px 11px!important;border:1px solid var(--border)!important;border-radius:12px!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:none!important;scroll-snap-align:start;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.dlb-level-tab:hover:not(:disabled){transform:translateY(-2px);border-color:var(--button)!important;box-shadow:0 7px 16px -13px var(--button)!important}
+.dlb-level-tab[aria-selected=true]{border-color:var(--button)!important;background:color-mix(in srgb,var(--button) 12%,var(--panel))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--button) 15%,transparent)!important;color:var(--heading)!important}
+.dlb-level-tab .dlb-tab-emoji{font-size:17px}.dlb-level-tab .dlb-tab-name{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}.dlb-level-tab b{font-size:11px;line-height:1.2;white-space:nowrap}.dlb-level-tab small{color:var(--muted);font-size:9px;line-height:1.2}
+.dlb-level-panel{position:relative;overflow:hidden;min-width:0;padding:17px;border:1px solid var(--border);border-radius:17px;background:var(--panel);animation:dlbPanelIn .3s cubic-bezier(.2,.75,.25,1) both}
+.dlb-level-panel:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--button),color-mix(in srgb,var(--button) 20%,var(--acc,#f0bd49)),var(--button));background-size:200% 100%;animation:dlbShimmer 5s linear infinite}
+.dlb-level-head{display:flex;align-items:center;gap:12px;min-width:0;margin-bottom:14px}
+.dlb-level-icon{width:47px;height:47px;display:grid;place-items:center;flex:none;border:1px solid var(--border);border-radius:14px;background:var(--tile);font-size:25px;box-shadow:0 6px 14px -12px rgba(0,0,0,.4)}
+.dlb-level-title{flex:1;min-width:0}.dlb-level-title small{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.dlb-level-title h5{margin:2px 0 0;color:var(--heading);font-size:19px;font-weight:950;letter-spacing:-.03em;line-height:1.2}
+.dlb-level-badge{flex:none;padding:6px 9px;border:1px solid var(--border);border-radius:999px;background:var(--tile);color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.dlb-level-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 14px;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:var(--tile)}
+.dlb-level-progress-copy b{display:block;color:var(--heading);font-size:12px}.dlb-level-progress-copy small{display:block;margin-top:2px;color:var(--muted);font-size:10px}
+.dlb-level-progress-value{color:var(--button);font-size:22px;font-weight:950;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.dlb-progress-line{height:7px;margin-top:8px;border-radius:99px;background:color-mix(in srgb,var(--border) 70%,transparent);overflow:hidden}
+.dlb-progress-line i{display:block;width:var(--dlb-progress,0%);height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--button),color-mix(in srgb,var(--button) 45%,#efbc4c));transform-origin:left;animation:dlbProgressIn .8s cubic-bezier(.2,.7,.2,1) both}
+.dlb-level-list{display:grid;gap:6px;min-width:0}.dlb-level-list-head,.dlb-level-row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(78px,.35fr) minmax(76px,.3fr);gap:9px;align-items:center;min-width:0}
+.dlb-level-list-head{padding:0 11px 5px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.dlb-level-list-head span:nth-last-child(-n+2){text-align:right}
+.dlb-level-row{padding:9px 11px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--panel) 88%,var(--tile));animation:dlbRowIn .35s both;animation-delay:calc(var(--dlb-i,0)*24ms)}
+.dlb-level-row.mine{border-color:color-mix(in srgb,var(--button) 60%,var(--border));background:color-mix(in srgb,var(--button) 8%,var(--panel));box-shadow:inset 3px 0 var(--button)}
+.dlb-level-player{display:flex;align-items:center;gap:8px;min-width:0}.dlb-level-player b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--heading);font-size:12px}.dlb-level-row .dlb-num{text-align:right;color:var(--heading);font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}.dlb-level-row .dlb-num small{display:block;color:var(--muted);font-size:9px;font-weight:650}
+.dlb-level-rank{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--tile);color:var(--muted);font-size:10px;font-weight:950}
+.dlb-you-tag{display:inline-block;margin-left:4px;color:var(--button);font-size:9px;font-weight:950;letter-spacing:.04em;text-transform:uppercase}
+.dlb-footnote{margin:0;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--tile);color:var(--muted);font-size:10px;line-height:1.55}
+@keyframes dlbPageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes dlbPanelIn{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes dlbRowIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes dlbFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-15px,-10px,0)}}
+@keyframes dlbOrbit{to{transform:rotate(360deg)}}
+@keyframes dlbPulse{0%,100%{box-shadow:0 0 0 4px rgba(112,231,161,.12)}50%{box-shadow:0 0 0 7px rgba(112,231,161,.04)}}
+@keyframes dlbMedalBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes dlbShimmer{to{background-position:200% 0}}
+@keyframes dlbProgressIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dlbSpin{to{transform:rotate(360deg)}}
+@media(max-width:780px){.dlb-personal{grid-template-columns:repeat(3,minmax(0,1fr))}.dlb-personal-intro{grid-column:1/-1}.dlb-personal-intro,.dlb-stat{min-height:94px}.dlb-section{padding:14px}}
+@media(max-width:620px){.lb-view-tabs{gap:5px;padding:4px;border-radius:15px}.lb-view-tabs button{gap:8px;min-height:62px;padding:8px 9px}.lb-tab-icon{width:36px;height:36px;border-radius:10px;font-size:18px}.lb-tab-copy b{font-size:12px}.lb-tab-copy small{font-size:9px}.lb-tab-arrow{font-size:18px}.dlb-hero{align-items:flex-start;flex-direction:column;gap:14px;min-height:0;padding:22px 18px;border-radius:19px}.dlb-hero h3{font-size:27px}.dlb-hero .dlb-refresh{width:100%}.dlb-personal{gap:7px}.dlb-personal-intro,.dlb-stat{padding:12px 11px}.dlb-personal-intro strong{font-size:18px}.dlb-stat b{font-size:24px}.dlb-stat span{font-size:9px}.dlb-section-head h4{font-size:16px}.dlb-podium{gap:6px;margin-top:10px}.dlb-podium-card{min-height:132px;padding:13px 5px;border-radius:13px}.dlb-podium-card.rank-1{min-height:157px}.dlb-podium-card.rank-2{min-height:141px}.dlb-podium-name{font-size:11px}.dlb-podium-detail{font-size:9px}.dlb-podium-wins{font-size:21px}.rank-1 .dlb-podium-wins{font-size:26px}.dlb-medal{width:32px;height:32px;font-size:17px}.rank-1 .dlb-medal{width:39px;height:39px}.dlb-list-head,.dlb-row{grid-template-columns:31px minmax(0,1fr) repeat(2,minmax(48px,.28fr));gap:6px;padding-left:8px;padding-right:8px}.dlb-list-head span:last-child,.dlb-row .dlb-metric:last-child{display:none}.dlb-level-panel{padding:12px}.dlb-level-list-head,.dlb-level-row{grid-template-columns:30px minmax(0,1fr) minmax(55px,.32fr) minmax(54px,.28fr);gap:5px;padding-left:7px;padding-right:7px}.dlb-level-list-head{font-size:8px}.dlb-level-player{gap:4px}.dlb-level-player b{font-size:10px}.dlb-level-row .dlb-num{font-size:10px}.dlb-level-badge{font-size:8px;padding:5px 7px}}
+@media(max-width:390px){.dlb-podium.count-1{grid-template-columns:minmax(0,min(100%,340px))}.dlb-podium.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}.dlb-podium.count-2 .dlb-podium-card{min-height:132px}.dlb-podium.count-2 .dlb-podium-card.rank-1{min-height:148px}}
+@media(max-width:390px){.dlb-podium{gap:4px}.dlb-podium-card{padding-left:3px;padding-right:3px}.dlb-podium-name{max-width:100%;font-size:10px}.dlb-personal{grid-template-columns:repeat(3,minmax(0,1fr))}.dlb-stat{padding:10px 8px}.dlb-stat b{font-size:21px}.dlb-level-head{gap:8px}.dlb-level-icon{width:39px;height:39px;font-size:21px}.dlb-level-title h5{font-size:16px}.dlb-level-list-head,.dlb-level-row{grid-template-columns:25px minmax(0,1fr) 47px 45px}.dlb-level-row{padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){.duel-leaderboard,.dlb-podium-card,.dlb-row,.dlb-level-panel,.dlb-level-row,.dlb-level-progress i,.dlb-hero:before,.dlb-hero:after,.dlb-eyebrow:before,.dlb-medal{animation:none!important;transition:none!important}}
 .dmode button.on{background:var(--button);color:#fff;border-color:transparent}
 body[data-theme=chalkboard] .dmode button.on{color:#0b1220}
 .tokbal{display:inline-flex;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--border);border-radius:999px;padding:6px 16px;font-size:18px;margin:6px 0 14px}
@@ -829,6 +943,7 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 /* ===== clearer highlight and note controls ===== */
 #xtb{max-width:calc(100vw - 16px);flex-wrap:wrap;align-items:center;gap:5px;padding:7px 9px;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.32)}
 #xtb .xtb-caption{color:#F4F1E2;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:0 5px}
+#xtb .xtb-action-label{color:#F4F1E2;font-size:12px;font-weight:700;padding:0 2px}
 #xtb button:not(.dot){min-height:36px;padding:5px 10px;border-radius:9px;white-space:nowrap}
 #xtb .dot{width:25px;height:25px;min-width:25px!important;min-height:25px!important}
 #xdlg{width:min(520px,94vw);max-width:94vw;padding:20px}
@@ -843,6 +958,7 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 #xdb .hcard blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
 #xdb .hcard{scroll-margin:14px}
 #notes{user-select:text;-webkit-user-select:text}
+.hl.note[data-note]{text-decoration:underline dotted var(--button);text-underline-offset:3px;cursor:pointer}
 @media(max-width:560px){#xtb{justify-content:center;gap:4px}#xtb .xtb-caption{width:100%;text-align:center}#xtb button:not(.dot){padding:5px 8px;font-size:12px}.xnote-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){#xtb,#xdlg{animation:none!important;transition:none!important}}
 </style>
@@ -920,6 +1036,11 @@ body.out .topnav-wrap{display:none!important}
 .achievement-card h3{margin:3px 0 0;font-size:17px}.achievement-card p{margin:0;color:var(--muted);font-size:13px;min-height:38px}
 .achievement-progress{margin-top:auto;display:grid;gap:6px}.achievement-progress small{color:var(--muted);font-weight:700}
 .achievement-stamp{font-size:11px;font-weight:800;color:var(--button)}
+.achievement-coin-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0;padding:15px 18px;border:1px solid var(--border);border-radius:14px;background:var(--tile)}
+.achievement-coin-summary>div{min-width:0}.achievement-coin-summary b{display:block;color:var(--heading)}.achievement-coin-summary p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.achievement-coin-summary>strong{flex:none;text-align:center;font-size:22px;color:var(--heading);white-space:nowrap}.achievement-coin-summary>strong small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.achievement-coin-reward{display:inline-block;margin:5px 0 10px;padding:3px 8px;border:1px solid var(--border);border-radius:99px;background:var(--tile);font-size:11px;font-weight:800;color:var(--heading)}
+@media(max-width:560px){.achievement-coin-summary{align-items:flex-start;flex-direction:column}.achievement-coin-summary>strong{text-align:left}}
 @media(max-width:1450px){
  .topnav-wrap{order:5;flex:1 1 100%;width:100%;min-width:0}
  .topnav-wrap .topnav{order:0;flex:1 1 0;width:auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
@@ -1061,7 +1182,7 @@ body.out .topnav-wrap{display:none!important}
   </form>
   <div class="guestbox"><div class="or"><span>or</span></div>
     <button type="button" class="gray" id="guestBtn">Continue without an account</button>
-    <p class="muted">Guests can study, but some features are limited: no leaderboard, profile, friends or duels (you can browse the People list, read-only), and progress is saved only on this device.</p></div>
+    <p class="muted">Guests can study, but some features are limited: no coins, shop, coin quests, leaderboard, profile, friends or duels (you can browse the People list, read-only), and progress is saved only on this device.</p></div>
   <p id="authError" role="alert"></p>
   <button class="text-link" id="authSwitch">New here? Create an account</button>
   <button class="text-link" id="teacherSwitch" type="button">🎓 Teacher login</button>
@@ -1256,6 +1377,15 @@ body.out .topnav-wrap{display:none!important}
 
 <section id="board" class="panel hidden">
   <h2>🏆 Leaderboard</h2>
+  <div class="lb-view-tabs" role="tablist" aria-label="Leaderboard type">
+    <button type="button" class="active" data-lb-view="practice" role="tab" aria-selected="true">
+      <span class="lb-tab-icon" aria-hidden="true">📚</span><span class="lb-tab-copy"><b>Study rankings</b><small>Practice, accuracy and coins</small></span><span class="lb-tab-arrow" aria-hidden="true">›</span>
+    </button>
+    <button type="button" data-lb-view="duels" role="tab" aria-selected="false">
+      <span class="lb-tab-icon" aria-hidden="true">⚔️</span><span class="lb-tab-copy"><b>Duel arena</b><small>Wins, win rates and bot levels</small></span><span class="lb-tab-arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+  <div id="practiceLeaderboardPanel">
   <p class="perk" id="perkNote">🪙 <b>Coin Podium perk:</b> the top 3 on the <b>Coins</b> leaderboard get an exclusive golden coin border and a money theme on the podium. Only the Coins board has it!</p>
   <div class="lbgroup"><span class="lbl">Category</span><div class="tabs cats" id="catTabs"></div></div>
   <div class="lbgroup"><span class="lbl">Section</span><div class="tabs mini" id="secTabs"></div></div>
@@ -1269,6 +1399,8 @@ body.out .topnav-wrap{display:none!important}
   <div id="people" class="pgrid"></div>
   <p class="muted"><b>Riddle Poems:</b> Most Solved and First-Try Solves count every riddle you finish in Riddle Poems. Best Accuracy is your average riddle score, and you need 5 or more riddles to be ranked.</p>
   <p class="muted"><b>How it works:</b> Multiple Choice saves each correctly solved answer immediately, including answers found after retries, across practice rounds, Unit 3 quizzes, mock tests, and duels. Fastest Score only ranks completed attempts with at least <b>80% first-try accuracy</b>, so speed alone is not enough. Completed quiz scores stay in Previous Scores and My Progress. Click a name to see a profile. Only accounts synced by this site appear on the board.</p>
+  </div>
+  <div id="duelLeaderboardInBoard" aria-live="polite" class="hidden"></div>
 </section>
 
 <section id="shop" class="panel hidden"></section>
@@ -1351,16 +1483,27 @@ function roundKey(e){
 function dayString(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
 const dailyStreak=u=>(u.lastDay===dayString()||u.lastDay===dayString(-1))?u.days:0;
 
-/* Coin boosts: every owned badge adds its listed amount to each coin payout.
-   All bonuses stack, whether or not the badge is currently equipped. */
+/* Coin boosts: every owned badge and every unlocked achievement adds its listed amount
+   to each coin payout. All bonuses stack, whether or not a badge is equipped. */
 const BADGE_COIN_BOOSTS={
   fire:1,star:1,book:1,owl:2,clover:2,rocket:2,brain:3,dragon:3,
   gem:4,crown:5,medal:2,comet:3,panda:1,trophy:4,lightning:3,planet:5
+};
+const ACHIEVEMENT_COIN_BOOSTS={
+  "first-answer":1,"practice-25":1,"practice-100":1,"practice-500":2,
+  "streak-5":1,"streak-15":2,"round-first":1,"perfect-round":2,
+  "mistake-10":2,"poem-10":1,"riddle-5":1,"riddle-25":2,
+  "duel-first":1,"duel-10":2,"bot-master":2,"bot-legend":3
 };
 function badgeCoinBoost(u=me()){
   if(!u)return 0;
   const owned=u.own||{};
   return Object.entries(BADGE_COIN_BOOSTS).reduce((sum,[id,boost])=>sum+(owned["b_"+id]?boost:0),0);
+}
+function achievementCoinBoost(u=me()){
+  if(!u||db.current===GUEST)return 0;
+  const unlocked=new Set(Array.isArray(u.achievements)?u.achievements:[]);
+  return Object.entries(ACHIEVEMENT_COIN_BOOSTS).reduce((sum,[id,boost])=>sum+(unlocked.has(id)?boost:0),0);
 }
 function easternClockParts(now=Date.now()){
   try{
@@ -1378,21 +1521,22 @@ function isWeekendCoinBoost(now=Date.now()){
 function awardCoins(base,u=me(),options={}){
   const baseCoins=Math.max(0,Math.floor(Number(base)||0));
   const weekend=isWeekendCoinBoost(),multiplier=weekend?1.5:1;
-  if(!u||baseCoins<=0)return {base:baseCoins,badgeBonus:0,multiplier,weekendPenalty:0,amount:0};
+  if(db.current===GUEST||!u||baseCoins<=0)return {base:baseCoins,badgeBonus:0,achievementBonus:0,multiplier,weekendPenalty:0,amount:0};
   const badgeBonus=badgeCoinBoost(u);
+  const achievementBonus=achievementCoinBoost(u);
   const weekendPenalty=weekend?Math.max(0,Math.floor(Number(options.weekendPenalty)||0)):0;
-  const amount=Math.max(0,Math.round((baseCoins+badgeBonus)*multiplier)-weekendPenalty);
+  const amount=Math.max(0,Math.round((baseCoins+badgeBonus+achievementBonus)*multiplier)-weekendPenalty);
   if(amount>0){u.tk=(u.tk||0)+amount;save();}
-  return {base:baseCoins,badgeBonus,multiplier,weekendPenalty,amount};
+  return {base:baseCoins,badgeBonus,achievementBonus,multiplier,weekendPenalty,amount};
 }
 function coinPayoutNote(p){
   if(!p||!p.amount)return "";
-  const bits=[];if(p.badgeBonus)bits.push("+"+p.badgeBonus+" badge bonus");if(p.multiplier>1)bits.push("weekend ×1.5");if(p.weekendPenalty)bits.push("−"+p.weekendPenalty+" weekend quest adjustment");
+  const bits=[];if(p.badgeBonus)bits.push("+"+p.badgeBonus+" badge bonus");if(p.achievementBonus)bits.push("+"+p.achievementBonus+" achievement bonus");if(p.multiplier>1)bits.push("weekend ×1.5");if(p.weekendPenalty)bits.push("−"+p.weekendPenalty+" weekend quest adjustment");
   return bits.length?" ("+bits.join(" · ")+")":"";
 }
 function coinBoostSummary(u=me()){
-  const boost=badgeCoinBoost(u);
-  return `🏅 Owned badge bonus: <b>+${boost} coins per payout</b> · ${isWeekendCoinBoost()?"<b>Weekend 1.5× is active!</b>":"Weekend 1.5×: Friday 8 PM–Sunday 8 PM Eastern"}. Badge bonuses stack, even when unequipped.`;
+  const badgeBoost=badgeCoinBoost(u),achievementBoost=achievementCoinBoost(u),total=badgeBoost+achievementBoost;
+  return `🏅 Total stacked bonus: <b>+${total} coins per payout</b> (${badgeBoost} from badges + ${achievementBoost} from achievements). Badge and achievement bonuses stack. ${isWeekendCoinBoost()?"<b>Weekend 1.5× is active!</b>":"Weekend 1.5×: Friday 8 PM–Sunday 8 PM Eastern"}.`;
 }
 
 /* Daily quests roll over at 6:00 PM in the America/New_York time zone. */
@@ -1490,6 +1634,7 @@ function checkWeeklyQuestRewards(u,state){
   if(just.length&&window.xtoast)window.xtoast(`🏆 Weekly challenge complete! +${total} 🪙`);
 }
 function recordDailyQuestion(correct){
+  if(db.current===GUEST)return;
   const u=me(),state=ensureDailyQuestState(u),week=ensureWeeklyQuestState(u);if(!state||!week)return;
   state.progress.answers=(Number(state.progress.answers)||0)+1;
   week.progress.answers=(Number(week.progress.answers)||0)+1;
@@ -1503,6 +1648,7 @@ function recordDailyQuestion(correct){
   if(u.page==="home"){drawDailyQuestPanel();drawWeeklyQuestPanel();}
 }
 function recordDailyQuestEvent(stat){
+  if(db.current===GUEST)return;
   const u=me(),state=ensureDailyQuestState(u),week=ensureWeeklyQuestState(u);if(!state||!week)return;
   state.progress[stat]=(Number(state.progress[stat])||0)+1;
   week.progress[stat]=(Number(week.progress[stat])||0)+1;
@@ -1511,7 +1657,10 @@ function recordDailyQuestEvent(stat){
 }
 window.recordDailyQuestEvent=recordDailyQuestEvent;
 function drawDailyQuestPanel(){
-  const panel=$("dailyQuestPanel"),u=me();if(!panel||!u)return;
+  const panel=$("dailyQuestPanel"),u=me();if(!panel)return;
+  if(db.current===GUEST){panel.innerHTML="";panel.classList.add("hidden");return;}
+  if(!u)return;
+  panel.classList.remove("hidden");
   const state=ensureDailyQuestState(u),items=dailyQuestList();
   panel.innerHTML=`<div class="dq-head"><div><p class="eyebrow">Daily rewards</p><h2>🎯 Daily Quests</h2><p class="muted">Complete these tasks to earn bonus coins. New quests arrive every day at <b>6:00 PM Eastern</b>.</p><p class="dq-boost">${coinBoostSummary(u)}</p></div><div class="dq-clock">🪙 <b>${Math.max(0,(u.tk||0)-(u.sp||0))}</b><small>coin balance</small></div></div><div class="dq-list">${items.map(q=>{
     const done=Math.min(q.target,Number(state.progress[q.stat])||0),pct=Math.round(done/q.target*100),claimed=state.claimed.includes(q.id);
@@ -1519,7 +1668,10 @@ function drawDailyQuestPanel(){
   }).join("")}</div>`;
 }
 function drawWeeklyQuestPanel(){
-  const panel=$("weeklyQuestPanel"),u=me();if(!panel||!u)return;
+  const panel=$("weeklyQuestPanel"),u=me();if(!panel)return;
+  if(db.current===GUEST){panel.innerHTML="";panel.classList.add("hidden");return;}
+  if(!u)return;
+  panel.classList.remove("hidden");
   const state=ensureWeeklyQuestState(u),items=weeklyQuestList();
   const doneCount=items.filter(q=>state.claimed.includes(q.id)).length;
   panel.innerHTML=`<div class="dq-head"><div><p class="eyebrow">High-difficulty challenges</p><h2>🏆 Weekly Quests</h2><p class="muted">These tougher goals take sustained practice. New challenges arrive every <b>Monday at 6:00 PM Eastern</b>. Weekly quest rewards claimed Friday 8 PM–Sunday 8 PM Eastern are reduced by <b>50 coins</b>.</p><p class="dq-boost">${coinBoostSummary(u)}</p></div><div class="dq-clock">${doneCount}/${items.length}<small>quests claimed</small></div></div><div class="weekly-quest-list">${items.map(q=>{
@@ -1528,7 +1680,7 @@ function drawWeeklyQuestPanel(){
   }).join("")}</div>`;
 }
 setInterval(()=>{
-  if(!me()||me().page!=="home")return;
+  if(!me()||db.current===GUEST||me().page!=="home")return;
   if(me().dailyQuest?.day!==easternQuestDay().key)drawDailyQuestPanel();
   if(me().weeklyQuest?.week!==easternQuestWeek().key)drawWeeklyQuestPanel();
 },20000);
@@ -1753,8 +1905,9 @@ function drawAchievements(){
   const shown=ACHIEVEMENTS.filter(a=>achievementFilter==="All"||a.group===achievementFilter).sort((a,b)=>Number(unlocked.has(b.id))-Number(unlocked.has(a.id))||a.group.localeCompare(b.group));
   box.innerHTML=`<div class="achievement-page-head"><div><p class="eyebrow">YOUR TROPHY CASE</p><h2>🏅 Achievement Collection</h2><p class="muted">Keep learning, practicing, solving poem riddles, and challenging bots to collect them all.</p></div><div class="achievement-total"><b>${done}/${total}</b><span>unlocked</span></div></div>
   <div class="achievement-overall"><div class="achievement-overall-top"><b>Collection progress</b><span>${Math.round(done/total*100)}%</span></div><div class="achievement-bar"><i style="width:${done/total*100}%"></i></div></div>
+  ${db.current!==GUEST?`<div class="achievement-coin-summary"><div><b>🪙 Achievement coin boost</b><p>Each unlocked achievement permanently adds +1 to +3 coins to every payout. Bonuses stack with each other and with badge bonuses.</p></div><strong>+${achievementCoinBoost(u)} 🪙<small>per payout</small></strong></div>`:""}
   <div class="achievement-filters">${groups.map(g=>`<button type="button" class="${achievementFilter===g?"on":""}" data-ach-filter="${g}">${g}</button>`).join("")}</div>
-  <div class="achievement-grid">${shown.map(a=>{const value=achievementProgress(u,a),yes=unlocked.has(a.id),pct=Math.min(100,Math.round(value/a.goal*100));return`<article class="achievement-card ${yes?"unlocked":"locked"}"><div class="achievement-card-top"><span class="achievement-icon">${yes?a.icon:"🔒"}</span><span class="achievement-rarity ${yes?"earned":""}">${yes?"UNLOCKED":a.rarity.toUpperCase()}</span></div><h3>${a.name}</h3><p>${a.desc}</p><div class="achievement-progress"><div class="achievement-bar"><i style="width:${pct}%"></i></div><small>${yes?"Collected":`${Math.min(value,a.goal).toLocaleString()} / ${a.goal.toLocaleString()}`}</small></div>${yes?`<span class="achievement-stamp">✓ Added to collection</span>`:""}</article>`}).join("")}</div>`;
+  <div class="achievement-grid">${shown.map(a=>{const value=achievementProgress(u,a),yes=unlocked.has(a.id),pct=Math.min(100,Math.round(value/a.goal*100)),boost=ACHIEVEMENT_COIN_BOOSTS[a.id]||1;return`<article class="achievement-card ${yes?"unlocked":"locked"}"><div class="achievement-card-top"><span class="achievement-icon">${yes?a.icon:"🔒"}</span><span class="achievement-rarity ${yes?"earned":""}">${yes?"UNLOCKED":a.rarity.toUpperCase()}</span></div><h3>${a.name}</h3><p>${a.desc}</p>${db.current!==GUEST?`<span class="achievement-coin-reward">${yes?"✅ Earned":"🔒 Unlock for"} +${boost} 🪙 per payout</span>`:""}<div class="achievement-progress"><div class="achievement-bar"><i style="width:${pct}%"></i></div><small>${yes?"Collected":`${Math.min(value,a.goal).toLocaleString()} / ${a.goal.toLocaleString()}`}</small></div>${yes?`<span class="achievement-stamp">✓ Added to collection</span>`:""}</article>`}).join("")}</div>`;
 }
 $("achievements").addEventListener("click",e=>{const b=e.target.closest("[data-ach-filter]");if(!b)return;achievementFilter=b.dataset.achFilter;drawAchievements()});
 
@@ -1955,7 +2108,8 @@ const safeImg=v=>typeof v==="string"&&v.startsWith("data:image/");
 let _ct={t:0,r:{}};
 function coinRankOf(u){if(Date.now()-_ct.t>3000){const a=Object.keys(db.users).filter(k=>(db.users[k].tk||0)>0).sort((x,y)=>db.users[y].tk-db.users[x].tk).slice(0,3);_ct={t:Date.now(),r:{}};a.forEach((k,i)=>_ct.r[k]=i+1)}const k=Object.keys(db.users).find(k=>db.users[k]===u);return k&&_ct.r[k]||0}
 function avatar(u,big){
-  const rk=u.coinRing?(u._rk||coinRankOf(u)):0;
+  /* Coin podium decorations are also hidden while browsing as a guest. */
+  const rk=db.current===GUEST?0:(u.coinRing?(u._rk||coinRankOf(u)):0);
   const cls="pfp"+(big?" big":"")+(rk?" coinring cr"+rk:"")+(typeof u.frame==="string"&&/^[a-z0-9]+$/.test(u.frame)&&u.own&&u.own["f_"+u.frame]?" fr-"+u.frame:"");
   if(safeImg(u.pfp)){const i=el("img",cls);i.src=u.pfp;i.alt="";return i;}
   return el("span",cls,nameOf(u)[0].toUpperCase());
@@ -2583,12 +2737,17 @@ function finish(){
   const box=el("div","center");
   box.append(el("h2","","Round Complete!"),el("p","score",`${score} / ${total} in ${time.toFixed(1)}s`),
     el("p","",record?"🎉 New personal best time!":qualifies?"Great job!":"Score 80% or higher to get a ranked time."));
-  const pctR=score/total,baseTk=pctR>=.75?Math.max(1,Math.min(5,Math.round((pctR-.75)/.25*4)+1)):0,coinPayout=awardCoins(baseTk,u),tk=coinPayout.amount;
-  box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!"+coinPayoutNote(coinPayout):"🪙 No coins this time. Score 75% or higher to earn coins."));
+  if(db.current!==GUEST){
+    const pctR=score/total,baseTk=pctR>=.75?Math.max(1,Math.min(5,Math.round((pctR-.75)/.25*4)+1)):0,coinPayout=awardCoins(baseTk,u),tk=coinPayout.amount;
+    box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!"+coinPayoutNote(coinPayout):"🪙 No coins this time. Score 75% or higher to earn coins."));
+  }
   const again=el("button","","Play Again");again.onclick=()=>startRound(cat,true);
   const board=el("button","gray","Leaderboard");board.onclick=()=>{boardCat=cat;show("board");};
-  const shopB=el("button","gray","🛍 Shop");shopB.onclick=()=>show("shop");
-  box.append(again,board,shopB);
+  box.append(again,board);
+  if(db.current!==GUEST){
+    const shopB=el("button","gray","🛍 Shop");shopB.onclick=()=>show("shop");
+    box.appendChild(shopB);
+  }
   if(qualifies&&db.current!==GUEST){
     const review=el("button","gray","⭐ Write a score review");
     review.onclick=()=>window.openScoreReview&&window.openScoreReview(result.id);
@@ -2607,6 +2766,17 @@ function tabs(id,items,active,pick){
 }
 function keyOf(u){return Object.keys(db.users).find(k=>db.users[k]===u);}
 let boardMetric=db.boardMetric||"correct",riddleMetric=db.riddleMetric||"solved";
+function applyLeaderboardView(){
+  const duel=db.leaderboardView==="duels";
+  const practice=$("practiceLeaderboardPanel"),duels=$("duelLeaderboardInBoard");
+  if(practice)practice.classList.toggle("hidden",duel);
+  if(duels)duels.classList.toggle("hidden",!duel);
+  document.querySelectorAll("#board [data-lb-view]").forEach(b=>{
+    const active=b.dataset.lbView===(duel?"duels":"practice");
+    b.classList.toggle("active",active);
+    b.setAttribute("aria-selected",active?"true":"false");
+  });
+}
 function riddleRows(users){const m=riddleMetric,rs=u=>u.rstat||{};
   if(m==="acc")return users.filter(u=>rs(u).att>=5).map(u=>({u,a:Math.round(rs(u).sum/rs(u).att)})).sort((x,y)=>y.a-x.a||rs(y.u).att-rs(x.u).att).map(x=>({u:x.u,label:x.a+"%",val:x.a,sub:rs(x.u).att+" riddles"}));
   return users.filter(u=>rs(u)[m]>0).sort((x,y)=>rs(y)[m]-rs(x)[m]).map(u=>({u,label:rs(u)[m]+(m==="first"?" first-try":" solved"),val:rs(u)[m],sub:m==="first"?rs(u).solved+" solved":rs(u).att+" tried"}))}
@@ -2697,6 +2867,7 @@ function drawBoard(){
   const pp=$("people");pp.innerHTML="";
   if(!all.length)pp.appendChild(el("p","muted","No accounts in this section yet."));
   all.forEach(u=>{const c=el("button","pcell");c.append(avatar(u));const n=el("b");n.appendChild(nameTag(u));c.append(n,el("small","","Section "+(u.section||"?")));c.onclick=()=>open(u);pp.appendChild(c);});
+  applyLeaderboardView();
 }
 
 /* ---------- FLASHCARDS ---------- */
@@ -2848,50 +3019,104 @@ sc.onclick=$("xdx").onclick=closeDr;
 
 /* ---------- highlighter ---------- */
 const tb=el("div");tb.id="xtb";tb.hidden=true;
-tb.innerHTML=`<span class="xtb-caption">Highlight</span><button class="dot y" data-c="y" title="Yellow highlight" aria-label="Yellow highlight"></button><button class="dot g" data-c="g" title="Green highlight" aria-label="Green highlight"></button><button class="dot b" data-c="b" title="Blue highlight" aria-label="Blue highlight"></button><button class="dot p" data-c="p" title="Pink highlight" aria-label="Pink highlight"></button><button data-u="1" title="Toggle underline" aria-label="Toggle underline"><u>U</u></button><button data-note="1" title="Highlight and add a note">✎ Add note</button><button data-del="1" aria-label="Remove highlight" title="Remove highlight">🗑</button>`;
+tb.innerHTML=`<span class="xtb-caption">Selected text</span><span class="xtb-action-label">Highlight:</span><button class="dot y" data-c="y" title="Yellow highlight" aria-label="Yellow highlight"></button><button class="dot g" data-c="g" title="Green highlight" aria-label="Green highlight"></button><button class="dot b" data-c="b" title="Blue highlight" aria-label="Blue highlight"></button><button class="dot p" data-c="p" title="Pink highlight" aria-label="Pink highlight"></button><button data-u="1" title="Toggle underline" aria-label="Toggle underline"><u>U</u></button><button data-note="1" title="Add a note to the selected text">✎ Add note</button><button data-del="1" aria-label="Remove highlight" title="Remove highlight" hidden>🗑</button>`;
 document.body.appendChild(tb);
 let cur=null;
-const label=k=>{if(k==="notes")return"Study Notes";const bits=String(k||"").split(":");const b=Number(bits[1]),c=Number(bits[2]);return BOOKS[b]?`${BOOKS[b].t}${Number.isFinite(c)?` · ch. ${c+1}`:""}`:"Study material"};
+function ensureHLRoots(){
+  document.querySelectorAll("main > section[id]").forEach(c=>{
+    if(c.id==="notes")c.dataset.hl="notes";
+    else if(!c.dataset.hl)c.dataset.hl="page:"+c.id;
+  });
+}
+ensureHLRoots();
+const label=k=>{
+  if(k==="notes")return"Study Notes";
+  if(String(k||"").startsWith("page:")){
+    const id=String(k).slice(5),root=$(id),heading=root&&root.querySelector("h1,h2,h3");
+    return heading&&heading.textContent.trim()?heading.textContent.trim().slice(0,90):id.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]/g," ");
+  }
+  const bits=String(k||"").split(":"),b=Number(bits[1]),c=Number(bits[2]);
+  return BOOKS[b]?`${BOOKS[b].t}${Number.isFinite(c)?` · ch. ${c+1}`:""}`:"Study material";
+};
 function place(r){tb.hidden=false;const w=tb.offsetWidth,h=tb.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));let top=r.top-h-9;if(top<8)top=Math.min(innerHeight-h-8,r.bottom+9);tb.style.left=left+"px";tb.style.top=Math.max(8,top)+"px"}
 function wrap(c,h){const w=document.createTreeWalker(c,4);let pos=0,n,ns=[];while((n=w.nextNode())){const l=n.length;if(pos+l>h.a&&pos<h.b)ns.push([n,Math.max(h.a-pos,0),Math.min(h.b-pos,l)]);pos+=l}
   ns.forEach(([n,s,e])=>{const r=document.createRange();r.setStart(n,s);r.setEnd(n,e);const m=el("span","hl "+h.c+(h.u?" u":""));m.dataset.id=h.id;if(h.note)m.dataset.note="1";r.surroundContents(m)})}
 function paint(c){if(!c||!me())return;c.querySelectorAll("span.hl").forEach(m=>m.replaceWith(...m.childNodes));c.normalize();U().hl.filter(h=>h.key===c.dataset.hl).sort((x,y)=>x.a-y.a).forEach(h=>wrap(c,h))}
-const repaint=()=>{document.querySelectorAll("[data-hl]").forEach(paint);redraw()};
+const repaint=()=>{ensureHLRoots();document.querySelectorAll("[data-hl]").forEach(paint);redraw()};
+const HL_BLOCKED="input,textarea,select,button,a,[contenteditable='true'],.option,.t3-options,.blank,.bank,.chip,.ghost,[draggable='true'],[data-drag],#xtb,#xdlg,#xdr";
+function isBlockedSelection(r,root){
+  /* Exclude the complete active multiple-choice and drag-in activities, not just their answer buttons. */
+  if(["round","tkamquiz","tkamtest","xduel"].includes(root.id)&&root.querySelector(".option,.t3-options"))return true;
+  if(root.id==="round"&&root.querySelector(".blank,.bank,[draggable='true']"))return true;
+  for(const node of root.querySelectorAll(HL_BLOCKED)){
+    try{if(r.intersectsNode(node))return true}catch(_){/* Ignore detached nodes. */}
+  }
+  return false;
+}
 function onSel(e){if(!me()||(e&&e.target&&e.target.closest&&e.target.closest("#xtb")))return;
-  setTimeout(()=>{const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed){if(!document.activeElement?.closest?.("#xtb"))tb.hidden=true;return}const r=s.getRangeAt(0);
-    const n=r.commonAncestorContainer,host=n.nodeType===1?n:n.parentElement,c=host&&host.closest?host.closest("[data-hl]"):null;if(!c){tb.hidden=true;return}
-    if(!c.contains(r.startContainer)||!c.contains(r.endContainer)){tb.hidden=true;return}
-    try{const pre=document.createRange();pre.selectNodeContents(c);pre.setEnd(r.startContainer,r.startOffset);
-      const t=r.toString(),a=pre.toString().length;if(!t.trim())return;
-      cur={key:c.dataset.hl,a,b:a+t.length,t};tb.querySelector("[data-del]").hidden=true;place(r.getBoundingClientRect())
-    }catch(err){tb.hidden=true}},30)}
+  setTimeout(()=>{
+    const s=getSelection();
+    if(!s||!s.rangeCount||s.isCollapsed){if(!document.activeElement?.closest?.("#xtb"))tb.hidden=true;return}
+    const r=s.getRangeAt(0),n=r.commonAncestorContainer,host=n.nodeType===1?n:n.parentElement;
+    const c=host&&host.closest?host.closest("main > section[id]"):null;
+    if(!c||!c.contains(r.startContainer)||!c.contains(r.endContainer)||isBlockedSelection(r,c)){tb.hidden=true;return}
+    try{
+      ensureHLRoots();
+      const pre=document.createRange();pre.selectNodeContents(c);pre.setEnd(r.startContainer,r.startOffset);
+      const t=r.toString(),a=pre.toString().length;
+      if(!t.trim()){tb.hidden=true;return}
+      cur={key:c.dataset.hl,a,b:a+t.length,t};
+      tb.querySelector("[data-del]").hidden=true;
+      place(r.getBoundingClientRect());
+    }catch(err){tb.hidden=true}
+  },30);
+}
 document.addEventListener("mouseup",onSel);document.addEventListener("touchend",onSel);
 document.addEventListener("mousedown",e=>{if(!e.target.closest("#xtb"))tb.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")tb.hidden=true});
 addEventListener("scroll",()=>{tb.hidden=true},{passive:true});
 document.addEventListener("click",e=>{const m=e.target.closest(".hl");if(m&&getSelection().isCollapsed){cur={id:m.dataset.id};tb.querySelector("[data-del]").hidden=false;place(m.getBoundingClientRect())}});
 tb.addEventListener("mousedown",e=>e.preventDefault());
-tb.onclick=e=>{const b=e.target.closest("button");if(!b||!cur)return;const p=U();
-  if(cur.id){const h=p.hl.find(x=>x.id===cur.id);if(!h)return;
-    if(b.dataset.del)p.hl=p.hl.filter(x=>x!==h);else if(b.dataset.c)h.c=b.dataset.c;else if(b.dataset.u)h.u=!h.u;else if(b.dataset.note){tb.hidden=true;return note(h)}
-    S();repaint();tb.hidden=true;return}
-  const h={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),key:cur.key,a:cur.a,b:cur.b,t:cur.t,c:b.dataset.c||"y",u:!!b.dataset.u,note:"",ts:Date.now()};
-  p.hl.push(h);S();bump();getSelection().removeAllRanges();tb.hidden=true;repaint();toast("Highlight saved");if(b.dataset.note)note(h)};
+tb.onclick=e=>{
+  const b=e.target.closest("button");if(!b||!cur)return;
+  if(cur.id){
+    const p=U(),h=p.hl.find(x=>x.id===cur.id);if(!h)return;
+    if(b.dataset.del)p.hl=p.hl.filter(x=>x!==h);
+    else if(b.dataset.c)h.c=b.dataset.c;
+    else if(b.dataset.u)h.u=!h.u;
+    else if(b.dataset.note){tb.hidden=true;return note(h)}
+    S();repaint();tb.hidden=true;return;
+  }
+  const isNote=!!b.dataset.note;
+  const h={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),key:cur.key,a:cur.a,b:cur.b,t:cur.t,c:isNote?"note":(b.dataset.c||"y"),u:!!b.dataset.u,note:"",ts:Date.now()};
+  tb.hidden=true;
+  if(isNote){getSelection().removeAllRanges();return note(h,true)}
+  const p=U();p.hl.push(h);S();bump();getSelection().removeAllRanges();repaint();toast("Highlight saved");
+};
 let editingHighlight=null;
-function saveHighlightNote(){if(!editingHighlight)return;editingHighlight.note=$("xn").value.trim();S();dlg.close();repaint();toast("Note saved")}
-function note(h){if(!h)return;editingHighlight=h;$("xqt").textContent=h.t;$("xn").value=h.note||"";$("xnoteCount").textContent=$("xn").value.length+" / 500";if(!dlg.open)dlg.showModal();setTimeout(()=>$("xn").focus(),30)}
+let editingHighlightNew=false;
+function saveHighlightNote(){
+  if(!editingHighlight)return;
+  const value=$("xn").value.trim(),isNew=editingHighlightNew;
+  if(isNew&&!value){toast("Write a note before saving");$("xn").focus();return}
+  editingHighlight.note=value;
+  if(isNew){U().hl.push(editingHighlight);bump();}
+  S();dlg.close();repaint();toast(isNew?"Note saved":"Note updated");
+  editingHighlightNew=false;
+}
+function note(h,isNew=false){if(!h)return;editingHighlight=h;editingHighlightNew=!!isNew;$("xqt").textContent=h.t;$("xn").value=h.note||"";$("xnoteCount").textContent=$("xn").value.length+" / 500";if(!dlg.open)dlg.showModal();setTimeout(()=>$("xn").focus(),30)}
 $("xnoteform").addEventListener("submit",e=>{e.preventDefault();saveHighlightNote()});
 $("xnoteCancel").addEventListener("click",()=>dlg.close());
 $("xn").addEventListener("input",()=>{$("xnoteCount").textContent=$("xn").value.length+" / 500"});
 $("xn").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();saveHighlightNote()}});
-dlg.addEventListener("close",()=>{editingHighlight=null});
-function jump(h){if(!h)return;closeDr();if(h.key==="notes")show("notes");
+dlg.addEventListener("close",()=>{editingHighlight=null;editingHighlightNew=false});
+function jump(h){if(!h)return;closeDr();if(h.key==="notes")show("notes");else if(String(h.key||"").startsWith("page:"))show(String(h.key).slice(5));
   setTimeout(()=>{const m=document.querySelector(`[data-id="${h.id}"]`);if(m){m.scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});m.classList.remove("flash");void m.offsetWidth;m.classList.add("flash")}},180)}
 let hf={c:"all",q:""};
 function paintHLDrawer(b,html){const top=b.scrollTop,a=document.activeElement,id=a&&b.contains(a)?a.id:"",start=id&&typeof a.selectionStart==="number"?a.selectionStart:null,end=id&&typeof a.selectionEnd==="number"?a.selectionEnd:null;b.innerHTML=html;b.scrollTop=top;if(id){const n=$(id);if(n){n.focus();if(start!==null)try{n.setSelectionRange(start,end)}catch(_){}}}}
 function rHL(b){const all=U().hl.slice().reverse(),L=all.filter(h=>(hf.c==="all"||(hf.c==="note"?!!h.note:h.c===hf.c))&&(!hf.q||(String(h.t)+" "+String(h.note||"")+" "+label(h.key)).toLowerCase().includes(hf.q)));
-  const html=`<div class="hl-help"><b>Quick tip</b><span>Select text in Study Notes or a reading page. Use the floating color buttons to highlight, or choose <b>Add note</b> to attach an explanation.</span></div><input id="hq" aria-label="Search highlights and notes" placeholder="Search saved highlights and notes…" value="${esc(hf.q)}"><div class="chips">${["all","y","g","b","p","note"].map(c=>`<button type="button" class="gray chip2 ${hf.c===c?"on":""}" data-fc="${c}" aria-pressed="${hf.c===c}">${c==="all"?"All":c==="note"?"With notes":`<i class="dot ${c}"></i> ${c.toUpperCase()}`}</button>`).join("")}</div><p class="muted">${L.length} ${L.length===1?"saved item":"saved items"}</p>`+
-  (L.length?L.map(h=>`<div class="hcard ${["y","g","b","p"].includes(h.c)?h.c:""}"><p class="hsrc">${esc(label(h.key))}</p><blockquote class="${h.u?"u":""}">${esc(h.t)}</blockquote>${h.note?`<p class="hnote">${esc(h.note)}</p>`:""}<div class="hl-card-actions"><button class="gray chip2" data-j="${esc(h.id)}">↗ Jump</button><button class="gray chip2" data-n="${esc(h.id)}">✎ ${h.note?"Edit note":"Add note"}</button><button class="gray chip2" data-d="${esc(h.id)}">Delete</button></div></div>`).join(""):`<div class="fempty"><b>${all.length?"No matching highlights":"No highlights yet"}</b><p class="muted">${all.length?"Try another search or filter.":"Select a sentence or phrase in your study notes to save your first highlight."}</p></div>`);
+  const html=`<div class="hl-help"><b>Quick tip</b><span>Select text anywhere in study materials or reading pages. Choose a color to highlight it, or choose <b>Add note</b> to attach an explanation. Multiple-choice and drag-and-drop activities are excluded.</span></div><input id="hq" aria-label="Search highlights and notes" placeholder="Search saved highlights and notes…" value="${esc(hf.q)}"><div class="chips">${["all","y","g","b","p","note"].map(c=>`<button type="button" class="gray chip2 ${hf.c===c?"on":""}" data-fc="${c}" aria-pressed="${hf.c===c}">${c==="all"?"All":c==="note"?"With notes":`<i class="dot ${c}"></i> ${c.toUpperCase()}`}</button>`).join("")}</div><p class="muted">${L.length} ${L.length===1?"saved item":"saved items"}</p>`+
+  (L.length?L.map(h=>`<div class="hcard ${["y","g","b","p"].includes(h.c)?h.c:""}"><p class="hsrc">${esc(label(h.key))}</p><blockquote class="${h.u?"u":""}">${esc(h.t)}</blockquote>${h.note?`<p class="hnote">${esc(h.note)}</p>`:""}<div class="hl-card-actions"><button class="gray chip2" data-j="${esc(h.id)}">↗ Jump</button><button class="gray chip2" data-n="${esc(h.id)}">✎ ${h.note?"Edit note":"Add note"}</button><button class="gray chip2" data-d="${esc(h.id)}">Delete</button></div></div>`).join(""):`<div class="fempty"><b>${all.length?"No matching highlights":"No highlights yet"}</b><p class="muted">${all.length?"Try another search or filter.":"Select text in any study material to save your first highlight or note."}</p></div>`);
   paintHLDrawer(b,html)}
 const openHL=()=>openDr("Highlights & Notes",rHL);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=U(),f=id=>p.hl.find(h=>h.id===id);
@@ -2973,10 +3198,110 @@ $("xdash").addEventListener("change",e=>{if(e.target.id==="cmpSel"){cmp=e.target
 
 /* ---------- duels: live vs a friend, or bot battles with levels ---------- */
 let D=null;const ROUNDS=8,LIM=12;
-const BOTS=[["Rookie","🐣",.45,9],["Student","📘",.6,7.5],["Scholar","🎓",.72,6],["Master","🥋",.84,4.6],["Genius","🧠",.93,3.2],["Legend","👑",.98,2.3]];
-/* Bot wins pay more at each harder level: Rookie 10, up to Legend 35 base coins. */
-const botWinCoinReward=lv=>10+Math.max(0,Math.min(BOTS.length-1,Number(lv)||0))*5;
-const botLv=()=>U().botLv||0;
+const BOTS=[["Rookie","🐣",.45,9],["Student","📘",.6,7.5],["Scholar","🎓",.72,6],["Master","🥋",.84,4.6],["Genius","🧠",.93,3.2],["Legend","👑",.98,2.3],["Grandmaster","🏆",.9985,1.7],["Transcendent","🌌",.999,1.25]];
+/* Fixed bot victories scale from Rookie (10) through Grandmaster (40); Transcendent gets a special 65-coin base reward. */
+const botWinCoinReward=lv=>{const n=Math.max(0,Math.min(BOTS.length-1,Number(lv)||0));return n===BOTS.length-1?65:10+n*5};
+/* Bot unlocks are independent for every duel topic. The old save used one
+   account-wide array, so migrate that legacy progress to Vocabulary only (the
+   topic where the previous shared progression was being earned). Other topics
+   begin at Rookie and then advance independently. */
+const BOT_TOPICS=["mixed","vocab","fill","pos","types","errors","poem"];
+function botLevelWins(topic="vocab"){
+  const p=U();
+  if(!p.botProgressByTopic||typeof p.botProgressByTopic!=="object"||Array.isArray(p.botProgressByTopic))p.botProgressByTopic={};
+  if(!p.botProgressV2Migrated){
+    let legacy=null;
+    if(Array.isArray(p.botLevelWins))legacy=Array.from({length:BOTS.length},(_,i)=>p.botLevelWins[i]===true);
+    else{
+      const wins=Array(BOTS.length).fill(false);
+      let hasBotHistory=false;
+      for(const match of (Array.isArray(p.duel)?p.duel:[])){
+        const m=String(match&&match.n||"").match(/\(Lv\s*(\d+)\)/i);
+        if(!m)continue;
+        const level=Math.max(1,Math.min(BOTS.length,Number(m[1])||1));
+        hasBotHistory=true;
+        if(match.w==="win")wins[level-1]=true;
+      }
+      if(hasBotHistory)legacy=wins;
+      else{
+        const oldLevel=Math.max(0,Math.min(BOTS.length-1,Math.floor(Number(p.botLv)||0)));
+        if(oldLevel)legacy=wins.map((_,i)=>i<oldLevel);
+      }
+    }
+    if(legacy){
+      /* Preserve only a continuous sequence. A later level cannot bypass an
+         unbeaten earlier level. */
+      let open=true;
+      legacy=legacy.map(v=>{const keep=open&&v===true;if(!keep)open=false;return keep});
+      p.botProgressByTopic.vocab=legacy;
+    }
+    p.botProgressV2Migrated=true;
+    S();
+  }
+  const key=BOT_TOPICS.includes(topic)?topic:"mixed";
+  if(!Array.isArray(p.botProgressByTopic[key]))p.botProgressByTopic[key]=Array(BOTS.length).fill(false);
+  else p.botProgressByTopic[key]=Array.from({length:BOTS.length},(_,i)=>p.botProgressByTopic[key][i]===true);
+  return p.botProgressByTopic[key];
+}
+const botLevelBeaten=(lv,topic=dc().topic)=>!!botLevelWins(topic)[lv];
+const botLevelUnlocked=(lv,topic=dc().topic)=>lv===0||!!botLevelWins(topic)[lv-1];
+const botLv=(topic=dc().topic)=>{let highest=0;for(let i=0;i<BOTS.length-1&&botLevelBeaten(i,topic);i++)highest=i+1;return highest;};
+
+/* Public duel leaderboard: all-time account counters drive overall standings;
+   topic-specific progress drives each bot-tier ranking. */
+let selectedDuelBotLevel=0;
+function duelLeaderboardPlayers(){
+  const keys=Object.keys(db.users||{}).filter(k=>db.users[k]&&typeof db.users[k]==="object");
+  if(db.current&&db.current!==GUEST&&db.users[db.current]&&!keys.includes(db.current))keys.push(db.current);
+  return keys.map(k=>{
+    const u=db.users[k]||{},a=u.achievementStats||{};
+    const wins=Math.max(0,Math.floor(Number(a.duelWins)||0));
+    const matches=Math.max(wins,Math.max(0,Math.floor(Number(a.duels)||0)));
+    return{k,name:nameOf(u)||"Student",matches,wins,rate:matches?Math.min(100,Math.round(wins/matches*100)):0};
+  });
+}
+function duelTopicClears(k,lv){
+  const profile=P&&P[k]&&typeof P[k]==="object"?P[k]:{};
+  const progress=profile.botProgressByTopic&&typeof profile.botProgressByTopic==="object"?profile.botProgressByTopic:{};
+  return BOT_TOPICS.reduce((count,t)=>count+(Array.isArray(progress[t])&&progress[t][lv]===true?1:0),0);
+}
+function duelBotLevelPanelHTML(level,players){
+  const lv=Math.max(0,Math.min(BOTS.length-1,Number(level)||0)),bot=BOTS[lv];
+  const ranked=players.map(p=>({...p,clears:duelTopicClears(p.k,lv)}))
+    .filter(p=>p.clears>0)
+    .sort((a,b)=>b.clears-a.clears||b.wins-a.wins||b.rate-a.rate||a.name.localeCompare(b.name));
+  const own=duelTopicClears(db.current,lv),ownRank=ranked.findIndex(p=>p.k===db.current),ownRankLabel=ownRank>=0?`#${ownRank+1}`:"—";
+  const shown=ranked.slice(0,8);
+  if(ownRank>=8)shown.push(ranked[ownRank]);
+  const rows=shown.length?`<div class="dlb-level-list-head"><span>RANK</span><span>PLAYER</span><span>TOPICS</span><span>DUEL WINS</span></div><div class="dlb-level-list">${shown.map((p,i)=>{
+    const rank=ranked.findIndex(x=>x.k===p.k)+1,medal=rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":"#"+rank;
+    return `<div class="dlb-level-row ${p.k===db.current?"mine":""}" style="--dlb-i:${i}"><span class="dlb-level-rank">${medal}</span><span class="dlb-level-player"><b>${esc(p.name)}${p.k===db.current?` <span class="dlb-you-tag">YOU</span>`:""}</b></span><span class="dlb-num">${p.clears}/${BOT_TOPICS.length}<small>topics</small></span><span class="dlb-num">${p.wins}<small>wins</small></span></div>`;
+  }).join("")}</div>`:`<div class="dlb-empty">No clears have been recorded for ${esc(bot[0])} yet. Beat this bot in a topic to claim the first spot.</div>`;
+  const tier=lv===BOTS.length-1?"FINAL BOSS":lv>=BOTS.length-3?"ELITE TIER":"TIER "+(lv+1);
+  return `<section class="dlb-level-panel" aria-live="polite"><div class="dlb-level-head"><span class="dlb-level-icon">${bot[1]}</span><div class="dlb-level-title"><small>BOT LEVEL ${lv+1} · STANDINGS</small><h5>${esc(bot[0])}</h5></div><span class="dlb-level-badge">${tier}</span></div><div class="dlb-level-progress"><div class="dlb-level-progress-copy"><b>Your progress across duel topics</b><small>${ownRank>=0?`You're ranked ${ownRankLabel} of ${ranked.length} players for this level.`:"Win this bot in a topic to appear in these standings."}</small><div class="dlb-progress-line"><i style="--dlb-progress:${Math.round(own/BOT_TOPICS.length*100)}%"></i></div></div><strong class="dlb-level-progress-value">${own}/${BOT_TOPICS.length}</strong></div>${rows}</section>`;
+}
+function duelLeaderboardHTML(){
+  const players=duelLeaderboardPlayers();
+  const overall=players.filter(p=>p.matches>0).sort((a,b)=>b.wins-a.wins||b.rate-a.rate||b.matches-a.matches||a.name.localeCompare(b.name));
+  const mine=overall.findIndex(p=>p.k===db.current),my=players.find(p=>p.k===db.current)||{matches:0,wins:0,rate:0};
+  const podium=overall.slice(0,3),medalFor=i=>i===0?"🥇":i===1?"🥈":"🥉";
+  const podiumOrder=podium.length===3?[1,0,2]:podium.map((_,i)=>i);
+  const podiumHTML=podium.length?`<div class="dlb-podium count-${podium.length}">${podiumOrder.map(i=>{
+    const p=podium[i];return `<article class="dlb-podium-card rank-${i+1}"><span class="dlb-medal">${medalFor(i)}</span><b class="dlb-podium-name">${esc(p.name)}${p.k===db.current?` <span class="dlb-you-tag">YOU</span>`:""}</b><span class="dlb-podium-detail">${p.matches} matches · ${p.rate}% win rate</span><strong class="dlb-podium-wins">${p.wins} <small>wins</small></strong></article>`;
+  }).join("")}</div>`:`<div class="dlb-empty">No duel champions yet. Complete a duel to claim the first spot.</div>`;
+  const visible=overall.slice(3,10).map((p,i)=>({...p,rank:i+4}));
+  if(mine>=10)visible.push({...overall[mine],rank:mine+1});
+  const listHTML=visible.length?`<div class="dlb-list-head"><span>RANK</span><span>PLAYER</span><span>WINS</span><span>WIN RATE</span><span>PLAYED</span></div><div class="dlb-list">${visible.map((p,i)=>`<div class="dlb-row ${p.k===db.current?"mine":""}" style="--dlb-i:${i}"><span class="dlb-rank">#${p.rank}</span><div class="dlb-player"><b>${esc(p.name)}${p.k===db.current?` <span class="dlb-you-tag">YOU</span>`:""}</b><small>${p.matches} total matches</small></div><div class="dlb-metric"><b>${p.wins}</b><small>WINS</small></div><div class="dlb-metric"><b>${p.rate}%</b><small>WIN RATE</small></div><div class="dlb-metric"><b>${p.matches}</b><small>PLAYED</small></div></div>`).join("")}</div>`:`<div class="dlb-empty">${overall.length<=3?"The rest of the rankings will appear as more players complete duels.":"No additional players to show."}</div>`;
+  const levelTabs=BOTS.map((bot,lv)=>`<button type="button" class="dlb-level-tab" data-dlb-level="${lv}" role="tab" aria-selected="${lv===selectedDuelBotLevel?"true":"false"}"><span class="dlb-tab-emoji">${bot[1]}</span><span class="dlb-tab-name"><b>${esc(bot[0])}</b><small>Level ${lv+1}</small></span></button>`).join("");
+  return `<section class="duel-leaderboard" aria-label="Duel leaderboard">
+    <header class="dlb-hero"><div class="dlb-hero-copy"><p class="dlb-eyebrow">ALL-TIME COMPETITION</p><h3>⚔️ Duel Arena</h3><p class="dlb-sub">Your duel record, the class champions, and progress against every bot tier — all in one place.</p></div><button class="dlb-refresh" type="button" data-duel-refresh="1"><span class="dlb-refresh-icon" aria-hidden="true">↻</span><span>Refresh rankings</span></button></header>
+    <div class="dlb-personal"><div class="dlb-personal-intro"><span class="small-label">YOUR DUEL PROFILE</span><strong>${mine>=0?`Rank #${mine+1} overall`:"Not ranked yet"}</strong><p>${mine>=0?`You're ranked among ${overall.length} players.`:"Finish your first duel to enter the standings."}</p></div><div class="dlb-stat primary"><span>Total wins</span><b>${my.wins}</b></div><div class="dlb-stat"><span>Matches played</span><b>${my.matches}</b></div><div class="dlb-stat"><span>Win rate</span><b>${my.rate}%</b></div></div>
+    <section class="dlb-section"><div class="dlb-section-head"><div><span class="dlb-section-kicker">THE CLASS RANKINGS</span><h4>🏆 Overall champions</h4><p>Ranked by lifetime duel wins. Top three earn the podium.</p></div></div>${podiumHTML}${listHTML}</section>
+    <section class="dlb-section"><div class="dlb-section-head"><div><span class="dlb-section-kicker">BOT CHALLENGES</span><h4>🤖 Bot level standings</h4><p>Choose a bot to compare topic clears and duel records.</p></div></div><div class="dlb-level-tabs" role="tablist" aria-label="Bot level rankings">${levelTabs}</div><div id="dlbLevelPanel">${duelBotLevelPanelHTML(selectedDuelBotLevel,players)}</div></section>
+    <p class="dlb-footnote">A bot-level clear is counted once per topic when you defeat that bot. The seven tracked topics are Mixed, Vocabulary, Drop the Word, Parts of Speech, Sentence Types, Sentence Errors, and Poems. Your row is highlighted when you appear in a ranking.</p>
+  </section>`;
+}
+function renderDuelLeaderboardBoard(){const root=$("duelLeaderboardInBoard");if(root)root.innerHTML=duelLeaderboardHTML()}
 const clearT=()=>{if(D){D.tm.forEach(clearTimeout);clearInterval(D.iv);clearInterval(D.pv)}};
 const mult=s=>1+Math.min(s,4)*.5;
 const ptsOf=(ok,t,st)=>ok?Math.round((100+(LIM-t)/LIM*60)*mult(st)):0;
@@ -3001,7 +3326,7 @@ const DQ={
   errors:()=>{const ty=rand(["Fragment","Run-on","Comma Splice","Correct Sentence"]);return{t:"Sentence Errors",d:makeError(ty),...dq4(ty,["Fragment","Run-on","Comma Splice","Correct Sentence"])}}
 };
 const TOPICS=[["mixed","🎲 Mixed"],["vocab","📚 Vocabulary"],["fill","🕳️ Drop the Word"],["pos","🏷️ Parts of Speech"],["types","🧩 Sentence Types"],["errors","🔍 Sentence Errors"],["poem","📜 Poems"]],LENS=[[5,"⚡ Quick · 5"],[8,"⚔️ Standard · 8"],[12,"🏃 Marathon · 12"]];
-const dc=()=>{const c=Object.assign({topic:"mixed",len:8},U().dcfg||{});if(!TOPICS.some(x=>x[0]===c.topic))c.topic="mixed";if(![5,8,12].includes(c.len))c.len=8;return c};
+const dc=()=>{const c=Object.assign({topic:"mixed",len:8,adaptiveDifficulty:5},U().dcfg||{});if(!TOPICS.some(x=>x[0]===c.topic))c.topic="mixed";if(![5,8,12].includes(c.len))c.len=8;const ad=Number(c.adaptiveDifficulty);c.adaptiveDifficulty=Math.round(Math.max(1,Math.min(11,Number.isFinite(ad)?ad:5))*10)/10;return c};
 const tName=t=>(TOPICS.find(x=>x[0]===t)||TOPICS[0])[1];
 const mkQs=(c=dc())=>{const ks=c.topic==="mixed"?Object.keys(DQ):[c.topic],order=[],seen=new Set();while(order.length<c.len)order.push(...shuffle(ks.slice()));
   return order.slice(0,c.len).map(k=>{let q,t=0;do{q=DQ[k]()}while(seen.has(q.d)&&++t<8);seen.add(q.d);return q})};
@@ -3009,12 +3334,17 @@ const modePicker=()=>{const c=dc();return `<h3>🎮 Choose your gamemode</h3><di
 const newD=x=>({i:0,sc:0,os:0,st:0,ost:0,best:0,mr:[],or:[],tm:[],phase:"lobby",...x});
 function countdown(){const d=D;d.msg="Get ready…";[3,2,1].forEach((n,i)=>d.tm.push(setTimeout(()=>{d.msg=String(n);drawDuel()},i*800)));d.tm.push(setTimeout(()=>{d.phase="play";ask()},2400))}
 /* --- bot --- */
-function startBot(lv){if(lv>botLv())return toast("Beat the previous level first");clearT();const b=BOTS[lv];
-  D=newD({mode:"bot",lv,p:{n:b[1]+" "+b[0]+" Bot (Lv "+(lv+1)+")",gacc:b[2],gspd:b[3]},qs:mkQs()});drawDuel();countdown()}
+function startBot(lv){const c=dc(),topic=c.topic;if(!Number.isInteger(lv)||lv<0||lv>=BOTS.length)return toast("That bot level does not exist");if(!botLevelUnlocked(lv,topic))return toast("Beat the previous "+tName(topic)+" bot first");clearT();const b=BOTS[lv];
+  D=newD({mode:"bot",lv,topic,p:{n:b[1]+" "+b[0]+" Bot (Lv "+(lv+1)+")",gacc:b[2],gspd:b[3]},qs:mkQs(c)});drawDuel();countdown()}
+const ADAPTIVE_NAMES=["Very Easy","Easy","Relaxed","Casual","Normal","Challenging","Hard","Very Hard","Expert","Grandmaster","Transcendent"];
+const adaptiveStats=level=>{const raw=Number(level),n=Math.round(Math.max(1,Math.min(11,Number.isFinite(raw)?raw:5))*10)/10,lo=Math.floor(n),hi=Math.ceil(n),label=lo===hi?`${ADAPTIVE_NAMES[lo-1]} (${n.toFixed(0)}/11)`:`${ADAPTIVE_NAMES[lo-1]} ↔ ${ADAPTIVE_NAMES[hi-1]} (${n.toFixed(1)}/11)`;let gacc,gspd;if(n<=10){const t=(n-1)/9;gacc=.35+t*(.9985-.35);gspd=10+t*(1.7-10)}else{const t=n-10;gacc=.9985+t*(.999-.9985);gspd=1.7+t*(1.25-1.7)}const reward=Math.min(8,2+Math.round((n-1)/9*6));return{level:n,label,gacc,gspd,reward}};
+function adaptivePreview(level){const a=adaptiveStats(level);return `${Math.round(a.gacc*100)}% accuracy · about ${a.gspd.toFixed(1)}s response · up to ${a.reward} base coins (less than fixed bots)`}
+function startAdaptiveBot(level=dc().adaptiveDifficulty){const c=dc(),a=adaptiveStats(level);c.adaptiveDifficulty=a.level;U().dcfg=c;S();clearT();
+  D=newD({mode:"adaptive",topic:c.topic,difficulty:a.level,botReward:a.reward,p:{n:"🧠 Adaptive Bot · "+a.label,gacc:a.gacc,gspd:a.gspd},qs:mkQs(c)});drawDuel();countdown()}
 /* --- live friend --- */
 const lid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function startDuel(k){if(!CLOUD_ON)return toast("Live duels need the online server to be set up");if(!okF(k))return toast("You can't duel yourself");if(stOf(P2(k))!=="online")return toast(P2(k).n+" is offline right now");clearT();
-  const id=lid(),cf=dc(),qs=mkQs(cf);D=newD({mode:"live",id,k,side:"a",p:P2(k),qs,msg:"Inviting "+P2(k).n+"…"});drawDuel();
+  const id=lid(),cf=dc(),qs=mkQs(cf);D=newD({mode:"live",id,k,side:"a",topic:cf.topic,p:P2(k),qs,msg:"Inviting "+P2(k).n+"…"});drawDuel();
   try{await cj("PUT","duels/"+id+"/meta",{j:JSON.stringify({qs,topic:cf.topic})});await cj("PUT","invites/"+enc(k),{j:JSON.stringify({id,from:db.current,name:nameOf(me()),t:Date.now()})})}catch(e){D=null;drawDuel();return toast("Couldn't reach the server")}
   const t0=Date.now();D.pv=setInterval(async()=>{const d=D;if(!d||d.id!==id||d.phase!=="lobby")return;
     try{const a=await cj("GET","duels/"+id+"/acc");if(D!==d||d.phase!=="lobby")return;
@@ -3045,37 +3375,79 @@ async function livePoll(){const d=D;if(!d||d.mode!=="live"||d.phase!=="play")ret
     if(sig!==d.sig){d.sig=sig;d.os=os;drawDuel()}}catch(e){}}
 /* --- shared round engine --- */
 function ask(){const d=D,p=d.p;d.left=LIM;d.ans=null;d.q0=performance.now();d.orev=false;d.adv=false;d.oans=false;d.o=null;d.sig="";
-  if(d.mode==="bot"){const t=Math.max(1.2,p.gspd*(.6+Math.random()*.8)),ok=Math.random()<p.gacc;d.o={ok,t,pts:ptsOf(ok&&t<LIM,t,d.ost)};if(t<LIM)d.tm.push(setTimeout(oRev,t*1000))}
+  if(d.mode==="bot"||d.mode==="adaptive"){const t=Math.max(1.2,p.gspd*(.6+Math.random()*.8)),ok=Math.random()<p.gacc;d.o={ok,t,pts:ptsOf(ok&&t<LIM,t,d.ost)};if(t<LIM)d.tm.push(setTimeout(oRev,t*1000))}
   drawDuel();d.iv=setInterval(()=>{d.left=Math.max(0,LIM-(performance.now()-d.q0)/1000);const b=q("#xduel .tbar i");if(b)b.style.transform=`scaleX(${d.left/LIM})`;if(d.left<=0){clearInterval(d.iv);if(d.ans===null)ans(-1)}},100)}
 function oRev(){const d=D;if(!d||d.orev)return;d.orev=true;if(d.o.ok){d.os+=d.o.pts;d.ost++}else d.ost=0;d.or.push({ok:d.o.ok,t:Math.min(d.o.t,LIM)});drawDuel()}
 function ans(i){const d=D;if(!d||d.phase!=="play"||d.ans!==null)return;clearInterval(d.iv);const Q=d.qs[d.i],t=+Math.min(LIM,(performance.now()-d.q0)/1000).toFixed(2),ok=i===Q.a;
-  const pts=ptsOf(ok,t,d.st);d.ans=i;if(ok){d.sc+=pts;d.st++;d.best=Math.max(d.best,d.st);recordMultipleChoiceCorrect(1)}else{d.st=0;if(window.addMistake)window.addMistake({source:d.mode==="bot"?"Bot Battle":"Study Duel",category:Q.t||"Mixed",question:Q.d,answer:Q.o[Q.a],userAnswer:Q.o[i]||"No answer",choices:Q.o,kind:"choice",key:`duel:${Q.t||"mixed"}:${Q.d}:${Q.o[Q.a]}`})}d.mr.push({ok,t});
+  const pts=ptsOf(ok,t,d.st);d.ans=i;if(ok){d.sc+=pts;d.st++;d.best=Math.max(d.best,d.st);recordMultipleChoiceCorrect(1)}else{d.st=0;if(window.addMistake)window.addMistake({source:(d.mode==="bot"||d.mode==="adaptive")?"Bot Battle":"Study Duel",category:Q.t||"Mixed",question:Q.d,answer:Q.o[Q.a],userAnswer:Q.o[i]||"No answer",choices:Q.o,kind:"choice",key:`duel:${Q.t||"mixed"}:${Q.d}:${Q.o[Q.a]}`})}d.mr.push({ok,t});
   if(d.mode==="live"){d.wait=Date.now();d.sig="";livePut();drawDuel();livePoll();return}
   drawDuel();d.tm.push(setTimeout(()=>{oRev();d.i++;if(d.i<d.qs.length)ask();else end()},1300))}
 function end(){const d=D;if(d.phase==="end")return;clearInterval(d.pv);d.phase="end";if(d.mode==="live")d.os=scoreOf(d.or).sc;
-  const w=d.oleft?"win":d.sc>d.os?"win":d.sc<d.os?"loss":"tie",lvM=d.mode==="bot"?1+d.lv*.25:1,xp=Math.round((w==="win"?60+d.sc/10:w==="tie"?40:20+d.sc/25)*lvM);d.w=w;d.xp=xp;
-  const p=U();p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now()});p.duel=p.duel.slice(-20);
-  if(d.mode==="bot"&&w==="win"&&d.lv===botLv()&&d.lv<BOTS.length-1&&d.qs.length>=8){p.botLv=d.lv+1;d.unlocked=true}
-  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,baseCoins=acc>=.75?(w==="win"?(d.mode==="bot"?botWinCoinReward(d.lv):10):w==="tie"?5:3):0;try{const m=me(),payout=awardCoins(baseCoins,m);d.coins=payout.amount;d.coinPayout=payout;trackAchievement("duels",1);if(w==="win"){trackAchievement("duelWins",1);if(d.mode==="bot"){trackAchievement("botWins",1);trackAchievement("highestBotLevel",d.lv+1)}}window.recordDailyQuestEvent&&window.recordDailyQuestEvent("duels");if(w==="win"&&window.recordDailyQuestEvent)window.recordDailyQuestEvent("wins");save()}catch(_){d.coins=0}
+  const isFixedBot=d.mode==="bot",isAdaptiveBot=d.mode==="adaptive",isBot=isFixedBot||isAdaptiveBot;
+  const w=d.oleft?"win":d.sc>d.os?"win":d.sc<d.os?"loss":"tie",lvM=isFixedBot?1+d.lv*.25:isAdaptiveBot?1+(d.difficulty-1)*.08:1,xp=Math.round((w==="win"?60+d.sc/10:w==="tie"?40:20+d.sc/25)*lvM);d.w=w;d.xp=xp;
+  const p=U();if(isFixedBot)botLevelWins(d.topic);p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now(),mode:d.mode,topic:d.topic||dc().topic,botLevel:isFixedBot?d.lv+1:null,difficulty:isAdaptiveBot?d.difficulty:null});p.duel=p.duel.slice(-20);
+  if(isFixedBot&&w==="win"&&d.qs.length>=8&&!botLevelBeaten(d.lv,d.topic)){
+    const wins=botLevelWins(d.topic),nextWasUnlocked=d.lv+1<BOTS.length&&botLevelUnlocked(d.lv+1,d.topic);
+    wins[d.lv]=true;
+    p.botLvByTopic=p.botLvByTopic||{};p.botLvByTopic[d.topic]=botLv(d.topic);
+    d.beaten=true;
+    d.unlocked=d.lv+1<BOTS.length&&!nextWasUnlocked;
+  }
+  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,winReward=isFixedBot?botWinCoinReward(d.lv):isAdaptiveBot?d.botReward:10,baseCoins=acc>=.75?(w==="win"?winReward:isAdaptiveBot?(w==="tie"?2:1):w==="tie"?5:3):0;try{const m=me(),payout=awardCoins(baseCoins,m);d.coins=payout.amount;d.coinPayout=payout;trackAchievement("duels",1);if(w==="win"){trackAchievement("duelWins",1);if(isBot){trackAchievement("botWins",1);if(isFixedBot)trackAchievement("highestBotLevel",d.lv+1)}}window.recordDailyQuestEvent&&window.recordDailyQuestEvent("duels");if(w==="win"&&window.recordDailyQuestEvent)window.recordDailyQuestEvent("wins");save()}catch(_){d.coins=0}
   S();try{showStats()}catch(_){}bump(2);drawDuel();toast((d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP")+(d.coins?" · +"+d.coins+" 🪙":" · no coins (need 75%)"));
   if(d.mode==="live"&&d.side==="a")setTimeout(()=>cj("PUT","duels/"+d.id,null).catch(()=>{}),20000)}
 const avg=a=>a.length?(a.reduce((x,y)=>x+y.t,0)/a.length).toFixed(1)+"s":"–",accp=a=>a.length?Math.round(a.filter(x=>x.ok).length/(D?D.qs.length:ROUNDS)*100)+"%":"–";
 function drawDuel(){const b=$("xduel"),d=D;
-  if(!d){clean();const fl=U().fr.list,bl=botLv();
+  if(!d){clean();const fl=U().fr.list,c=dc(),topic=c.topic,wins=botLevelWins(topic),adaptive=adaptiveStats(c.adaptiveDifficulty);
     b.innerHTML=`<p class="eyebrow">1v1</p><h2>Study duels</h2><p class="muted">Pick a gamemode below (a topic and how many rounds), then fight a bot or a friend. Faster answers score more and streaks build a combo up to ×3. Use keys 1–4 to answer.</p>
-    ${modePicker()}<h3 style="margin-top:20px">🤖 Bot battles</h3><p class="muted">Beat a bot in a Standard or Marathon match to unlock the next level. Higher levels are faster and more accurate, give more XP, and pay more coins. You need at least 75% accuracy to earn coins.</p>
-    <div class="tile-grid">${BOTS.map((x,i)=>`<button class="tile" data-bot="${i}" ${i>bl?"disabled":""}><h3>${x[1]} Level ${i+1}: ${x[0]}</h3><p>${i>bl?"🔒 Beat level "+i+" to unlock":i<bl?"✅ Beaten · play again":"⚔️ Ready to fight"}</p><p>🏆 Win reward: +${botWinCoinReward(i)} base coins</p></button>`).join("")}</div>
+    ${modePicker()}<h3 style="margin-top:20px">🤖 Bot battles · ${esc(tName(topic))}</h3><p class="muted">Bot unlocks are separate for each topic. Beat a bot in a Standard or Marathon match to unlock the next level in this topic only. You need at least 75% accuracy to earn coins.</p>
+    <div class="tile-grid">${BOTS.map((x,i)=>{const unlocked=botLevelUnlocked(i,topic),beaten=botLevelBeaten(i,topic);return `<button class="tile" data-bot="${i}" ${unlocked?"":"disabled"}><h3>${x[1]} Level ${i+1}: ${x[0]}</h3><p>${!unlocked?"🔒 Beat level "+i+" in this topic to unlock":beaten?"✅ Beaten · play again":"⚔️ Ready to fight"}</p><p>🏆 Win reward: +${botWinCoinReward(i)} base coins</p></button>`}).join("")}</div>
+    <div class="tile" style="cursor:default;margin-top:14px;text-align:left"><h3>🧠 Adaptive Bot</h3><p class="muted">Choose any difficulty from 1.0 to 11.0, including in-between values such as 4.3, 7.6, or 10.4. Grandmaster is level 10 and Transcendent is level 11; accuracy and response speed scale smoothly between them. Adaptive wins pay only 2–8 base coins, less than every fixed bot. Adaptive matches do not change the fixed-bot unlock track.</p><label for="adaptiveDifficulty"><b>Difficulty: <span id="adaptiveDifficultyLabel">${adaptive.label}</span></b></label><input id="adaptiveDifficulty" type="range" min="1" max="11" step="0.1" value="${adaptive.level.toFixed(1)}" style="display:block;width:100%;max-width:420px;margin:10px 0;accent-color:var(--button)"><p class="muted" id="adaptiveDifficultyMeta">${adaptivePreview(adaptive.level)}</p><button id="adaptiveBotStart">Start Adaptive Bot</button></div>
     <h3 style="margin-top:24px">🧑‍🤝‍🧑 Duel a friend (live)</h3><p class="muted">Your friend gets an invite and you both answer the same questions at the same time. They need to be online.</p>`+
     (!CLOUD_ON?`<p class="muted">Live duels need the online server to be set up.</p>`:fl.length?`<div class="tile-grid">${fl.map(k=>{const p=P2(k),on=stOf(p)==="online";return`<button class="tile" data-duel="${k}" ${on?"":"disabled"}><h3>${who(p)}</h3><p>${on?"🟢 Online · challenge them":"Offline right now"}</p></button>`}).join("")}</div>`:`<p>Add a friend first (they need an account on this site).</p><button id="xof">Open Friends</button>`);return}
   if(d.phase==="lobby"){b.innerHTML=`<div class="center"><p class="eyebrow">Duel lobby</p><h2>You vs ${esc(d.p.n)}</h2><div class="dq">${esc(d.msg)}</div><button class="gray" data-quit="1">Cancel</button></div>`;return}
   if(d.phase==="play"){const Q=d.qs[d.i];b.innerHTML=`<p class="eyebrow">Round ${d.i+1} of ${d.qs.length}${Q.t?" · "+esc(Q.t):""}${d.mode==="live"?" · live":""}</p><div class="dscore"><div><span class="muted">You</span><br><b>${d.sc}</b> ${d.st>1?`<span class="combo">×${mult(d.st).toFixed(1)} combo</span>`:""}</div><div><span class="muted">${esc(d.p.n)}</span><br><b>${d.os}</b> ${d.orev?(d.o.ok?"✓":"✗"):d.oans?"<span class='muted'>answered</span>":"<span class='muted'>thinking…</span>"}</div></div><div class="tbar"><i style="transform:scaleX(${d.left/LIM})"></i></div><div class="dq">${esc(Q.d)}</div>${Q.o.map((o,i)=>`<button class="option ${d.ans!==null?(i===Q.a?"correct":i===d.ans?"incorrect":""):""}" data-a="${i}" ${d.ans!==null?"disabled":""}><b>${i+1}</b> ${esc(o)}</button>`).join("")}${d.ans!==null&&d.mode==="live"&&!d.adv?`<p class="muted center">Waiting for ${esc(d.p.n)}…</p>`:""}${d.mode==="live"?`<p class="center"><button class="gray" data-quit="1">Leave duel</button></p>`:""}`;return}
   const r=[["Score",d.sc,d.os],["Accuracy",accp(d.mr),accp(d.or)],["Avg speed",avg(d.mr),avg(d.or)],["Best combo",d.best,scoreOf(d.or).best||"–"],["XP earned","+"+d.xp,"–"],["Coins earned",d.coins?"+"+d.coins+" 🪙 ("+(d.coinPayout?d.coinPayout.base:0)+" base)":"0 (need 75%)","–"]];
-  b.innerHTML=`<div class="center"><p class="eyebrow">Match result</p><h2>${d.w==="win"?"🏆 You won!":d.w==="tie"?"🤝 It's a tie":"💪 Good fight!"}</h2>${d.unlocked?`<p><b>🔓 Level ${d.lv+2} unlocked: ${BOTS[d.lv+1][1]} ${BOTS[d.lv+1][0]}</b></p>`:""}</div><table><tr><th></th><th>You</th><th>${esc(d.p.n)}</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join("")}</table><p class="muted center">${d.mode==="bot"?"Defeating this bot pays +"+botWinCoinReward(d.lv)+" base coins. You need at least 75% accuracy to earn coins; badge and weekend boosts can increase the final amount.":"You need at least 75% accuracy to earn coins; badge and weekend boosts can increase the final amount."}</p><p class="center"><button data-rematch="1">Rematch</button>${d.unlocked?`<button data-next="1">Next level ▶</button>`:""}<button class="gray" data-quit="1">Back to lobby</button></p>`}
+  b.innerHTML=`<div class="center"><p class="eyebrow">Match result</p><h2>${d.w==="win"?"🏆 You won!":d.w==="tie"?"🤝 It's a tie":"💪 Good fight!"}</h2>${d.unlocked?`<p><b>🔓 Level ${d.lv+2} unlocked: ${BOTS[d.lv+1][1]} ${BOTS[d.lv+1][0]} · ${esc(tName(d.topic))}</b></p>`:""}</div><table><tr><th></th><th>You</th><th>${esc(d.p.n)}</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join("")}</table><p class="muted center">${d.mode==="bot"?"Defeating this bot pays +"+botWinCoinReward(d.lv):d.mode==="adaptive"?"Winning at this adaptive difficulty pays up to +"+d.botReward:"You need at least 75% accuracy to earn coins; badge and weekend boosts can increase the final amount."} ${d.mode!=="live"?"base coins. You need at least 75% accuracy to earn coins; badge and weekend boosts can increase the final amount.":""}</p><p class="center"><button data-rematch="1">Rematch</button>${d.unlocked?`<button data-next="1">Next level ▶</button>`:""}<button class="gray" data-quit="1">Back to lobby</button></p>`}
+$("board").addEventListener("click",e=>{
+  const view=e.target.closest("[data-lb-view]");
+  if(view){
+    db.leaderboardView=view.dataset.lbView==="duels"?"duels":"practice";
+    save();
+    applyLeaderboardView();
+    return;
+  }
+  const levelTab=e.target.closest("[data-dlb-level]");
+  if(levelTab){
+    const level=Number(levelTab.dataset.dlbLevel);
+    if(Number.isInteger(level)&&level>=0&&level<BOTS.length){
+      selectedDuelBotLevel=level;
+      const root=$("duelLeaderboardInBoard");
+      root.querySelectorAll("[data-dlb-level]").forEach(tab=>{
+        const active=Number(tab.dataset.dlbLevel)===level;
+        tab.setAttribute("aria-selected",active?"true":"false");
+      });
+      const players=duelLeaderboardPlayers(),panel=$("dlbLevelPanel");
+      if(panel)panel.innerHTML=duelBotLevelPanelHTML(level,players);
+    }
+    return;
+  }
+  const b=e.target.closest("[data-duel-refresh]");
+  if(!b)return;
+  const oldLabel=b.querySelector("span:last-child");
+  b.disabled=true;b.setAttribute("aria-busy","true");
+  if(oldLabel)oldLabel.textContent="Refreshing…";
+  cloudPull(true).then(()=>{drawBoard();renderDuelLeaderboardBoard()})
+    .catch(()=>{renderDuelLeaderboardBoard();toast("Couldn't refresh rankings. Showing saved standings.")})
+    .finally(()=>{const fresh=$("duelLeaderboardInBoard")?.querySelector("[data-duel-refresh]");if(fresh){fresh.disabled=false;fresh.removeAttribute("aria-busy")}});
+});
 $("xduel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.duelRefresh){cloudPull(true).then(()=>drawDuel()).catch(()=>drawDuel());return}
   if(b.dataset.topic||b.dataset.len){const c=U().dcfg=dc();if(b.dataset.topic)c.topic=b.dataset.topic;if(b.dataset.len)c.len=+b.dataset.len;S();return drawDuel()}
-  if(b.dataset.duel)startDuel(b.dataset.duel);else if(b.dataset.bot)startBot(+b.dataset.bot);else if(b.dataset.a)ans(+b.dataset.a);
+  if(b.dataset.duel)startDuel(b.dataset.duel);else if(b.dataset.bot)startBot(+b.dataset.bot);else if(b.dataset.a)ans(+b.dataset.a);else if(b.id==="adaptiveBotStart")startAdaptiveBot(Number($("adaptiveDifficulty")?.value||dc().adaptiveDifficulty));
   else if(b.dataset.quit){const d=D;leaveLive();clearT();if(d&&d.mode==="live"&&d.phase==="lobby"&&d.side==="a"){cj("PUT","invites/"+enc(d.k),null).catch(()=>{});cj("PUT","duels/"+d.id,null).catch(()=>{})}D=null;drawDuel()}
-  else if(b.dataset.rematch)D.mode==="bot"?startBot(D.lv):startDuel(D.k);else if(b.dataset.next)startBot(D.lv+1);else if(b.id==="xof")openFR()});
+  else if(b.dataset.rematch){const d=D;if(d.mode==="bot")startBot(d.lv);else if(d.mode==="adaptive")startAdaptiveBot(d.difficulty);else startDuel(d.k)}else if(b.dataset.next)startBot(D.lv+1);else if(b.id==="xof")openFR()});
+$("xduel").addEventListener("input",e=>{if(e.target.id!=="adaptiveDifficulty")return;const a=adaptiveStats(e.target.value),cfg=U().dcfg=dc();cfg.adaptiveDifficulty=a.level;S();const l=$("adaptiveDifficultyLabel"),m=$("adaptiveDifficultyMeta");if(l)l.textContent=a.label;if(m)m.textContent=adaptivePreview(a.level)});
 /* --- invites: your friend challenges you --- */
 const inv=el("div");inv.id="xinv";inv.hidden=true;document.body.appendChild(inv);let invSeen="";
 async function invPoll(){if(document.hidden)return;if(me()&&cfg().duelInv===false){inv.hidden=true;return}if(!CLOUD_ON||!me()||db.current===GUEST||(D&&D.phase!=="end"))return;
@@ -3117,7 +3489,7 @@ const countUp=n=>{const m=n.textContent.match(/-?\d+/);if(!m)return;const t=+m[0
   (function f(now){const k=Math.min(1,(now-t0)/700),v=Math.round(t*(1-Math.pow(1-k,3)));n.textContent=pre+v+post;if(k<1)requestAnimationFrame(f)})(t0)};
 document.addEventListener("pointerdown",e=>{if(cfg().ripple===false||cfg().motion===false)return;const b=e.target.closest("button:not(.skill):not(.dot):not(.chip):not(.ghost)");if(!b||b.disabled)return;const r=b.getBoundingClientRect(),s=el("span","rip");const d=Math.max(r.width,r.height)*2;s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600)});
 /* ---------- people directory ---------- */
-pg("xpeople");let pf="all",pq="";
+pg("xpeople");ensureHLRoots();let pf="all",pq="";
 const ago=t=>{if(!t)return"never";const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" d ago"};
 const rel=k=>k===db.current?"me":!okF(k)?"same":U().fr.list.includes(k)?"friend":U().fr.out.some(o=>o.k===k)?"out":U().fr.inc.includes(k)?"inc":"none";
 function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users).map(P2),on=all.filter(p=>stOf(p)==="online").length,t=pq.toLowerCase();
@@ -3141,7 +3513,7 @@ $("logout").addEventListener("click",()=>{goOff();if(me())U().off=true},true);
 const nav=q(".topnav"),cr=q("[data-go=credits]");
 [["📊 Stats",()=>show("xdash")],["⚔️ Duels",()=>show("xduel")],["🌐 People",()=>show("xpeople")],["👥 Friends",openFR,"xfb"],["🖍 Highlights",openHL],["📜 Rules",()=>show("xterms")]].forEach(([t,f,id])=>{const b=el("button","text-link signedin"+(/Friends|Duels/.test(t)?" noguest":""),t);if(id)b.id=id;b.onclick=f;nav.insertBefore(b,cr)});
 const _s=show;
-show=function(p){if(D&&p!=="xduel"){leaveLive();clearT();D=null}_s(p);if(!me())return;closeDr();({xdash:drawDash,xduel:drawDuel,xpeople:drawPeople,notes:()=>paint($("notes"))}[p]||(()=>{}))();badge();document.querySelectorAll(".skills .skill").forEach((s,i)=>s.style.animationDelay=Math.min(i*22,700)+"ms");if(p==="xdash")document.querySelectorAll(".kpi b").forEach(countUp);tosCheck()};
+show=function(p){if(D&&p!=="xduel"){leaveLive();clearT();D=null}_s(p);if(!me())return;closeDr();({xdash:drawDash,xduel:drawDuel,xpeople:drawPeople,notes:()=>paint($("notes"))}[p]||(()=>{}))();if(p==="board")renderDuelLeaderboardBoard();badge();document.querySelectorAll(".skills .skill").forEach((s,i)=>s.style.animationDelay=Math.min(i*22,700)+"ms");if(p==="xdash")document.querySelectorAll(".kpi b").forEach(countUp);tosCheck()};
 addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.key))||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest("input,textarea,select,dialog")))return;const k=e.key,pg=me().page;
   if(k==="Escape")return closeDr();
   if(document.body.classList.contains("padopen"))return;   /* the scratchpad has its own keys */
@@ -3236,7 +3608,7 @@ async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return
     }
     lastCloudError="";setChip("ok");return true;
   }catch(e){lastCloudError=e&&e.message?String(e.message):"Cloud sync failed";setChip("err");return false}}
-function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
+function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board"){drawBoard();renderDuelLeaderboardBoard()}if(pg==="xduel"&&!D)drawDuel();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
 function cloudPull(force=false){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;if(!force&&lastDirectoryPullAt&&Date.now()-lastDirectoryPullAt<DIRECTORY_PULL_COOLDOWN_MS)return Promise.resolve();
   cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl,deleted]=await Promise.all([cj("GET","users"),cj("GET","plus"),cj("GET","deletedAccounts")]);
     const map={};let activeAccountDeleted=false;
@@ -3447,7 +3819,8 @@ $("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent=
 const _sv=save;save=function(){_sv();cloudDirty()};
 const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
 const _sg=show;show=function(p){const g=db.current===GUEST;
-  if(g&&["board","profile","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
+  if(g&&p==="shop"){toast("The Coin Shop is only available with an account.");p="home"}
+  else if(g&&["board","profile","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
   _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
 const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
@@ -3666,7 +4039,7 @@ function resize(){const w=innerWidth,h=innerHeight,r=Math.min(2,Math.max(1,windo
   if(w===W&&h===H&&r===dpr)return;W=w;H=h;dpr=r;
   for(const c of[pad,base]){c.width=Math.max(1,Math.round(w*r));c.height=Math.max(1,Math.round(h*r))}
   pad.style.width=w+"px";pad.style.height=h+"px";rebuild()}
-function paint(c,s){const P=s.p;if(!P||!P.length||s.t==="clear")return;c.save();c.globalAlpha=1;c.globalCompositeOperation="source-over";c.lineCap=c.lineJoin="round";
+function paintStroke(c,s){if(!s)return;const P=s.p;if(!P||!P.length||s.t==="clear")return;c.save();c.globalAlpha=1;c.globalCompositeOperation="source-over";c.lineCap=c.lineJoin="round";
   const t=s.t;c.strokeStyle=c.fillStyle=s.c||"#F59E0B";c.lineWidth=s.w||4;
   if(t==="eraser"){c.globalCompositeOperation="destination-out";c.strokeStyle=c.fillStyle="#000";c.lineWidth=(s.w||4)*3}
   else if(t==="hl"){c.globalAlpha=.38;c.lineWidth=(s.w||4)*3.5}
@@ -3683,9 +4056,9 @@ function paint(c,s){const P=s.p;if(!P||!P.length||s.t==="clear")return;c.save();
   for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);
   const L=P[P.length-1];c.lineTo(L[0],L[1]);c.stroke();c.restore()}
 function present(){if(!base.width||!base.height)return;
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pad.width,pad.height);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);if(cur)paint(ctx,cur)}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,pad.width,pad.height);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);if(cur)paintStroke(ctx,cur)}
 function rebuild(){bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,base.width,base.height);bctx.setTransform(dpr,0,0,dpr,0,0);
-  strokes.forEach(s=>{if(s.t==="clear"){bctx.clearRect(0,0,W+1,H+1)}else paint(bctx,s)});present()}
+  strokes.forEach(s=>{if(s.t==="clear"){bctx.clearRect(0,0,W+1,H+1)}else paintStroke(bctx,s)});present()}
 const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;present()})};
 const persist=()=>{try{const j=JSON.stringify(strokes);if(j.length<1.8e6)safeSession.set(SK,j);else safeSession.remove(SK)}catch(_){}};
 const pt=(e,vp)=>[+e.clientX.toFixed(1),+e.clientY.toFixed(1),vp?+(.35+Math.max(.05,e.pressure||.5)*1.3).toFixed(2):1];
@@ -3707,7 +4080,7 @@ pad.addEventListener("pointermove",e=>{
 function endStroke(e){if(!cur||(e&&e.pointerId!==pid))return;
   const s=cur;cur=null;pid=null;
   if(e&&e.type==="pointercancel"){present();return}
-  strokes.push(s);paint(bctx,s);present();persist();ui()}
+  strokes.push(s);paintStroke(bctx,s);present();persist();ui()}
 pad.addEventListener("pointerup",endStroke);pad.addEventListener("pointercancel",endStroke);
 pad.addEventListener("contextmenu",e=>e.preventDefault());
 
@@ -3800,7 +4173,7 @@ if(window.ResizeObserver){new ResizeObserver(updateNavScrollButtons).observe(nav
 if(window.MutationObserver){new MutationObserver(updateNavScrollButtons).observe(nav,{childList:true,subtree:true})}
 const TITLES={home:"Course",mistakes:"Mistake Locker",achievements:"Achievement Collection",mockingbird:"To Kill a Mockingbird · Unit 3",tkamrecaps:"Chapter Recaps · Unit 3",tkamcharacters:"Character Center · Unit 3",tkamquiz:"Random Quiz · Unit 3",tkamtimeline:"Event Timeline · Unit 3",tkamthemes:"Symbols & Themes · Unit 3",tkamtest:"30-Question Mock Test · Unit 3",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",reviews:"Reviews",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
 const _s3=show;
-show=function(p){_s3(p);const a=me()?me().page:"login";if(me()&&a==="settings")drawSettings();document.title=(TITLES[a]?TITLES[a]+" · ":"")+"Mr. Gannon Test Helper"};
+show=function(p){_s3(p);const a=me()?me().page:"login";if(me()&&a==="settings")drawSettings();const pageRoot=$(a);if(me()&&pageRoot&&pageRoot.dataset.hl&&typeof window.paint==="function")window.paint(pageRoot);document.title=(TITLES[a]?TITLES[a]+" · ":"")+"Mr. Gannon Test Helper"};
 applySettings();
 if(me()&&me().page==="settings")drawSettings();
 })();
@@ -4337,7 +4710,7 @@ const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.a
 function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
   return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 let shopCardObserver=null;
-function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
+function drawShop(){const box=$("shop"),u=me();if(!u||db.current===GUEST){if(box){box.innerHTML="";box.classList.add("hidden");}return;}box.classList.remove("hidden");const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
   const cnt=(arr,pre)=>arr.filter(x=>o[pre+x.id]).length;
   const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["profileframes","✨","Profile Frames",cnt(PROFILE_FRAMES,"pf_"),PROFILE_FRAMES.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
   let body="";
@@ -4408,8 +4781,21 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
   else if(b.dataset.try){const t=by(b.dataset.try);if(!t)return;endPv();pv=t.id;document.body.dataset.theme=t.id;
     const p=document.createElement("div");p.id="shopPv";p.innerHTML=`👀 Previewing <b>${esc(t.n)}</b> <button class="gray" id="pvStop">Stop</button>`;document.body.appendChild(p);
     $("pvStop").onclick=()=>{endPv();applyTheme()}}});
-const _sp=show;show=function(p){if(p==="xreader")p="home";endPv();_sp(p);chip();if(p==="shop"&&me())drawShop()};
-syncOpts();applyTheme();chip();if(me()&&me().page==="profile")drawProfile();if(me()&&me().page==="xreader")show("home");if(me()&&me().page==="shop")drawShop();
+const _sp=show;show=function(p){if(p==="xreader")p="home";endPv();_sp(p);chip();if(p==="shop"&&typeof window.__renderCoinShopForAccount==="function")window.__renderCoinShopForAccount()};
+syncOpts();applyTheme();chip();if(me()&&me().page==="profile")drawProfile();if(me()&&me().page==="xreader")show("home");
+/* Public, account-gated renderer used by the final navigation repair below. */
+window.__renderCoinShopForAccount=function(){
+  const box=$("shop"),u=me();
+  if(!box)return;
+  if(!u||db.current===GUEST){box.innerHTML="";box.classList.add("hidden");return;}
+  box.classList.remove("hidden");
+  try{drawShop();}
+  catch(err){
+    console.error("Coin Shop render failed:",err);
+    box.innerHTML='<h2>🛍 Coin Shop</h2><p class="muted">The Shop could not finish loading. Please refresh the page and try again.</p>';
+  }
+};
+if(me()&&me().page==="shop")window.__renderCoinShopForAccount();
 })();</script>
 <script>(()=>{
 const tb=document.querySelector(".topbar");if(!tb)return;
@@ -4427,7 +4813,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure).catch
 })();</script>
 <script>(()=>{const MAP=[[/Stats/,"xdash"],[/Duels/,"xduel"],[/People/,"xpeople"],[/Rules/,"xterms"],[/Settings/,"settings"]];
 function mark(){const m=typeof me==="function"&&me();const pg=m&&m.page;document.querySelectorAll(".topnav button").forEach(b=>{let on=false;if(b.dataset.go)on=b.dataset.go===pg;else if(b.id==="myProfile")on=pg==="profile"&&(!m.viewing||m.viewing===db.current);else{const h=MAP.find(x=>x[0].test(b.textContent));on=!!h&&h[1]===pg}b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
-const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})();</script>
+function syncShopNav(){
+  const b=$("shopLink");
+  if(!b)return;
+  const allowed=!!me()&&db.current!==GUEST;
+  b.classList.toggle("hidden",!allowed);
+  b.setAttribute("aria-hidden",String(!allowed));
+  b.tabIndex=allowed?0:-1;
+}
+const _sn=show;show=function(p){_sn(p);syncShopNav();mark()};syncShopNav();mark();setInterval(mark,1000)})();</script>
 <div class="credit">Made by Vakhob Egamov and Tyler Liao</div>
 
 <script>
@@ -5810,5 +6204,63 @@ body { padding-top:var(--tbh,64px) !important; }
 })();
 </script>
 
+
+<style id="highlight-drawer-header-layer-fix">
+/* Keep the Highlights & Notes drawer and its backdrop above the fixed course header.
+   The header is intentionally z-index:80; the drawer used to sit below it. */
+#xsc{z-index:89!important}
+#xdr{z-index:90!important}
+#xtb{z-index:95!important}
+</style>
+
+<script id="shop-account-render-repair">
+(()=>{
+  const render=()=>{
+    try{
+      if(typeof me!=="function"||!me())return;
+      if(db.current===GUEST){
+        const box=document.getElementById("shop");
+        if(box){box.innerHTML="";box.classList.add("hidden");}
+        return;
+      }
+      if(me().page==="shop"&&typeof window.__renderCoinShopForAccount==="function"){
+        window.__renderCoinShopForAccount();
+      }
+    }catch(err){console.error("Shop navigation repair failed:",err);}
+  };
+  const previousShow=show;
+  show=function(page){
+    previousShow(page);
+    if(page==="shop")requestAnimationFrame(render);
+  };
+  if(me()&&me().page==="shop")requestAnimationFrame(render);
+})();
+</script>
+
+<style id="site-wide-responsive-control-fix">
+/* Native file inputs have a large intrinsic width on narrow phones. Keep them
+   inside their profile cards just like the other form controls. */
+#profileEdit .pcard2,
+#profileEdit .pcard2 p,
+#profileEdit .pcard2 label {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#profileEdit .pcard2 input[type="file"] {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  font-size:13px;
+  padding:7px;
+}
+@media(max-width:380px) {
+  #profile { padding:12px 9px !important; gap:12px !important; }
+  #profileEdit .pcard2 { padding:14px 12px; }
+  #profileEdit .pcard2 label { overflow-wrap:anywhere; }
+}
+</style>
 </body>
 </html>
