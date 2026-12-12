@@ -2702,7 +2702,40 @@ async function syncSelf(m){m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.c
   if(ch){save();S();try{drawCourse();showStats()}catch(_){}refresh()}}
 
 /* Narrow bridge for the public review module; Firebase access remains in this closure. */
-window.reviewCloudApi={isEnabled:()=>CLOUD_ON,request:(method,path,data)=>cj(method,path,data),pull:()=>cloudPull(),push:()=>cloudPush(),syncSelf:()=>syncSelf(),lastError:()=>lastCloudError};
+window.reviewCloudApi={
+  isEnabled:()=>CLOUD_ON,
+  request:(method,path,data)=>cj(method,path,data),
+  pull:()=>cloudPull(),
+  push:()=>cloudPush(),
+  syncSelf:()=>syncSelf(),
+  /* A dedicated public mirror makes reviews visible without waiting for the
+     full account-directory merge. Verify every write before reporting success. */
+  publishReview:async record=>{
+    if(!CLOUD_ON)throw new Error("Public review sync is currently unavailable.");
+    const id=String(record&&record.id||"");
+    if(!id)throw new Error("The review is missing its ID. Close the form and try again.");
+    const path="publicReviews/"+enc(id),payload={...record,id,authorName:String(record.authorName||"Student")};
+    try{
+      await cj("PUT",path,payload);
+      const check=await cj("GET",path);
+      if(!check||String(check.id)!==id||String(check.feedback||"")!==String(payload.feedback||"")||String(check.testName||"")!==String(payload.testName||""))
+        throw new Error("Firebase did not confirm that the public review was saved. Please retry.");
+      lastCloudError="";return check;
+    }catch(e){lastCloudError=e&&e.message?String(e.message):"Could not write the public review.";throw e;}
+  },
+  deleteReview:async id=>{
+    if(!CLOUD_ON)throw new Error("Public review sync is currently unavailable.");
+    const key=String(id||"");if(!key)throw new Error("The review ID is missing.");
+    const path="publicReviews/"+enc(key);
+    try{
+      await cj("DELETE",path);
+      const check=await cj("GET",path);
+      if(check!==null)throw new Error("Firebase did not confirm the review deletion. Please retry.");
+      lastCloudError="";return true;
+    }catch(e){lastCloudError=e&&e.message?String(e.message):"Could not delete the public review.";throw e;}
+  },
+  lastError:()=>lastCloudError
+};
 
 /* ---------- quick chat (preset phrases + a number only, no free text) ---------- */
 const QC=["You wanna duel?","GG","What did you get on the test?","sure","nope","Good luck!","Rematch?","Nice one!","lol","Thanks!","Let's study","Ready?","Not right now","Be right back","I don't know","I'm not sure","Can you help me?","Yes","No","Maybe","That was a hard one","So close!","Good game!","Sorry!","Haha","Wait for me","Let's duel again","I'm studying right now","Can you explain it?","Thanks for the help!","See you in class","Almost had it!","Nice try!","Hold on a sec"],NUMRE=/^\d{1,3}(\.\d)?$/;
@@ -3526,8 +3559,8 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
       <div class="review-charcount"><span id="reviewCharCount">0</span>/600</div>
       <p class="review-public-note">🌐 Your display name, test name, score, and review will be public so everyone visiting the site can read them. Your email address will not be shown. You can edit or delete your own review later.</p>
       <p id="reviewFormError" class="muted" role="alert"></p>
-      <div class="review-modal-actions"><button type="button" class="gray" data-review-close>Cancel</button><button id="postReviewButton" type="submit">✨ Post public review</button></div>
-    </form>`;
+    </form>
+    <div class="review-modal-actions review-modal-footer"><button type="button" class="gray" data-review-close>Cancel</button><button id="postReviewButton" type="submit" form="scoreReviewForm">✨ Post public review</button></div>`;
   document.body.appendChild(reviewDialog);
   const deleteDialog=document.createElement("dialog");deleteDialog.id="reviewDeleteDialog";
   deleteDialog.innerHTML=`<div class="review-delete-inner"><div class="review-delete-icon">🗑️</div><h3>Delete your review?</h3><p class="muted">This removes it from the public review list. You cannot undo this.</p><div class="review-modal-actions"><button type="button" class="gray" data-delete-cancel>Keep review</button><button type="button" class="danger" data-delete-confirm>Delete review</button></div></div>`;
@@ -3704,13 +3737,18 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
 
     const api=window.reviewCloudApi;
     if(api&&api.isEnabled()){
-      const ok=await api.push().catch(()=>false);
+      let ok=false;
+      try{if(typeof api.deleteReview==="function")ok=await api.deleteReview(id)}catch(_){ok=false}
+      /* The account tombstone is also a supported fallback: all clients merge it
+         from the normal account directory and suppress any stale mirror copy. */
+      if(!ok){
+        ok=await api.push().catch(()=>false);
+        if(ok){tombstone=u.scoreReviews.find(r=>rowId(r)===String(id))||tombstone;}
+      }
       if(ok){
         tombstone.deletePending=false;save();
-        await api.push().catch(()=>false); /* persist the cleared retry flag */
-        /* Best-effort cleanup of the legacy mirror. The account tombstone is the
-           canonical deletion and hides stale mirror rows during subsequent loads. */
-        api.request("DELETE","publicReviews/"+encodeURIComponent(String(id))).catch(()=>{});
+        await api.push().catch(()=>false);
+        remoteReviewRows=remoteReviewRows.filter(r=>rowId(r)!==String(id));
         if(window.xtoast)xtoast("Your review was deleted everywhere.");
         return true;
       }
@@ -3726,9 +3764,14 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     if(!api||!api.isEnabled()||!isAccount()||!u)return;
     const pending=getReviews(u).filter(r=>r&&r.deleted===true&&r.deletePending===true);
     if(!pending.length)return;
-    const ok=await api.push().catch(()=>false);
-    if(ok){pending.forEach(r=>r.deletePending=false);save();await api.push().catch(()=>false);
-      pending.forEach(r=>api.request("DELETE","publicReviews/"+encodeURIComponent(String(r.id))).catch(()=>{}));}
+    let changed=false;
+    for(const r of pending){
+      let ok=false;
+      try{if(typeof api.deleteReview==="function")ok=await api.deleteReview(r.id)}catch(_){ok=false}
+      if(!ok)ok=await api.push().catch(()=>false);
+      if(ok){r.deletePending=false;changed=true;remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==rowId(r));}
+    }
+    if(changed){save();await api.push().catch(()=>false)}
   }
 
   function askDeleteReview(){
@@ -3808,12 +3851,31 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     const api=window.reviewCloudApi,u=me();if(!api||!api.isEnabled()||!isAccount()||!u)return;
     const pending=getReviews(u).filter(r=>r&&r.deleted!==true&&r.pendingPublic===true&&reviewValues(r));
     if(!pending.length)return;
-    const prior=pending.map(r=>({r,publicPosted:r.publicPosted,editPending:r.editPending,pendingPublic:r.pendingPublic}));
-    pending.forEach(r=>{r.publicPosted=true;r.pendingPublic=false;r.editPending=false});
-    save();
-    const ok=await api.push().catch(()=>false);
-    if(!ok){prior.forEach(x=>{x.r.publicPosted=x.publicPosted;x.r.editPending=x.editPending;x.r.pendingPublic=true});save();return;}
-    pending.forEach(r=>{r.publicPosted=true;r.pendingPublic=false;r.editPending=false});save();
+    let changed=false;
+    for(const stale of pending){
+      const id=rowId(stale);let published=false,publicRecord=null;
+      try{
+        if(typeof api.publishReview==="function"){
+          publicRecord=await api.publishReview({...stale,authorName:accountName(u)});published=true;
+        }
+      }catch(e){stale.syncError=e&&e.message?String(e.message):"Public feed is unavailable; trying account sync."}
+      if(!published){
+        /* Fallback for Firebase projects whose rules allow account sync but do not
+           allow direct writes to /publicReviews. The directory reads this account
+           record and exposes it only after this confirmed write. */
+        let live=getReviews(u).find(r=>rowId(r)===id);if(!live)continue;
+        live.publicPosted=true;live.pendingPublic=false;live.editPending=false;live.syncError="";save();
+        const ok=await api.push().catch(()=>false);
+        live=getReviews(u).find(r=>rowId(r)===id);
+        if(!ok){if(live){live.publicPosted=false;live.pendingPublic=true;live.syncError=api.lastError?api.lastError():"Account sync is not available yet."}save();continue;}
+        published=true;publicRecord=live;
+      }
+      const live=getReviews(u).find(r=>rowId(r)===id);
+      if(live){live.publicPosted=true;live.pendingPublic=false;live.editPending=false;live.syncError="";}
+      changed=true;remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);
+      remoteReviewRows.push({...publicRecord,...(live||{}),id,authorName:accountName(u)});
+    }
+    if(changed){save();await api.push().catch(()=>false)}else save();
   }
   async function loadPublicReviews(){
     if(reviewLoad)return reviewLoad;
@@ -3848,19 +3910,47 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     const wasPublished=!!(before&&(before.publicPosted===true||remoteReviewRows.some(x=>rowId(x)===id)));
     const record=before?before:{id,version:3,type:"site-score-review-v3",ownerKey:reviewOwnerKey(u,true),date:Date.now()};
     const prior=before?{...before}:null;
-    record.testName=testName.slice(0,90);record.score=score.earned;record.total=score.total;record.percent=score.percent;record.scoreLabel=score.label;record.feedback=feedback.slice(0,600);record.date=Date.now();record.ownerKey=record.ownerKey||reviewOwnerKey(u,true);record.type="site-score-review-v3";record.version=3;
-    record.publicPosted=true;record.pendingPublic=false;record.editPending=false;record.deleted=false;record.deletePending=false;
+    record.testName=testName.slice(0,90);record.score=score.earned;record.total=score.total;record.percent=score.percent;record.scoreLabel=score.label;record.feedback=feedback.slice(0,600);record.date=Date.now();record.ownerKey=record.ownerKey||reviewOwnerKey(u,true);record.authorName=accountName(u);record.type="site-score-review-v3";record.version=3;
+    record.publicPosted=false;record.pendingPublic=true;record.editPending=wasPublished;record.deleted=false;record.deletePending=false;
     try{
       u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
       const at=u.scoreReviews.findIndex(r=>rowId(r)===id);
       if(at<0)u.scoreReviews.push(record);else u.scoreReviews[at]=record;
       save();
       const api=window.reviewCloudApi;
-      if(!api||!api.isEnabled()||typeof api.push!=="function")throw new Error("The shared account sync is unavailable.");
+      if(!api||!api.isEnabled()||typeof api.push!=="function")throw new Error("The public review service is unavailable. Check your connection and try again.");
       if(!u.hash)throw new Error("Your account is not ready for cloud sync. Sign out and back in, then try again.");
-      const pushed=await api.push();
-      if(!pushed)throw new Error("The shared account database did not confirm the update. Check your connection and try again.");
+
+      /* First try the dedicated public feed and verify the exact fields came back.
+         If project rules deny that path, fall back to the site's existing account
+         sync; the public directory can render reviews from account records too. */
+      let published=false,publicWriteError=null;
+      if(typeof api.publishReview==="function"){
+        try{await api.publishReview({...record,authorName:accountName(u)});published=true;}
+        catch(err){publicWriteError=err;}
+      }
+      if(!published){
+        /* Some Firebase setups permit /users writes but deny /publicReviews writes.
+           Publish through the existing account directory as a verified fallback. */
+        const firstPush=await api.push();
+        if(!firstPush){const detail=api.lastError?api.lastError():"";throw new Error(detail||publicWriteError&&publicWriteError.message||"The server did not confirm the review. Check your connection and retry.");}
+        let live=getReviews(u).find(r=>rowId(r)===id);
+        if(!live)throw new Error("The review was not found in your synced account after saving. Please retry.");
+        live.publicPosted=true;live.pendingPublic=false;live.editPending=false;live.syncError="";save();
+        const confirmPush=await api.push();
+        live=getReviews(u).find(r=>rowId(r)===id);
+        if(!confirmPush){if(live){live.publicPosted=false;live.pendingPublic=true;live.syncError=api.lastError?api.lastError():"Waiting for account sync."}save();throw new Error(api.lastError?api.lastError():"The server did not confirm public visibility. Please retry.");}
+        published=true;
+      }else{
+        const live=getReviews(u).find(r=>rowId(r)===id);
+        if(!live)throw new Error("The public review was saved, but its account copy could not be found. Refresh your account and check the public list.");
+        live.publicPosted=true;live.pendingPublic=false;live.editPending=false;live.syncError="";save();
+        /* Best-effort account backup. A verified public-feed write is already live. */
+        await api.push().catch(()=>false);
+      }
+      const finalRecord=getReviews(u).find(r=>rowId(r)===id)||record;
       remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);
+      remoteReviewRows.push({...finalRecord,authorName:accountName(u)});
       editingReviewId=null;reviewDialog.close();reviewHasLoaded=true;drawScoreReviews();
       if(window.xtoast)xtoast(isEdit?"Your review was updated and published for everyone.":"Your review is published for everyone to see!");
     }catch(err){
@@ -3868,6 +3958,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
       if(current){
         if(isEdit&&prior){Object.assign(current,prior);current.pendingPublic=true;current.editPending=wasPublished;current.publicPosted=wasPublished;}
         else{current.publicPosted=false;current.pendingPublic=true;current.editPending=false;}
+        current.syncError=err&&err.message?String(err.message):"The review could not be published.";
       }
       save();
       const cloudDetail=window.reviewCloudApi&&window.reviewCloudApi.lastError?window.reviewCloudApi.lastError():"";
@@ -4014,6 +4105,31 @@ img,iframe,video,canvas,svg{max-width:100%}
 #reviewDeleteDialog::backdrop{background:rgba(0,0,0,.52);backdrop-filter:blur(3px)}
 .review-delete-inner{padding:22px;text-align:center}.review-delete-icon{font-size:34px;animation:reviewScorePop .45s ease both}.review-delete-inner h3{margin:6px 0}.review-delete-inner .review-modal-actions{justify-content:center}.review-delete-inner button{min-height:44px}
 @media(max-width:560px){.review-delete-inner .review-modal-actions{display:grid;grid-template-columns:1fr 1fr}.review-delete-inner button{width:100%}}
+</style>
+
+<style id="review-submit-footer-fix">
+/* The form content scrolls independently; Publish/Save is always visible. */
+#scoreReviewDialog{height:min(92vh,780px);height:min(92dvh,780px);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
+#scoreReviewDialog[open]{display:flex;flex-direction:column}
+#scoreReviewDialog .review-modal-head{flex:0 0 auto}
+#scoreReviewForm.review-modal-body{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px}
+#scoreReviewDialog .review-modal-footer{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--panel);box-shadow:0 -8px 22px rgba(0,0,0,.07);z-index:5}
+#scoreReviewDialog .review-modal-footer button{min-height:48px;margin:0}
+#scoreReviewDialog #postReviewButton{min-width:min(230px,54%);font-weight:800}
+#scoreReviewDialog #reviewFormError:not(:empty){padding:9px 11px;border-radius:10px;background:var(--incorrect);color:var(--text)}
+@media(max-width:820px){
+  #scoreReviewDialog{width:calc(100vw - 18px);height:min(92dvh,780px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
+  #scoreReviewDialog .review-modal-footer{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  #scoreReviewDialog .review-modal-footer button{width:100%;min-width:0;min-height:48px}
+  #scoreReviewForm.review-modal-body{padding:14px 14px 18px}
+}
+@media(max-width:420px){
+  #scoreReviewDialog{width:calc(100vw - 12px);height:min(94dvh,780px)}
+  #scoreReviewDialog .review-modal-head h2{font-size:18px}
+  #scoreReviewDialog .review-modal-footer{grid-template-columns:.78fr 1.22fr;padding-left:10px;padding-right:10px}
+  #scoreReviewDialog .review-modal-footer button{font-size:13px;padding:8px 6px}
+}
+@media(prefers-reduced-motion:reduce){#scoreReviewDialog[open]{animation:none!important}}
 </style>
 
 </body>
