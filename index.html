@@ -498,7 +498,7 @@ aside details[open]>:not(summary){animation:drop .4s var(--ease) both}
 .side-foot{padding:12px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);background:color-mix(in srgb,currentColor 4%,transparent)}
 .userchip{display:flex!important;align-items:center;gap:10px;width:100%;margin:0 0 8px!important;text-align:left;color:inherit!important;background:color-mix(in srgb,currentColor 8%,transparent)!important;border:1px solid color-mix(in srgb,currentColor 16%,transparent)!important;border-radius:14px!important;padding:8px 10px!important}
 .userchip .un{display:block;font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
-.userchip small{display:block;opacity:.65;font-size:12px}
+.userchip small{display:block;opacity:.65;font-size:12px}.userchip .site-time-chip{font-size:11px;font-weight:700;opacity:.82;color:var(--button);margin-top:1px}
 .foot-actions{display:flex;gap:8px}
 .foot-actions .item{flex:1;justify-content:center;margin:0;border:1px solid color-mix(in srgb,currentColor 16%,transparent);padding:8px 6px}
 #logout.item{color:#ff6b61}#logout.item:hover{background:rgba(255,107,97,.14)}
@@ -728,6 +728,22 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 
 
 <style>
+@keyframes reviewSpin{to{transform:rotate(360deg)}}
+.review-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:112px;padding:24px;border:1px dashed var(--border);border-radius:15px;background:var(--tile);color:var(--muted)}
+.review-spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--button);border-radius:50%;animation:reviewSpin .8s linear infinite;flex:none}
+@media(prefers-reduced-motion:reduce){.review-spinner{animation:none}}
+/* Stable review rendering: cards keep their DOM identity during cloud refreshes. */
+.review-public-hero .review-hero-copy{max-width:760px;line-height:1.65}
+.review-public-list-head{min-width:0}
+.review-public-list-head>div{min-width:0}
+[data-review-cards]{display:grid;gap:10px;align-content:start}
+[data-review-cards]>.review-entry{margin:0;min-width:0}
+.review-entry p{line-height:1.6}
+.review-entry-head{min-width:0}
+.review-score-pill{flex:none}
+.review-date{white-space:nowrap}
+@media(max-width:560px){.review-public-hero{padding:16px}.review-public-list-head{align-items:flex-start!important}.review-public-list-head>div{width:100%;justify-content:space-between}.review-entry-head .review-date{width:auto;margin-left:auto}}
+
 /* ===== POLISHED REVIEW + FEEDBACK MOTION ===== */
 @keyframes reviewModalIn{0%{opacity:0;transform:translateY(22px) scale(.965);filter:blur(5px)}65%{opacity:1;transform:translateY(-3px) scale(1.008);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
 @keyframes reviewBackdropIn{from{opacity:0}to{opacity:1}}
@@ -2220,7 +2236,10 @@ const BOOKS=[{t:"Things Fall Apart: Study Companion",ch:[
 /* ---------- people (real accounts on this browser) ---------- */
 const mastOf=u=>Math.round(Object.values(u.skills||{}).reduce((a,b)=>a+b,0)/((vocabulary.length+15)*4)*100);
 const accOf=u=>{const h=u.history||[],t=h.reduce((a,x)=>a+x.total,0);return t?h.reduce((a,x)=>a+x.score,0)/t:0};
-function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k),timeMinutes=Math.floor(Math.max(0,Number(p.siteTimeSecs)||0)/60);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),timeMinutes,mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
+function siteSecondsOf(k){const u=k===GUEST?db.guest:(db.users||{})[k]||{},p=U(k);return Math.max(0,Number(p.siteTimeSecs)||0,Number(u&&u.siteTimeSecs)||0)}
+function siteMinutesOf(k){const secs=siteSecondsOf(k);return secs>0?Math.max(1,Math.ceil(secs/60)):0}
+window.getSiteTimeMinutesForAccount=(k)=>siteMinutesOf(k||db.current);
+function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k),timeMinutes=siteMinutesOf(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),timeMinutes,mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
 const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
@@ -2240,6 +2259,7 @@ const _dpS=drawProfile;drawProfile=function(){_dpS();const k=db.users[me().viewi
   if(!privOK(k)){box.innerHTML="";const c=document.createElement("div");c.className="center plock";const av=avatar(u,true);av.style.marginTop="0";const h=document.createElement("h2");h.appendChild(nameTag(u));const p=document.createElement("p");p.className="muted";p.textContent=(u.privacy==="friends"?"👥 This profile is only visible to friends.":"🔒 This profile is private.");c.append(av,h,p);box.appendChild(c)}
   else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["⏱",m.timeMinutes+" min","Total time on site"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;if(x[2]==="Total time on site")d.dataset.siteTime="1";g.appendChild(d)});box.appendChild(g)}
   if(k===db.current){const o=$("privOpts");if(o){const cur=u.privacy||"everyone";o.innerHTML=PRIV.map(x=>`<button class="gray ${cur===x[0]?"on":""}" data-priv="${x[0]}" aria-pressed="${cur===x[0]}"><span class="pi">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("");if(!o._w){o._w=1;o.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.priv)return;me().privacy=b.dataset.priv;save();drawProfile();toast("Profile is now: "+PRIV.find(x=>x[0]===b.dataset.priv)[2])})}}}
+  if(typeof updateSiteTimeUI==="function")updateSiteTimeUI();
 };
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!me()||me().page!=="round")return;const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,dialog"))return;
   const body=$("roundBody");if(!body)return;
@@ -2548,10 +2568,22 @@ addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.ke
 let _la=Date.now(),_siteTimeUnsaved=0;
 const markActive=()=>{_la=Date.now()};
 ["mousemove","pointerdown","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,markActive,{passive:true}));
-function flushSiteTime(){if(!_siteTimeUnsaved)return;_siteTimeUnsaved=0;S();}
-function updateSiteTimeUI(){const mins=Math.floor(Math.max(0,Number(U().siteTimeSecs)||0)/60),profileKey=db.users[me()?.viewing]?me().viewing:db.current,profileMins=Math.floor(Math.max(0,Number(U(profileKey).siteTimeSecs)||0)/60);document.querySelectorAll("#xdash [data-site-time]").forEach(n=>{const b=n.querySelector("b");if(b)b.textContent="⏱ "+mins+" min"});document.querySelectorAll("#profileView [data-site-time]").forEach(n=>{const b=n.querySelector("b");if(b)b.textContent="⏱ "+profileMins+" min"})}
+function flushSiteTime(){if(!_siteTimeUnsaved)return;_siteTimeUnsaved=0;save();S();}
+function updateSiteTimeUI(){
+  if(!me())return;
+  const ownKey=db.current,profileKey=db.users[me()?.viewing]?me().viewing:ownKey;
+  const mins=siteMinutesOf(ownKey),profileMins=siteMinutesOf(profileKey);
+  document.querySelectorAll("#xdash [data-site-time]").forEach(n=>{const b=n.querySelector("b");if(b)b.textContent=mins+" min"});
+  document.querySelectorAll("#profileView [data-site-time]").forEach(n=>{const b=n.querySelector("b");if(b)b.textContent=profileMins+" min"});
+  const chipTime=document.querySelector(".userchip .site-time-chip");if(chipTime)chipTime.textContent=mins+" min on site";
+}
 setInterval(()=>{
-  if(me()&&!document.hidden&&Date.now()-_la<=120000){const p=U();p.siteTimeSecs=(Number(p.siteTimeSecs)||0)+5;_siteTimeUnsaved+=5;updateSiteTimeUI();if(_siteTimeUnsaved>=30)flushSiteTime();}
+  if(me()&&!document.hidden&&Date.now()-_la<=120000){
+    const key=db.current,p=U(key),seconds=Math.max(Number(p.siteTimeSecs)||0,Number(db.users&&db.users[key]&&db.users[key].siteTimeSecs)||0)+5;
+    p.siteTimeSecs=seconds;
+    if(db.users&&db.users[key])db.users[key].siteTimeSecs=seconds;
+    _siteTimeUnsaved+=5;updateSiteTimeUI();if(_siteTimeUnsaved>=30)flushSiteTime();
+  }
 },5000);
 addEventListener("pagehide",flushSiteTime);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSiteTime()});
@@ -3147,7 +3179,7 @@ foots.sort((a,b)=>(a.id==="logout")-(b.id==="logout")).forEach(b=>acts.appendChi
 /* profile chip */
 function paintChip(){let u=null,nm="Guest",sub="Not signed in";try{u=me();nm=nameOf(u);sub=db.current===GUEST?"Guest mode":(u.section?"Section "+u.section:"Student")}catch(_){}
  chip.textContent="";try{const a=avatar(u);a.style.flex="none";chip.appendChild(a)}catch(_){}
- const w=document.createElement("span");w.innerHTML='<span class="un"></span><small></small>';w.querySelector(".un").textContent=nm;w.querySelector("small").textContent=sub;chip.appendChild(w)}
+ const w=document.createElement("span");w.innerHTML='<span class="un"></span><small class="userchip-sub"></small><small class="site-time-chip"></small>';w.querySelector(".un").textContent=nm;w.querySelector(".userchip-sub").textContent=sub;const mins=typeof window.getSiteTimeMinutesForAccount==="function"?window.getSiteTimeMinutesForAccount(db.current):0;w.querySelector(".site-time-chip").textContent=mins+" min on site";chip.appendChild(w)}
 chip.onclick=()=>{try{if(db.current===GUEST)return window.xtoast&&xtoast("Create an account to get a profile");$("myProfile").click()}catch(_){}};
 /* active state + close drawer on mobile */
 function mark(){let pg=null;try{pg=me()&&me().page}catch(_){}aside.querySelectorAll("[data-pg]").forEach(b=>b.classList.toggle("active",b.dataset.pg===pg))}
@@ -3393,7 +3425,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   const isAccount=()=>!!(db.current&&db.current!==GUEST&&db.users&&db.users[db.current]);
   const accountName=u=>{try{return nameOf(u)||"Student"}catch(_){return "Student"}};
   const cloud=()=>window.reviewCloudApi&&window.reviewCloudApi.isEnabled();
-  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewRenderHtml="";
+  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewHasLoaded=false;
 
   /* Accept a fraction such as 8/10 or a percentage such as 80 or 80%. */
   function parseTestScore(raw){
@@ -3436,14 +3468,14 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   reviewDialog.id="scoreReviewDialog";
   reviewDialog.setAttribute("aria-labelledby","scoreReviewTitle");
   reviewDialog.innerHTML=`
-    <div class="review-modal-head"><div><p class="eyebrow" style="margin:0">Class review</p><h2 id="scoreReviewTitle">⭐ Share your test result</h2></div><button type="button" class="gray" data-review-close aria-label="Close">✕</button></div>
+    <div class="review-modal-head"><div><p class="eyebrow" style="margin:0">Class review</p><h2 id="scoreReviewTitle">⭐ Share how the site helped you</h2></div><button type="button" class="gray" data-review-close aria-label="Close">✕</button></div>
     <form id="scoreReviewForm" class="review-modal-body">
       <p class="muted" style="margin-top:0">Tell everyone how the website helped you prepare and how you did on your test.</p>
-      <label for="scoreReviewScore"><b>Your test score</b></label>
+      <label for="scoreReviewScore"><b>Your test score (for the 80% eligibility requirement)</b></label>
       <input id="scoreReviewScore" class="review-score-input" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="8/10 or 80%" required>
       <div id="reviewScoreLive" class="review-score-live" aria-live="polite">Only scores of 80% or higher can be posted.</div>
-      <label for="scoreReviewFeedback"><b>Your review</b></label>
-      <textarea id="scoreReviewFeedback" maxlength="600" minlength="10" required placeholder="How did Mr. Gannon Test Helper help you study? What did it help you understand or remember? How did you feel when you took the test?"></textarea>
+      <label for="scoreReviewFeedback"><b>How did Mr. Gannon Test Helper help you prepare?</b></label>
+      <textarea id="scoreReviewFeedback" maxlength="600" minlength="10" required placeholder="Tell everyone which parts of the website you used, what they helped you understand or remember, and how the site helped you feel prepared for your test."></textarea>
       <div class="review-charcount"><span id="reviewCharCount">0</span>/600</div>
       <p class="review-public-note">🌐 Your display name, score, and review will be public so everyone visiting the site can read them. Your email address will not be shown.</p>
       <p id="reviewFormError" class="muted" role="alert"></p>
@@ -3497,18 +3529,102 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     }));
     return [...map.values()].sort((a,b)=>(Number(b.review.date)||0)-(Number(a.review.date)||0));
   }
+  const reviewCardCache=new Map();
+  let reviewPendingSignature="",reviewStatsSignature="",reviewCtaState="";
+  function ensureReviewLayout(box){
+    if(box.dataset.reviewLayout==="v2")return;
+    box.innerHTML=`
+      <div class="review-public-hero">
+        <p class="eyebrow">Student experiences · Public</p>
+        <h2>⭐ Test Reviews</h2>
+        <p class="muted review-hero-copy" style="margin:0">Read how students used Mr. Gannon Test Helper to prepare for their tests, which tools helped them most, and what they found useful. Scores are included as context; the reviews are about how the website helped. Every review here is public.</p>
+        <div data-review-cta></div>
+      </div>
+      <div data-review-pending></div>
+      <div class="review-public-stats" data-review-stats hidden></div>
+      <div class="review-public-list-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <h3 style="margin:0">Student reviews</h3>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" data-review-count>0 shared experiences</span><button type="button" class="gray chip2" data-refresh-reviews>↻ Refresh</button></div>
+      </div>
+      <div data-review-cards></div>`;
+    box.dataset.reviewLayout="v2";
+    reviewCardCache.clear();reviewPendingSignature="";reviewStatsSignature="";reviewCtaState="";
+  }
+  function buildReviewCard(item,index){
+    const article=document.createElement("article");article.className="review-entry";
+    article.style.setProperty("--review-order",String(Math.min(index,8)));
+    const head=document.createElement("div");head.className="review-entry-head";
+    const author=document.createElement("strong");
+    const score=document.createElement("span");score.className="review-score-pill";
+    const date=document.createElement("time");date.className="review-date";
+    const feedback=document.createElement("p");
+    head.append(author,score,date);article.append(head,feedback);
+    updateReviewCard(article,item,index);
+    return article;
+  }
+  function updateReviewCard(article,item,index){
+    const {authorName,review,values}=item;
+    const signature=JSON.stringify([authorName,review.score,review.total,review.scoreLabel,review.date,review.feedback]);
+    if(article.dataset.signature===signature){article.style.setProperty("--review-order",String(Math.min(index,8)));return}
+    article.querySelector(".review-entry-head strong").textContent=authorName||"Student";
+    article.querySelector(".review-score-pill").innerHTML=scoreLabel(review,values);
+    const date=Number(review.date),dateNode=article.querySelector(".review-date"),validDate=Number.isFinite(date)&&date>0&&Number.isFinite(new Date(date).getTime());
+    dateNode.textContent=validDate?new Date(date).toLocaleDateString():"";
+    dateNode.dateTime=validDate?new Date(date).toISOString():"";
+    article.querySelector(".review-entry-head + p").textContent=review.feedback||"";
+    article.dataset.signature=signature;
+    article.style.setProperty("--review-order",String(Math.min(index,8)));
+  }
   function drawScoreReviews(){
     const box=$("reviews");if(!box)return;
+    ensureReviewLayout(box);
     const all=collectReviews(),average=all.length?all.reduce((sum,x)=>sum+x.values.percent,0)/all.length:0;
     const pending=isAccount()?getReviews(me()).filter(r=>r&&r.pendingPublic===true&&reviewValues(r)):[];
-    const pendingHtml=pending.length?`<div class="review-pending-box"><b>Saved on this device · waiting to publish</b><p class="muted">These reviews are not public yet. The site will retry when your connection is available.</p>${pending.map(r=>`<article class="review-entry"><div class="review-entry-head"><strong>${safe(accountName(me()))}</strong><span class="review-score-pill">${scoreLabel(r,reviewValues(r))}</span></div><p>${safe(r.feedback)}</p></article>`).join("")}</div>`:"";
-    const cta=isAccount()?`<button type="button" data-write-review="1">✨ Write a review</button>`:`<div style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Want to share your result? Sign in or create an account to post a review.</p><button type="button" class="gray" data-review-signin="1">Sign in / create account</button></div>`;
-    const stats=all.length?`<div class="review-public-stats"><div class="review-public-stat"><b>${all.length}</b><span>Public reviews</span></div><div class="review-public-stat"><b>${fmtPct(average)}</b><span>Average score reported</span></div></div>`:"";
-    const cards=all.length?all.map(({authorName,review,values},i)=>`<article class="review-entry" style="--review-order:${Math.min(i,8)}"><div class="review-entry-head"><strong>${safe(authorName)}</strong><span class="review-score-pill">${scoreLabel(review,values)}</span><time class="review-date">${Number.isFinite(Number(review.date))?new Date(Number(review.date)).toLocaleDateString():""}</time></div><p>${safe(review.feedback)}</p></article>`).join(""):`<div class="review-empty"><span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how the website helped you prepare for a test.</p></div>`;
-    const html=`<div class="review-public-hero"><p class="eyebrow">Student experiences · Public</p><h2>⭐ Test Reviews</h2><p class="muted" style="margin:0">See how students did on their tests and how Mr. Gannon Test Helper helped them prepare. Every review here is public.</p>${cta}</div>${pendingHtml}${stats}<div class="review-public-list-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0"><h3 style="margin:0">Student reviews</h3><div style="display:flex;align-items:center;gap:10px"><span class="muted">${all.length} shared ${all.length===1?"experience":"experiences"}</span><button type="button" class="gray chip2" data-refresh-reviews>↻ Refresh</button></div></div>${cards}`;
-    /* Avoid remounting the review cards on every poll; this prevents animation flicker and lost scroll. */
-    if(html===reviewRenderHtml&&box.dataset.reviewRendered==="1")return;
-    const top=box.scrollTop;box.innerHTML=html;box.scrollTop=top;reviewRenderHtml=html;box.dataset.reviewRendered="1";
+
+    const ctaState=isAccount()?"account":"guest";
+    if(ctaState!==reviewCtaState){
+      const cta=box.querySelector("[data-review-cta]");
+      cta.innerHTML=isAccount()
+        ?`<button type="button" data-write-review="1">✨ Write a review</button>`
+        :`<div style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Want to share how the website helped you prepare? Sign in or create an account to post a review.</p><button type="button" class="gray" data-review-signin="1">Sign in / create account</button></div>`;
+      reviewCtaState=ctaState;
+    }
+
+    const pendingSlot=box.querySelector("[data-review-pending]");
+    const pendingSignature=JSON.stringify(pending.map(r=>[r.id,r.score,r.total,r.scoreLabel,r.feedback,r.date]));
+    if(pendingSignature!==reviewPendingSignature){
+      pendingSlot.innerHTML=pending.length?`<div class="review-pending-box"><b>Saved on this device · waiting to publish</b><p class="muted">These reviews are not public yet. The site will retry when your connection is available.</p>${pending.map(r=>`<article class="review-entry"><div class="review-entry-head"><strong>${safe(accountName(me()))}</strong><span class="review-score-pill">${scoreLabel(r,reviewValues(r))}</span></div><p>${safe(r.feedback)}</p></article>`).join("")}</div>`:"";
+      reviewPendingSignature=pendingSignature;
+    }
+
+    const statsSlot=box.querySelector("[data-review-stats]");
+    const statsSignature=JSON.stringify([all.length,fmtPct(average)]);
+    if(statsSignature!==reviewStatsSignature){
+      statsSlot.hidden=!all.length;
+      statsSlot.innerHTML=all.length?`<div class="review-public-stat"><b>${all.length}</b><span>Public reviews</span></div><div class="review-public-stat"><b>${fmtPct(average)}</b><span>Average test score shared</span></div>`:"";
+      reviewStatsSignature=statsSignature;
+    }
+    box.querySelector("[data-review-count]").textContent=`${all.length} shared ${all.length===1?"experience":"experiences"}`;
+
+    const cards=box.querySelector("[data-review-cards]"),alive=new Set();
+    if(!all.length){
+      for(const [id,node] of reviewCardCache){node.remove();reviewCardCache.delete(id)}
+      let empty=cards.querySelector(".review-empty,.review-loading");
+      if(!empty){empty=document.createElement("div");cards.appendChild(empty)}
+      if(reviewHasLoaded){empty.className="review-empty";empty.innerHTML=`<span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how Mr. Gannon Test Helper helped you prepare for a test.</p>`}
+      else{empty.className="review-loading";empty.setAttribute("role","status");empty.innerHTML=`<span class="review-spinner" aria-hidden="true"></span><b>Loading public reviews…</b>`}
+      return;
+    }
+    cards.querySelector(".review-empty")?.remove();
+    all.forEach((item,index)=>{
+      const id=String(item.id);alive.add(id);
+      let node=reviewCardCache.get(id);
+      if(!node){node=buildReviewCard(item,index);reviewCardCache.set(id,node)}
+      else updateReviewCard(node,item,index);
+      const current=cards.children[index]||null;
+      if(current!==node)cards.insertBefore(node,current);
+    });
+    for(const [id,node] of reviewCardCache){if(!alive.has(id)){node.remove();reviewCardCache.delete(id)}}
   }
   window.drawScoreReviews=drawScoreReviews;
 
@@ -3540,13 +3656,17 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   async function loadPublicReviews(){
     if(reviewLoad)return reviewLoad;
     reviewLoad=(async()=>{
-      const api=window.reviewCloudApi;
-      if(api&&api.isEnabled()){
-        await Promise.allSettled([api.pull(),fetchGlobalReviews()]);
-        await retryPendingReviews();
-        if(isAccount()&&api.syncSelf)await api.syncSelf().catch(()=>{});
+      try{
+        const api=window.reviewCloudApi;
+        if(api&&api.isEnabled()){
+          await Promise.allSettled([api.pull(),fetchGlobalReviews()]);
+          await retryPendingReviews();
+          if(isAccount()&&api.syncSelf)await api.syncSelf().catch(()=>{});
+        }
+      }finally{
+        reviewHasLoaded=true;
+        drawScoreReviews();
       }
-      drawScoreReviews();
     })().finally(()=>{reviewLoad=null});
     return reviewLoad;
   }
