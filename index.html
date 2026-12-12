@@ -3006,11 +3006,11 @@ bar.innerHTML=`<div class="pt-row"><span class="pt-grip" id="ptGrip" title="Drag
   `<label class="pt-size">Size <input type="range" id="ptSize" min="1" max="30" aria-label="Brush size"><i id="ptDot"></i></label>`+
   `<label class="pt-size">Paper <select id="ptBg" aria-label="Paper"><option value="none">See-through</option><option value="white">White</option><option value="grid">Grid</option><option value="lines">Lined</option><option value="dark">Dark</option></select></label></div>`;
 
-function resize(){const w=innerWidth,h=innerHeight,r=Math.min(3,window.devicePixelRatio||1);
+function resize(){const w=innerWidth,h=innerHeight,r=Math.min(2,Math.max(1,window.devicePixelRatio||1));
   if(w===W&&h===H&&r===dpr)return;W=w;H=h;dpr=r;
   for(const c of[pad,base]){c.width=Math.max(1,Math.round(w*r));c.height=Math.max(1,Math.round(h*r))}
   pad.style.width=w+"px";pad.style.height=h+"px";rebuild()}
-function paint(c,s){const P=s.p;if(!P||!P.length||s.t==="clear")return;c.save();c.lineCap=c.lineJoin="round";
+function paint(c,s){const P=s.p;if(!P||!P.length||s.t==="clear")return;c.save();c.globalAlpha=1;c.globalCompositeOperation="source-over";c.lineCap=c.lineJoin="round";
   const t=s.t;c.strokeStyle=c.fillStyle=s.c||"#F59E0B";c.lineWidth=s.w||4;
   if(t==="eraser"){c.globalCompositeOperation="destination-out";c.strokeStyle=c.fillStyle="#000";c.lineWidth=(s.w||4)*3}
   else if(t==="hl"){c.globalAlpha=.38;c.lineWidth=(s.w||4)*3.5}
@@ -3373,10 +3373,8 @@ const rt=$("ringText");if(rt){let shown=parseInt(rt.textContent)||0,busy=false;
  new MutationObserver(()=>{if(busy)return;const to=parseInt(rt.textContent)||0;if(to===shown)return;busy=true;const from=shown,t0=performance.now();
   (function f(t){const k=Math.min(1,(t-t0)/1000),e=1-Math.pow(1-k,3);rt.textContent=Math.round(from+(to-from)*e)+"%";if(k<1)requestAnimationFrame(f);else{shown=to;busy=false}})(t0)}).observe(rt,{childList:true,characterData:true,subtree:true})}
 })();
-/* keep the pinned footer (Settings / Sign out) fully on screen, even under the guest banner */
-(()=>{const aside=document.querySelector("aside"),hdr=document.querySelector(".topbar"),shell=document.querySelector(".shell");if(!aside||!shell)return;let raf=0;
- const fit=()=>{raf=0;if(innerWidth<=860){aside.style.height="";aside.style.top="";return}const h=hdr.offsetHeight,top=Math.max(h,shell.getBoundingClientRect().top);aside.style.top=h+"px";aside.style.height=Math.max(260,innerHeight-top)+"px"};
- const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:["class"]});fit()})();
+/* Sidebar sizing is handled by CSS + the shared --tbh header measurement.
+   Avoid writing inline top/height values during page scrolling; that caused the sidebar to jump. */
 </script>
 <script>(()=>{
 const $=id=>document.getElementById(id);
@@ -3693,9 +3691,20 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
 const _sp=show;show=function(p){if(p==="xreader")p="home";endPv();_sp(p);chip();if(p==="shop"&&me())drawShop()};
 syncOpts();applyTheme();chip();if(me()&&me().page==="profile")drawProfile();if(me()&&me().page==="xreader")show("home");if(me()&&me().page==="shop")drawShop();
 })();</script>
-<script>(()=>{const tb=document.querySelector(".topbar");if(!tb)return;
-const f=()=>{const h=getComputedStyle(tb).position==="sticky"?tb.offsetHeight:0;document.documentElement.style.setProperty("--tbh",h+"px")};
-f();addEventListener("resize",f);addEventListener("load",f);setInterval(f,1500)})();</script>
+<script>(()=>{
+const tb=document.querySelector(".topbar");if(!tb)return;
+const root=document.documentElement;
+let last=-1;
+const measure=()=>{
+  const h=Math.ceil(tb.getBoundingClientRect().height||tb.offsetHeight||64);
+  if(h!==last){last=h;root.style.setProperty("--tbh",h+"px");}
+};
+measure();
+if("ResizeObserver" in window){const ro=new ResizeObserver(measure);ro.observe(tb);}
+addEventListener("resize",measure,{passive:true});
+addEventListener("load",measure,{once:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure).catch(()=>{});
+})();</script>
 <script>(()=>{const MAP=[[/Stats/,"xdash"],[/Duels/,"xduel"],[/People/,"xpeople"],[/Rules/,"xterms"],[/Settings/,"settings"]];
 function mark(){const m=typeof me==="function"&&me();const pg=m&&m.page;document.querySelectorAll(".topnav button").forEach(b=>{let on=false;if(b.dataset.go)on=b.dataset.go===pg;else if(b.id==="myProfile")on=pg==="profile"&&(!m.viewing||m.viewing===db.current);else{const h=MAP.find(x=>x[0].test(b.textContent));on=!!h&&h[1]===pg}b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})();</script>
@@ -4551,6 +4560,135 @@ img,iframe,video,canvas,svg{max-width:100%}
 .profile-frame-choice small{color:var(--muted);font-size:11px}
 .pframe-none-preview{display:grid;place-items:center;min-height:90px;border:1px dashed var(--border);border-radius:12px;font-size:30px;color:var(--muted);background:var(--panel)}
 @media(max-width:560px){.profile-frame-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-frame-picker{padding:12px}}
+</style>
+
+
+<style id="sidebar-scroll-stability-fix">
+/* Desktop sidebar is fixed to the viewport, not sticky inside the content-height shell.
+   This prevents it from sliding away when the main course reaches the end of .shell. */
+:root{--course-sidebar-width:250px}
+@media (min-width:821px) {
+  .shell {
+    display:grid !important;
+    grid-template-columns:var(--course-sidebar-width) minmax(0,1fr);
+    align-items:start;
+  }
+  .shell > aside {
+    position:fixed !important;
+    left:0 !important;
+    right:auto !important;
+    top:var(--tbh,65px) !important;
+    bottom:0 !important;
+    align-self:auto;
+    flex:none !important;
+    width:var(--course-sidebar-width) !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:hidden !important;
+    z-index:29;
+    transform:none !important;
+  }
+  .shell > main {
+    grid-column:2;
+    width:100%;
+    min-width:0;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .shell > aside > .side-scroll {
+    flex:1 1 auto;
+    min-height:0;
+    min-width:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+    -webkit-overflow-scrolling:touch;
+  }
+  .shell > aside > .side-foot { flex:0 0 auto; min-width:0; }
+  body.nosidebar .shell > aside { transform:translateX(-105%) !important; }
+  body.nosidebar.drawer .shell > aside { transform:none !important; }
+  body.out .shell { display:block !important; }
+  body.out .shell > main { grid-column:auto; margin-left:auto; margin-right:auto; }
+}
+@media (min-width:821px) and (max-width:1180px) {
+  :root{--course-sidebar-width:236px}
+}
+@media (max-width:820px) {
+  .shell { display:block !important; }
+  .shell > aside { position:fixed !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shell > aside, .shell > aside > .side-scroll { scroll-behavior:auto !important; }
+}
+</style>
+
+<style id="wide-screen-visual-and-canvas-consistency-fix">
+/* Keep the ambient background glow subtle on wide displays so it does not wash out the page. */
+@media (min-width:1400px) {
+  #aurora i { opacity:.10 !important; }
+  #aurora i:nth-child(2) { opacity:.07 !important; }
+  #aurora i:nth-child(3) { opacity:.05 !important; }
+}
+/* Scratchpad ink must use normal sRGB compositing at the same opacity on every display. */
+#pad {
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  image-rendering:auto;
+}
+</style>
+
+
+<style id="fixed-topbar-and-stable-sidebar-v3">
+/* Keep the header visible during page scrolling. Fixed positioning avoids the
+   sticky-container issue caused by the page's horizontal overflow clipping. */
+:root { --course-sidebar-width:250px; --tbh:64px; }
+.topbar {
+  position:fixed !important;
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  width:100% !important;
+  z-index:80 !important;
+}
+/* Reserve the measured header height in normal flow so content never begins
+   underneath the fixed top bar. The measurement is updated when it wraps. */
+body { padding-top:var(--tbh,64px) !important; }
+@media (min-width:821px) {
+  .shell > aside {
+    top:var(--tbh,64px) !important;
+    bottom:0 !important;
+    height:calc(100vh - var(--tbh,64px)) !important;
+    height:calc(100dvh - var(--tbh,64px)) !important;
+  }
+}
+@media (max-width:820px) {
+  .topbar { left:0 !important; right:0 !important; width:100% !important; }
+  .shell > aside {
+    top:var(--tbh,64px) !important;
+    bottom:0 !important;
+    height:calc(100vh - var(--tbh,64px)) !important;
+    height:calc(100dvh - var(--tbh,64px)) !important;
+    max-height:calc(100dvh - var(--tbh,64px)) !important;
+  }
+}
+@supports not (height:100dvh) {
+  @media (min-width:821px) {
+    .shell > aside { height:calc(100vh - var(--tbh,64px)) !important; }
+  }
+  @media (max-width:820px) {
+    .shell > aside { height:calc(100vh - var(--tbh,64px)) !important; max-height:calc(100vh - var(--tbh,64px)) !important; }
+  }
+}
+/* A transparent scratchpad used to show the animated ambient glow through the
+   canvas. On wide displays this made the drawing surface look washed out. */
+@media (min-width:1200px) {
+  body.padopen { background:var(--page) !important; background-image:none !important; }
+  body.padopen #aurora { display:none !important; }
+  body.padopen #pad[data-bg="none"] { background:rgba(0,0,0,.09) !important; }
+}
 </style>
 
 </body>
