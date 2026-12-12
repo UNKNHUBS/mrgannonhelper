@@ -1440,7 +1440,7 @@ const CATS={vocab:["Vocabulary Quiz",24],fill:["Drop the Word",10],pos:["Parts o
 /* ---------- SAVING ---------- */
 /* RESET: bump RESET_EPOCH to log everyone out and wipe all data (this device and the cloud) */
 const RESET_EPOCH=2;
-try{if(localStorage.getItem("gannonEpoch")!==String(RESET_EPOCH)){["gannonHelper.v2","gannonHelper.v2.bak","gannonPlus.v1"].forEach(k=>localStorage.removeItem(k));localStorage.setItem("gannonEpoch",String(RESET_EPOCH))}}catch(_){}
+try{if(localStorage.getItem("gannonEpoch")!==String(RESET_EPOCH)){["gannonHelper.v2","gannonHelper.v2.bak","gannonPlus.v1","gannonCloudVersions.v2"].forEach(k=>localStorage.removeItem(k));localStorage.setItem("gannonEpoch",String(RESET_EPOCH))}}catch(_){}
 const KEY="gannonHelper.v2";
 let canSave=true, db={users:{},current:null,light:false};
 try{let s=localStorage.getItem(KEY);if(s){try{db=JSON.parse(s)}catch(_){s=null}}
@@ -2959,7 +2959,7 @@ function cleanLegacyPlusProfile(v){
 let migratedPlus=false;Object.values(P).forEach(v=>{if(v&&typeof v==="object"){const before=JSON.stringify(v);cleanLegacyPlusProfile(v);if(before!==JSON.stringify(v))migratedPlus=true}});
 if(migratedPlus){try{localStorage.setItem(PK,JSON.stringify(P))}catch(_){}}
 const cleanLegacyPlus=()=>Object.values(P).forEach(cleanLegacyPlusProfile);
-const S=()=>{cleanLegacyPlus();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}cloudDirty()};
+const S=(sync=true)=>{cleanLegacyPlus();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}if(sync)cloudDirty()};
 const U=(k=db.current||"guest")=>{const p=P[k]=P[k]||{hl:[],fr:{list:[],out:[],inc:[]},act:{},duel:[],xp:0,siteTimeSecs:0};cleanLegacyPlusProfile(p);if(!Array.isArray(p.hl))p.hl=[];if(!p.fr||typeof p.fr!=="object")p.fr={list:[],out:[],inc:[]};if(!p.act||typeof p.act!=="object")p.act={};if(!Array.isArray(p.duel))p.duel=[];return p};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q=(s,r=document)=>r.querySelector(s);
@@ -3537,7 +3537,14 @@ addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.ke
 let _la=Date.now(),_siteTimeUnsaved=0;
 const markActive=()=>{_la=Date.now()};
 ["mousemove","pointerdown","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,markActive,{passive:true}));
-function flushSiteTime(){if(!_siteTimeUnsaved)return;_siteTimeUnsaved=0;save();S();}
+let _lastSiteTimeCloudAt=0,_siteTimeForcePending=false;
+function flushSiteTime(forceCloud=false){
+  if(!_siteTimeUnsaved){if(forceCloud){_siteTimeForcePending=true;cloudDirty()}return;}
+  _siteTimeUnsaved=0;
+  save(false);S(false); /* Persist locally without scheduling a large profile upload. */
+  if(forceCloud){_siteTimeForcePending=true;cloudDirty()}
+  else if(Date.now()-_lastSiteTimeCloudAt>=300000)cloudDirty();
+}
 function updateSiteTimeUI(){
   if(!me())return;
   const ownKey=db.current,profileKey=db.users[me()?.viewing]?me().viewing:ownKey;
@@ -3554,9 +3561,9 @@ setInterval(()=>{
     _siteTimeUnsaved+=5;updateSiteTimeUI();if(_siteTimeUnsaved>=30)flushSiteTime();
   }
 },5000);
-addEventListener("pagehide",flushSiteTime);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSiteTime()});
-setInterval(()=>{if(!me()||document.hidden)return;const p=U();p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},10000);
+addEventListener("pagehide",()=>{flushSiteTime(true);if(CLOUD_ON)cloudPush().catch(()=>{})});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){flushSiteTime(true);if(CLOUD_ON)cloudPush().catch(()=>{})}});
+setInterval(()=>{if(!me()||document.hidden)return;const p=U();p.seen=Date.now();p.off=false;S(false);badge();if(me().page==="xpeople")plist()},10000);
 
 /* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
 var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
@@ -3572,59 +3579,107 @@ let lastCloudError="";
 const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka,cache:"no-store"});if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}const e=new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
 const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
 const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
-const usnap=u=>{const{upd,page,viewing,blk,...r}=u;return JSON.stringify(r)};
-const stripP=p=>{const{fr,seen,off,blk,rd,...r}=p;return r};
+const CLOUD_VERSION_CACHE_KEY="gannonCloudVersions.v2";
+let cloudVersions={ready:false,directory:null,friends:null,fullAt:0};
+try{const v=JSON.parse(localStorage.getItem(CLOUD_VERSION_CACHE_KEY)||"null");if(v&&typeof v==="object")cloudVersions={...cloudVersions,...v}}catch(_){}
+const storeCloudVersions=()=>{try{localStorage.setItem(CLOUD_VERSION_CACHE_KEY,JSON.stringify(cloudVersions))}catch(_){}};
+let pendingVersionBumps=new Set(),lastVersionBumpAttemptAt=0,lastDeletedCheckAt=0,lastDeletedCheckKey="",activeDeletedCached=false,siteTimeCloudDisabled=false;
+let cloudCacheAccountKey=db.current||"";
+let lastPresenceWriteAt=0,lastPresencePullAt=0,lastFriendsPullAt=0,lastFriendVersionCheckAt=0;
+const usnap=u=>{const{upd,page,viewing,blk,siteTimeSecs,...r}=u;return JSON.stringify(r)};
+const stripP=p=>{const{fr,seen,off,blk,rd,siteTimeSecs,...r}=p;return r};
+async function bumpCloudVersion(kind){
+  const value=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+  await cj("PUT","meta/versions/"+kind,value);
+  cloudVersions[kind]=value;cloudVersions.ready=true;storeCloudVersions();
+}
+const noteVersionChange=kind=>pendingVersionBumps.add(kind);
+function cloudHasPendingChanges(){
+  const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
+  const u=db.users[m],p=P[m];
+  const userChanged=!!(u&&u.hash&&sent.u[m]!==usnap(u));
+  const plusChanged=!!(p&&sent.p[m]!==JSON.stringify(stripP(p)));
+  const ownFriendsChanged=dirtyFriendKeys.size>0||(sent.f[m]===undefined&&!!p);
+  const siteTime=Math.max(0,Math.floor(Math.max(Number(U(m).siteTimeSecs)||0,Number(u&&u.siteTimeSecs)||0)));
+  const timeChanged=!siteTimeCloudDisabled&&sent.time?.[m]!==siteTime&&(sent.time?.[m]===undefined||_siteTimeForcePending||Date.now()-_lastSiteTimeCloudAt>=300000);
+  const versionRetryDue=pendingVersionBumps.size>0&&Date.now()-lastVersionBumpAttemptAt>=120000;
+  return userChanged||plusChanged||ownFriendsChanged||timeChanged||versionRetryDue;
+}
+async function flushVersionBumps(){
+  if(!pendingVersionBumps.size)return;lastVersionBumpAttemptAt=Date.now();
+  for(const kind of [...pendingVersionBumps]){try{await bumpCloudVersion(kind);pendingVersionBumps.delete(kind)}catch(_){/* Retry at a capped interval; periodic legacy scans remain a fallback. */}}
+}
 const frOf=k=>JSON.stringify((P[k]&&P[k].fr)||{list:[],out:[],inc:[]});
 var epochP=null;
 const DIRECTORY_PULL_COOLDOWN_MS=300000;
 let lastDirectoryPullAt=0;
 function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","meta/epoch");
-  if(c===null||c<RESET_EPOCH){await Promise.all(["users","plus","fr","presence","chat","inbox"].map(p=>cj("PUT",p,null)));await cj("PUT","meta/epoch",RESET_EPOCH);return true}
+  if(c===null||c<RESET_EPOCH){await Promise.all(["users","plus","fr","presence","chat","inbox","siteTime","meta/versions"].map(p=>cj("PUT",p,null)));await cj("PUT","meta/epoch",RESET_EPOCH);return true}
   if(c>RESET_EPOCH){chip.textContent="⚠ Old version – refresh the page";chip.dataset.s="err";return false}
   return true}catch(e){epochP=null;return false}})();return epochP}
-function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},4000)}
+function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST||!cloudHasPendingChanges())return;ctimer=setTimeout(()=>{ctimer=0;if(cloudHasPendingChanges())cloudPush()},6000)}
 async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
   try{
     if(!await epochCheck())return false;
-    const deleted=await cj("GET","deletedAccounts/"+enc(m));
-    if(deleted){delete db.users[m];delete P[m];db.current=null;save();if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S();return false;}
-    await syncSelf(m).catch(()=>{});
-    const u=db.users[m];
-    if(u&&u.hash){const sn=usnap(u);if(sent.u[m]!==sn){u.upd=Date.now();await cj("PUT","users/"+enc(m),{j:JSON.stringify(u)});sent.u[m]=sn;sent.ru[m]=u.upd}}
-    const p=P[m];if(p){const sn=JSON.stringify(stripP(p));if(sent.p[m]!==sn){await cj("PUT","plus/"+enc(m),{j:sn});sent.p[m]=sn;sent.rp[m]=sn}}
+    if(lastDeletedCheckKey!==m||Date.now()-lastDeletedCheckAt>120000){
+      activeDeletedCached=!!(await cj("GET","deletedAccounts/"+enc(m)));
+      lastDeletedCheckAt=Date.now();lastDeletedCheckKey=m;
+    }
+    if(activeDeletedCached){delete db.users[m];delete P[m];if(sent.time)delete sent.time[m];db.current=null;save(false);if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S(false);return false;}
 
-    /* On first sync, prefer an existing server record for this account unless the
-       account has a queued local change. This prevents an old browser cache from
-       overwriting a newer friend list. */
+    const u=db.users[m];let directoryChanged=false,friendsChanged=false;
+    if(u&&u.hash){
+      const sn=usnap(u);
+      if(sent.u[m]!==sn){
+        u.upd=Date.now();const cloudUser={...u};delete cloudUser.siteTimeSecs;
+        await cj("PUT","users/"+enc(m),{j:JSON.stringify(cloudUser)});
+        sent.u[m]=sn;sent.ru[m]=u.upd;directoryChanged=true;
+      }
+    }
+    const p=P[m];if(p){const sn=JSON.stringify(stripP(p));if(sent.p[m]!==sn){await cj("PUT","plus/"+enc(m),{j:sn});sent.p[m]=sn;sent.rp[m]=sn;directoryChanged=true}}
+
+    /* Site-time is a tiny independent value. It no longer forces a full profile upload. */
+    const siteTime=Math.max(0,Math.floor(Math.max(Number(U(m).siteTimeSecs)||0,Number(u&&u.siteTimeSecs)||0)));
+    if(sent.time?.[m]===siteTime&&_siteTimeForcePending)_siteTimeForcePending=false;
+    if(!siteTimeCloudDisabled&&sent.time?.[m]!==siteTime&&(sent.time?.[m]===undefined||_siteTimeForcePending||Date.now()-_lastSiteTimeCloudAt>=300000)){
+      try{if(siteTime>0)await cj("PUT","siteTime/"+enc(m),siteTime);sent.time=sent.time||{};sent.time[m]=siteTime;_lastSiteTimeCloudAt=Date.now();_siteTimeForcePending=false}
+      catch(_){siteTimeCloudDisabled=true;sent.time=sent.time||{};sent.time[m]=siteTime;_siteTimeForcePending=false;/* Optional compact metric path; core profile sync must continue. */}
+    }
+
+    /* On first sync, prefer the server friend list unless a local mutation is queued. */
     if(!dirtyFriendKeys.has(m)&&sent.f[m]===undefined){
-      try{
-        const remote=await cj("GET","fr/"+enc(m));
-        if(remote&&typeof remote.j==="string"){
-          const parsed=JSON.parse(remote.j);
-          P[m]=P[m]||U(m);
-          P[m].fr={list:Array.isArray(parsed.list)?parsed.list:[],out:Array.isArray(parsed.out)?parsed.out:[],inc:Array.isArray(parsed.inc)?parsed.inc:[]};
-          sent.f[m]=frOf(m);
-        }
-      }catch(_){}
+      try{const remote=await cj("GET","fr/"+enc(m));if(remote&&typeof remote.j==="string"){
+        const parsed=JSON.parse(remote.j);P[m]=P[m]||U(m);
+        P[m].fr={list:Array.isArray(parsed.list)?parsed.list:[],out:Array.isArray(parsed.out)?parsed.out:[],inc:Array.isArray(parsed.inc)?parsed.inc:[]};
+        sent.f[m]=frOf(m);
+      }}catch(_){}
     }
     const friendKeys=new Set([m,...dirtyFriendKeys]);
     for(const k of friendKeys){
-      if(!db.users[k])continue;
-      const f=frOf(k);
+      if(!db.users[k])continue;const f=frOf(k);
       if(sent.f[k]===f&&!dirtyFriendKeys.has(k))continue;
       if(sent.f[k]===undefined&&k!==m&&!dirtyFriendKeys.has(k))continue;
-      await cj("PUT","fr/"+enc(k),{j:f});
-      sent.f[k]=f;
-      dirtyFriendKeys.delete(k);
-      persistFriendDirty();
+      await cj("PUT","fr/"+enc(k),{j:f});sent.f[k]=f;dirtyFriendKeys.delete(k);persistFriendDirty();friendsChanged=true;
     }
+    if(directoryChanged)noteVersionChange("directory");
+    if(friendsChanged)noteVersionChange("friends");
+    await flushVersionBumps();
     lastCloudError="";setChip("ok");return true;
   }catch(e){lastCloudError=e&&e.message?String(e.message):"Cloud sync failed";setChip("err");return false}}
 function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board"){drawBoard();renderDuelLeaderboardBoard()}if(pg==="xduel"&&!D)drawDuel();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
-function cloudPull(force=false){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;if(!force&&lastDirectoryPullAt&&Date.now()-lastDirectoryPullAt<DIRECTORY_PULL_COOLDOWN_MS)return Promise.resolve();
-  cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl,deleted]=await Promise.all([cj("GET","users"),cj("GET","plus"),cj("GET","deletedAccounts")]);
+function cloudPull(force=false){
+  if(!CLOUD_ON)return Promise.resolve(false);if(cpulling)return cpulling;
+  cpulling=(async()=>{try{
+    if(!await epochCheck())return false;
+    let versions=null,versionsRead=true;try{versions=await cj("GET","meta/versions")}catch(_){versionsRead=false}
+    const now=Date.now(),directoryVersion=versions&&versions.directory!=null?String(versions.directory):null;
+    const fallbackDue=!cloudVersions.fullAt||now-(Number(cloudVersions.fullAt)||0)>=900000;
+    const changed=directoryVersion!==null&&directoryVersion!==cloudVersions.directory;
+    const needFull=!!force||!cloudVersions.ready||!Object.keys(db.users||{}).length||changed||fallbackDue||(!versionsRead&&fallbackDue);
+    if(!needFull){lastDirectoryPullAt=now;setChip("ok");return false;}
+    const[us,pl,deleted,times]=await Promise.all([cj("GET","users"),cj("GET","plus"),cj("GET","deletedAccounts"),cj("GET","siteTime").catch(()=>null)]);
     const map={};let activeAccountDeleted=false;
-    for(const k of Object.keys(db.users||{}))if(deleted&&deleted[enc(k)]){delete db.users[k];delete P[k];if(db.current===k){db.current=null;activeAccountDeleted=true}}
+    for(const k of Object.keys(db.users||{}))if(deleted&&deleted[enc(k)]){delete db.users[k];delete P[k];if(sent.time)delete sent.time[k];if(db.current===k){db.current=null;activeAccountDeleted=true}}
     for(const key in us||{}){let r;try{r=JSON.parse(us[key].j)}catch(_){continue}
       if(!r||!r.email||!r.hash||typeof r.username!=="string")continue;const k=r.email;if(deleted&&deleted[enc(k)])continue;delete r.blk;const l=db.users[k];
       if(k===db.current&&l){map[enc(k)]=k;continue}
@@ -3632,21 +3687,51 @@ function cloudPull(force=false){if(!CLOUD_ON)return Promise.resolve();if(cpullin
     Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
       const o=P[k]||{};cleanLegacyPlusProfile(o);cleanLegacyPlusProfile(r);P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
-    lastDirectoryPullAt=Date.now();save();if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S();setChip("ok");if(activeAccountDeleted){try{setMode(false);show("login")}catch(_){}}}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
-async function cloudTick(){if(!CLOUD_ON||!me()||document.hidden)return;const m=db.current;
-  try{if(!await epochCheck())return;if(m!==GUEST&&await cj("GET","deletedAccounts/"+enc(m)))return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
-    const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
-    for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
-    for(const key in (m===GUEST?{}:fr||{})){
-      const k=map[key];if(!k||dirtyFriendKeys.has(k))continue;
-      let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
-      /* The persisted dirty queue is the source of truth for local edits. A remote
-         refresh may replace a clean cached record, but never a queued local change. */
-      if(sent.f[k]!==undefined&&frOf(k)!==sent.f[k])continue;
-      U(k).fr={list:Array.isArray(f.list)?f.list:[],out:Array.isArray(f.out)?f.out:[],inc:Array.isArray(f.inc)?f.inc:[]};
-      sent.f[k]=frOf(k);
+    for(const key in times||{}){const k=map[key];if(!k)continue;const v=Math.max(0,Math.floor(Number(times[key])||0));U(k).siteTimeSecs=Math.max(Number(U(k).siteTimeSecs)||0,v);if(db.users[k])db.users[k].siteTimeSecs=Math.max(Number(db.users[k].siteTimeSecs)||0,v);sent.time=sent.time||{};sent.time[k]=Math.max(sent.time[k]||0,v)}
+    cloudVersions.ready=true;cloudVersions.directory=directoryVersion;cloudVersions.fullAt=now;storeCloudVersions();lastDirectoryPullAt=now;
+    save(false);if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S(false);setChip("ok");
+    if(activeAccountDeleted){try{setMode(false);show("login")}catch(_){}}return true;
+  }catch(e){setChip("err");return false}finally{cpulling=null}})();return cpulling}
+async function syncFriendDirectory(force=false){
+  if(!CLOUD_ON||!me()||db.current===GUEST)return false;
+  const now=Date.now();if(!force&&now-lastFriendsPullAt<90000)return false;
+  let versions=null;try{versions=await cj("GET","meta/versions")}catch(_){}
+  const remote=versions&&versions.friends!=null?String(versions.friends):null;
+  const fallbackDue=!lastFriendsPullAt||now-lastFriendsPullAt>=180000;
+  if(!force&&!fallbackDue&&remote!==null&&remote===cloudVersions.friends){lastFriendVersionCheckAt=now;return false;}
+  if(!force&&!fallbackDue&&remote===null&&cloudVersions.friends===null){lastFriendVersionCheckAt=now;return false;}
+  const fr=await cj("GET","fr"),map={};Object.keys(db.users||{}).forEach(k=>map[enc(k)]=k);let changed=false;
+  for(const key in fr||{}){const k=map[key];if(!k||dirtyFriendKeys.has(k))continue;let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
+    if(sent.f[k]!==undefined&&frOf(k)!==sent.f[k])continue;
+    const next={list:Array.isArray(f.list)?f.list:[],out:Array.isArray(f.out)?f.out:[],inc:Array.isArray(f.inc)?f.inc:[]};
+    if(JSON.stringify(U(k).fr)!==JSON.stringify(next)){U(k).fr=next;changed=true;}sent.f[k]=frOf(k);
+  }
+  cloudVersions.friends=remote;storeCloudVersions();lastFriendsPullAt=now;lastFriendVersionCheckAt=now;return changed;
+}
+async function cloudTick(){
+  if(!CLOUD_ON||!me()||document.hidden)return;const m=db.current,now=Date.now();
+  try{
+    if(!await epochCheck())return;
+    if(m!==GUEST&&(lastDeletedCheckKey!==m||now-lastDeletedCheckAt>120000)){
+      activeDeletedCached=!!(await cj("GET","deletedAccounts/"+enc(m)));lastDeletedCheckAt=now;lastDeletedCheckKey=m;
+      if(activeDeletedCached)return;
     }
-    S();setChip("ok");refresh()}catch(e){setChip("err")}}
+    if(m!==GUEST&&now-lastPresenceWriteAt>=45000){await cj("PUT","presence/"+enc(m),{seen:now,off:false});lastPresenceWriteAt=now}
+    const onDirectoryPage=me().page==="xpeople"||fn===rFR;
+    let changed=false;
+    if(onDirectoryPage&&now-lastPresencePullAt>=60000){
+      const pr=await cj("GET","presence"),map={};Object.keys(db.users||{}).forEach(k=>map[enc(k)]=k);
+      for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k),seen=Number(pr[key]?.seen)||0,off=!!pr[key]?.off;
+        if(p.seen!==seen||p.off!==off){p.seen=seen;p.off=off;changed=true}}
+      lastPresencePullAt=now;
+    }
+    if(onDirectoryPage&&(now-lastFriendVersionCheckAt>=90000||!lastFriendsPullAt)){
+      try{if(await syncFriendDirectory(false))changed=true}catch(_){setChip("err")}
+    }
+    if(changed){S(false);refresh()}
+    setChip("ok");
+  }catch(e){setChip("err")}
+}
 
 /* ---------- better multi-device sync: 3-way merge of your own data ---------- */
 const J=JSON.stringify,isO=x=>x&&typeof x==="object"&&!Array.isArray(x);
@@ -3655,18 +3740,36 @@ function m3(b,l,r){const sl=J(l),sr=J(r),sb=J(b);if(sl===sr||sb===sr)return l;if
   if(Array.isArray(l)&&Array.isArray(r)&&[...l,...r].every(isO)){const mp=new Map();[...r,...l].forEach(x=>mp.set(x.id!==undefined?"i"+x.id:J(x),x));const a=[...mp.values()];return a.every(x=>typeof x.t==="number")?a.sort((x,y)=>x.t-y.t):a}
   if(typeof l==="number"&&typeof r==="number")return Math.max(l,r);
   return l}
-async function syncSelf(m){m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.current)return;
-  const[ru,rp]=await Promise.all([cj("GET","users/"+enc(m)),cj("GET","plus/"+enc(m))]);if(m!==db.current)return;let ch=false;const u=db.users[m];
-  if(ru&&ru.j&&u){let r=null;try{r=JSON.parse(ru.j)}catch(_){}
-    if(r&&r.hash&&r.email===m&&sent.ru[m]!==r.upd){const sr=JSON.parse(usnap(r)),sl=JSON.parse(usnap(u)),sb=sent.u[m]?JSON.parse(sent.u[m]):undefined,mg=m3(sb,sl,sr),keep={page:u.page};
-      if(u.page==="round"){keep.rounds=u.rounds;keep.active=u.active}
-      if(J(mg)!==J(sl)){Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,mg,keep);ch=true}
-      u.upd=r.upd;sent.u[m]=usnap(r);sent.ru[m]=r.upd}}
-  if(rp&&rp.j&&rp.j!==sent.rp[m]){let r=null;try{r=JSON.parse(rp.j)}catch(_){}
-    if(r){const staleLegacy="rd" in r||"blk" in r;const p=U(m),sl=stripP(p),sb=sent.p[m]&&sent.p[m]!=="__legacy_cleanup__"?JSON.parse(sent.p[m]):undefined,sr=stripP(r),mg=m3(sb,sl,sr);
-      if(J(mg)!==J(sl)){P[m]={...mg,fr:p.fr,seen:p.seen,off:p.off};ch=true}
-      sent.p[m]=staleLegacy?"__legacy_cleanup__":J(stripP(r));sent.rp[m]=rp.j}}
-  if(ch){save();S();try{drawCourse();showStats()}catch(_){}refresh()}}
+let selfSyncPromise=null,selfSyncKey="",lastSelfSyncAt=0;
+async function syncSelf(m,force=false){
+  m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.current)return false;
+  if(selfSyncPromise&&selfSyncKey===m)return selfSyncPromise;
+  if(!force&&selfSyncKey===m&&Date.now()-lastSelfSyncAt<60000)return false;
+  selfSyncKey=m;lastSelfSyncAt=Date.now();
+  const task=(async()=>{
+    const[ru,rp,rt]=await Promise.all([cj("GET","users/"+enc(m)),cj("GET","plus/"+enc(m)),cj("GET","siteTime/"+enc(m)).catch(()=>null)]);
+    if(m!==db.current)return false;let ch=false;const u=db.users[m];
+    let legacyRemoteUserTime=0;
+    if(ru&&ru.j&&u){let r=null;try{r=JSON.parse(ru.j)}catch(_){}
+      if(r&&r.hash&&r.email===m){legacyRemoteUserTime=Math.max(0,Math.floor(Number(r.siteTimeSecs)||0));}
+      if(r&&r.hash&&r.email===m&&sent.ru[m]!==r.upd){const sr=JSON.parse(usnap(r)),sl=JSON.parse(usnap(u)),sb=sent.u[m]?JSON.parse(sent.u[m]):undefined,mg=m3(sb,sl,sr),keep={page:u.page,siteTimeSecs:u.siteTimeSecs};
+        if(u.page==="round"){keep.rounds=u.rounds;keep.active=u.active}
+        if(J(mg)!==J(sl)){Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,mg,keep);ch=true}
+        u.upd=r.upd;sent.u[m]=usnap(r);sent.ru[m]=r.upd}}
+    let legacyRemoteTime=0;
+    if(rp&&rp.j&&rp.j!==sent.rp[m]){let r=null;try{r=JSON.parse(rp.j)}catch(_){}
+      if(r){legacyRemoteTime=Math.max(0,Math.floor(Number(r.siteTimeSecs)||0));const staleLegacy="rd" in r||"blk" in r;const p=U(m),sl=stripP(p),sb=sent.p[m]&&sent.p[m]!=="__legacy_cleanup__"?JSON.parse(sent.p[m]):undefined,sr=stripP(r),mg=m3(sb,sl,sr);
+        if(J(mg)!==J(sl)){P[m]={...mg,fr:p.fr,seen:p.seen,off:p.off,siteTimeSecs:p.siteTimeSecs};ch=true}
+        sent.p[m]=staleLegacy?"__legacy_cleanup__":J(stripP(r));sent.rp[m]=rp.j}}
+    const remoteTime=Math.max(0,Math.floor(Number(rt)||0),legacyRemoteTime,legacyRemoteUserTime),localTime=Math.max(Number(U(m).siteTimeSecs)||0,Number(u&&u.siteTimeSecs)||0);
+    if(remoteTime>localTime){U(m).siteTimeSecs=remoteTime;if(u)u.siteTimeSecs=remoteTime;ch=true}
+    sent.time=sent.time||{};sent.time[m]=Math.max(remoteTime,localTime);
+    if(ch){save(false);S(false);try{drawCourse();showStats()}catch(_){}refresh()}
+    return ch;
+  })();
+  selfSyncPromise=task;
+  try{return await task}catch(e){lastSelfSyncAt=0;throw e}finally{if(selfSyncPromise===task)selfSyncPromise=null;}
+}
 
 /* Narrow bridge for the public review module; Firebase access remains in this closure. */
 window.reviewCloudApi={
@@ -3757,7 +3860,7 @@ window.cloudCheckDeletionAccount=async(k,hash)=>{
 window.cloudClearDeletedLocal=k=>{
   try{
     if(ctimer){clearTimeout(ctimer);ctimer=0}
-    delete sent.u[k];delete sent.p[k];delete sent.f[k];delete sent.ru[k];delete sent.rp[k];
+    delete sent.u[k];delete sent.p[k];delete sent.f[k];delete sent.ru[k];delete sent.rp[k];if(sent.time)delete sent.time[k];
     dirtyFriendKeys.delete(k);persistFriendDirty();
     delete inbox[k];delete toasted[k];if(CH&&CH.k===k)CH=null;
     delete P[k];
@@ -3806,6 +3909,7 @@ window.cloudEraseAccount=async(k,u)=>{
   const settled=await Promise.allSettled(jobs);
   if(settled.some(result=>result.status==="rejected"))warnings.push("linked-record cleanup");
   await Promise.all(["users","plus","presence","fr","inbox","invites"].map(n=>cj("DELETE",n+"/"+own)));
+  try{await cj("DELETE","siteTime/"+own)}catch(_){warnings.push("site-time cleanup")};
   /* Tombstone prevents this version of the site from restoring a deleted account
      from another device's old local cache. It contains no password or profile data. */
   await cj("PUT","deletedAccounts/"+own,{at:Date.now()});
@@ -3814,11 +3918,12 @@ window.cloudEraseAccount=async(k,u)=>{
   if(checks.some(value=>value!==null))throw new Error("The server did not confirm every account-data deletion. Keep this page open and retry.");
   const tombstone=await cj("GET","deletedAccounts/"+own);
   if(!tombstone)throw new Error("The server did not confirm the deletion lock. Please retry.");
+  noteVersionChange("directory");noteVersionChange("friends");await flushVersionBumps();
   window.cloudClearDeletedLocal(k);
   return {warnings};
 };
-window.cloudDelUser=async k=>{if(!CLOUD_ON)return;await Promise.all(["users","plus","presence"].map(n=>cj("PUT",n+"/"+enc(k),null)))};
-window.cloudPutUser=async k=>{const u=db.users[k];if(!CLOUD_ON||!u)return;u.upd=Date.now();await cj("PUT","users/"+enc(k),{j:JSON.stringify(u)})};
+window.cloudDelUser=async k=>{if(!CLOUD_ON)return;await Promise.all(["users","plus","presence"].map(n=>cj("PUT",n+"/"+enc(k),null)));try{await cj("PUT","siteTime/"+enc(k),null)}catch(_){}if(sent.time)delete sent.time[k];noteVersionChange("directory");noteVersionChange("friends");await flushVersionBumps()};
+window.cloudPutUser=async k=>{const u=db.users[k];if(!CLOUD_ON||!u)return;u.upd=Date.now();const cloudUser={...u};delete cloudUser.siteTimeSecs;await cj("PUT","users/"+enc(k),{j:JSON.stringify(cloudUser)});noteVersionChange("directory");await flushVersionBumps()};
 async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST||document.hidden)return;
   try{const r=await cj("GET","inbox/"+enc(db.current)),map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);inbox={};
     for(const key in r||{}){const k=map[key],m=r[key];if(!k||!cTxt(m)||typeof m.t!=="number"||!U().fr.list.includes(k))continue;inbox[k]=m;
@@ -3828,19 +3933,21 @@ const _lf=$("loginForm").onsubmit;
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull(true);
   if(signingUp&&CLOUD_ON){const email=$("emailInput").value.trim().toLowerCase();if(email){try{if(await cj("GET","deletedAccounts/"+enc(email))){$("authError").textContent="This email has a deleted account. Contact the site admin if you need help.";return}}catch(_){$("authError").textContent="Could not check account status. Check your connection and try again.";return}}}
   $("authError").textContent="";return _lf(e)};
-const _sv=save;save=function(){_sv();cloudDirty()};
-const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb"))cloudPull().then(refresh)};
-const _sg=show;show=function(p){const g=db.current===GUEST;
+const _sv=save;save=function(sync=true){_sv();if(sync!==false)cloudDirty()};
+const _sh=show;show=function(p){_sh(p);if(CLOUD_ON&&me()&&(db.current!==GUEST||p==="xpeople")&&(p==="board"||p==="xpeople"||p==="xfb")){
+  cloudPull().then(async()=>{if(p==="xpeople"||p==="xfb")try{if(await syncFriendDirectory(true))S(false)}catch(_){}refresh()});
+}};
+const _sg=show;show=function(p){const g=db.current===GUEST;if(db.current!==cloudCacheAccountKey){cloudCacheAccountKey=db.current||"";lastDeletedCheckKey="";lastDeletedCheckAt=0;activeDeletedCached=false;lastPresenceWriteAt=0;lastPresencePullAt=0;lastFriendsPullAt=0;lastFriendVersionCheckAt=0;}
   if(g&&p==="shop"){toast("The Coin Shop is only available with an account.");p="home"}
   else if(g&&["board","profile","xduel"].includes(p)){toast("That needs an account. Guests have limited features.");p="home"}
   _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
 const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
-if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,30000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},300000)}
+if(CLOUD_ON){cloudPull().then(()=>{refresh();if(me()&&me().page)tosCheck()});setInterval(cloudTick,45000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},60000)}
 if(CLOUD_ON){const st=()=>{if(me()&&db.current!==GUEST&&!document.hidden)syncSelf().catch(()=>{})};
-  setInterval(st,30000);setInterval(chatTick,10000);setInterval(pollChat,6000);addEventListener("focus",st);
+  setInterval(st,60000);setInterval(chatTick,20000);setInterval(pollChat,10000);addEventListener("focus",()=>st());
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ctimer){clearTimeout(ctimer);ctimer=0}cloudPush()}else{st();cloudTick();chatTick()}});
-  chip.onclick=async()=>{chip.textContent="☁ Syncing…";await cloudPush();await syncSelf().catch(()=>{});await cloudPull(true);await cloudTick();if(chip.textContent.includes("Syncing"))setChip("ok")}}
+  chip.onclick=async()=>{chip.textContent="☁ Syncing…";await syncSelf(undefined,true).catch(()=>{});await cloudPush();await cloudPull(true);await cloudTick();if(chip.textContent.includes("Syncing"))setChip("ok")}}
 $("guestPeople").onclick=()=>show("xpeople");
 if(me()){show(me().page||"home");tosCheck()}
 })();
