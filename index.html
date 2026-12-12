@@ -688,6 +688,126 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 .pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.pmgrid button{margin:0;padding:4px;min-height:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}.pmgrid img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover}.pmgrid button.on{border-color:var(--button);box-shadow:0 0 0 2px var(--button)}
 .pmgrid.ban{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.pmgrid.ban img{aspect-ratio:4/1;border-radius:8px}.pmgrid small{font-size:11px;color:var(--muted)}
 </style>
+
+<style>
+/* ===== TEST REVIEWS + FEEDBACK FORMS ===== */
+.feedback-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 10px}
+.feedback-actions button{min-width:0;margin:0;padding:8px 5px;min-height:38px;font-size:12px;line-height:1.25;white-space:normal;border-radius:11px;color:inherit;background:color-mix(in srgb,currentColor 7%,transparent);border-color:color-mix(in srgb,currentColor 17%,transparent)}
+.feedback-actions button:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
+#siteFeedbackDialog,#scoreReviewDialog{border:1px solid var(--border);border-radius:20px;padding:0;background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.45);width:min(900px,96vw);max-width:96vw;max-height:92vh;overflow:hidden}
+#siteFeedbackDialog::backdrop,#scoreReviewDialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(4px)}
+.feedback-modal-head,.review-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--tile)}
+.feedback-modal-head h2,.review-modal-head h2{margin:0;font-size:21px}
+.feedback-modal-head button,.review-modal-head button{margin:0;min-width:38px;padding:5px 10px}
+.feedback-modal-body{padding:12px 16px 16px}
+.feedback-modal-body iframe{display:block;width:100%;height:min(72vh,690px);min-height:440px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.feedback-modal-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:10px}
+.feedback-modal-foot a{font-size:13px;color:var(--button);font-weight:700;text-decoration:none}
+.feedback-modal-foot a:hover{text-decoration:underline}
+#scoreReviewDialog{width:min(560px,94vw);padding:0}
+.review-modal-body{padding:18px}
+.review-score-summary{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--tile);border:1px solid var(--border);border-radius:14px;margin:8px 0 14px}
+.review-score-summary b{font:700 25px var(--head);color:var(--heading)}
+.review-score-summary span{color:var(--muted);font-size:13px}
+#scoreReviewFeedback{display:block;width:100%;min-height:130px;margin:8px 0 4px;resize:vertical}
+.review-charcount{text-align:right;color:var(--muted);font-size:12px}
+.review-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.review-modal-actions button{margin:0}
+.review-entry{background:var(--tile);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:10px 0}
+.review-entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.review-entry-head strong{color:var(--heading)}
+.review-score-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;background:var(--correct);font-size:12px;font-weight:800}
+.review-entry p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-date{font-size:12px;color:var(--muted);margin-left:auto}
+.review-eligible{display:grid;gap:8px;margin:12px 0 18px}
+.review-eligible-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:var(--tile);border:1px solid var(--border);border-radius:12px}
+.review-eligible-row .grow{flex:1}
+.review-eligible-row button{margin:0}
+@media(max-width:560px){.feedback-modal-body iframe{height:70vh;min-height:380px}.review-entry-head{align-items:flex-start}.review-date{width:100%;margin-left:0}}
+</style>
+
+
+<style>
+/* ===== POLISHED REVIEW + FEEDBACK MOTION ===== */
+@keyframes reviewModalIn{0%{opacity:0;transform:translateY(22px) scale(.965);filter:blur(5px)}65%{opacity:1;transform:translateY(-3px) scale(1.008);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes reviewBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes reviewLiftIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+@keyframes reviewCardIn{0%{opacity:0;transform:translateY(18px) scale(.985)}70%{opacity:1;transform:translateY(-2px) scale(1.003)}100%{opacity:1;transform:none}}
+@keyframes reviewScorePop{0%{transform:scale(.82);opacity:.2}65%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes reviewGlow{0%,100%{box-shadow:0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--button) 13%,transparent)}}
+@keyframes feedbackSweep{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(180%) skewX(-18deg)}}
+.feedback-actions{animation:reviewLiftIn .65s cubic-bezier(.2,.75,.25,1) both}
+.feedback-actions button{position:relative;isolation:isolate;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s,border-color .2s}
+.feedback-actions button::after{content:"";position:absolute;inset:-20% auto -20% -45%;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);transform:translateX(-130%) skewX(-18deg);pointer-events:none}
+.feedback-actions button:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 8px 20px rgba(0,0,0,.13);border-color:var(--button)}
+.feedback-actions button:hover::after{animation:feedbackSweep .7s ease-out}
+.feedback-actions button:active{transform:scale(.97)}
+#siteFeedbackDialog[open],#scoreReviewDialog[open]{animation:reviewModalIn .42s cubic-bezier(.2,.8,.2,1) both}
+#siteFeedbackDialog::backdrop,#scoreReviewDialog::backdrop{animation:reviewBackdropIn .24s ease-out both}
+.review-modal-head,.feedback-modal-head{position:relative;overflow:hidden}
+.review-modal-head::after,.feedback-modal-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--button),var(--acc,#F9D45C),transparent);transform:scaleX(.35);transform-origin:center;animation:reviewGlow 2.8s ease-in-out infinite}
+.review-entry{position:relative;overflow:hidden;box-shadow:0 5px 16px rgba(0,0,0,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;animation:reviewCardIn .55s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--review-order,0)*55ms)}
+.review-entry::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,var(--button),var(--acc,#F9D45C));opacity:.85}
+.review-entry:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(0,0,0,.10);border-color:color-mix(in srgb,var(--button) 48%,var(--border))}
+.review-score-pill{animation:reviewScorePop .55s cubic-bezier(.2,.8,.2,1) both}
+.review-eligible-row{animation:reviewLiftIn .45s ease both;transition:transform .2s,border-color .2s,box-shadow .2s}
+.review-eligible-row:hover{transform:translateX(3px);border-color:var(--button);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.review-public-hero{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:18px;padding:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--button) 10%,var(--panel)),var(--panel) 62%,color-mix(in srgb,var(--acc,#F9D45C) 12%,var(--panel)));animation:reviewLiftIn .55s ease both}
+.review-public-hero::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-75px;top:-95px;background:radial-gradient(circle,color-mix(in srgb,var(--button) 18%,transparent),transparent 70%);pointer-events:none}
+.review-public-hero h2{margin:2px 0 6px}
+.review-public-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin:14px 0 20px}
+.review-public-stat{padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--panel);animation:reviewLiftIn .5s ease both}
+.review-public-stat b{display:block;font:700 23px var(--head);color:var(--heading)}
+.review-public-stat span{font-size:12px;color:var(--muted);font-weight:700}
+.review-score-input{width:100%;font-size:18px!important;font-weight:700;letter-spacing:.01em}
+.review-score-live{min-height:28px;margin:4px 0 12px;padding:6px 10px;border-radius:9px;background:var(--tile);color:var(--muted);font-size:13px;transition:background .2s,color .2s}
+.review-score-live.good{background:var(--correct);color:var(--text);animation:reviewScorePop .35s ease both}
+.review-score-live.bad{background:var(--incorrect);color:var(--text)}
+.review-public-note{padding:9px 12px;background:var(--tile);border-radius:10px;font-size:12px;color:var(--muted)}
+.review-empty{padding:28px 18px;text-align:center;border:1px dashed var(--border);border-radius:15px;background:var(--tile);animation:reviewLiftIn .5s ease both}
+.review-empty .emoji{font-size:30px;display:block;margin-bottom:5px;animation:reviewScorePop .7s ease both}
+.review-posting{opacity:.7;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ .feedback-actions,.feedback-actions button,#siteFeedbackDialog[open],#scoreReviewDialog[open],#siteFeedbackDialog::backdrop,#scoreReviewDialog::backdrop,.review-modal-head::after,.feedback-modal-head::after,.review-entry,.review-score-pill,.review-eligible-row,.review-public-hero,.review-public-stat,.review-empty,.review-empty .emoji{animation:none!important;transition:none!important}
+ .feedback-actions button:hover,.review-entry:hover,.review-eligible-row:hover{transform:none!important}
+}
+</style>
+
+
+<style>
+/* ===== Mockingbird study hub ===== */
+.mb-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--acc) 25%,transparent),transparent 42%),linear-gradient(135deg,color-mix(in srgb,var(--button) 10%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--button) 24%,var(--border))}
+.mb-hero h2{font-size:clamp(25px,3vw,34px);margin:0 0 8px}.mb-hero>p:not(.eyebrow){max-width:760px;margin:0;color:var(--text)}
+.mb-safe{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--button) 28%,var(--border));border-radius:14px;background:color-mix(in srgb,var(--button) 7%,var(--panel));font-size:13px;line-height:1.45}.mb-safe>span:first-child{font-size:25px}.mb-safe b{color:var(--heading)}
+.mb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:6px;background:var(--tile);border:1px solid var(--border);border-radius:15px}
+.mb-tabs button{margin:0;min-height:42px;padding:8px 13px;background:transparent;color:var(--text);border:1px solid transparent;border-radius:10px;font-size:13px;font-weight:700;transition:transform .18s,background .2s,box-shadow .2s}
+.mb-tabs button:hover{background:var(--panel);transform:translateY(-2px)}.mb-tabs button[aria-selected=true]{background:var(--button);color:#fff;box-shadow:0 5px 14px -8px var(--button)}
+.mb-panel{padding:24px;background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh);animation:mbPanelIn .38s cubic-bezier(.2,.75,.25,1) both}
+@keyframes mbPanelIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+.mb-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.mb-section-head h2{margin:0}.mb-tag{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--tile);color:var(--muted);border:1px solid var(--border)}
+.mb-character-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.mb-card,.mb-info{background:var(--tile);border:1px solid var(--border);border-radius:14px;padding:15px 16px;transition:transform .2s,box-shadow .2s,border-color .2s;animation:mbCardIn .45s both;animation-delay:calc(min(var(--mb-i,0),10)*35ms)}
+@keyframes mbCardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mb-card:hover,.mb-info:hover{transform:translateY(-3px);box-shadow:0 10px 22px -15px rgba(0,0,0,.5);border-color:color-mix(in srgb,var(--button) 42%,var(--border))}
+.mb-card h3,.mb-info h3{margin:4px 0 6px;font-size:17px}.mb-card p,.mb-info p{margin:0;font-size:14px;line-height:1.6;color:var(--text)}.mb-avatar{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--button) 10%,var(--panel));font-size:21px}
+.mb-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.mb-word{display:grid;gap:4px;padding:12px 14px;background:var(--tile);border:1px solid var(--border);border-radius:12px;animation:mbCardIn .38s both}.mb-word b{color:var(--heading);font-family:var(--head);font-size:17px}.mb-word span{font-size:13px;line-height:1.5}
+.mb-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:14px}
+.mb-checkin-list{display:grid;gap:10px;margin-top:14px}.mb-checkin{display:grid;grid-template-columns:115px 1fr;gap:12px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--tile)}.mb-checkin>b{color:var(--heading)}.mb-checkin p{margin:0;font-size:14px}.mb-checkin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.mb-checkin-state{font-size:12px;color:var(--muted);font-weight:700}.mb-checkin-toggle{margin:0;min-height:34px;padding:5px 11px;font-size:12px}.mb-checkin-toggle[aria-pressed=true]{background:var(--correct);color:var(--text);border-color:color-mix(in srgb,var(--button) 35%,var(--border))}.mb-checkin-clear{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px}.mb-prompt{margin-top:14px;padding:14px 16px;border-left:4px solid var(--button);border-radius:10px;background:color-mix(in srgb,var(--button) 7%,var(--panel))}.mb-prompt p{margin:5px 0 0;font-style:italic}
+@media(max-width:600px){.mb-panel{padding:17px 13px}.mb-tabs{display:grid;grid-template-columns:1fr 1fr}.mb-tabs button{font-size:12px;padding:8px 5px}.mb-checkin{grid-template-columns:1fr;gap:4px}}
+@media(max-width:600px){.mb-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity}.mb-tabs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}}
+@media(prefers-reduced-motion:reduce){.mb-panel,.mb-card,.mb-info,.mb-word{animation:none!important;transition:none!important}.mb-card:hover,.mb-info:hover,.mb-tabs button:hover{transform:none}}
+/* ===== profile nameplate as a full card + non-overlapping avatar ===== */
+#profileView>.profile-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;z-index:1;padding:0 18px 10px}
+#profileView>.profile-head .pfp.big{position:relative;z-index:2;margin:-53px auto 1px!important;border:4px solid var(--panel);box-shadow:0 5px 18px rgba(0,0,0,.2)}
+#profileView>.profile-head h2{display:block;max-width:100%;margin:3px auto 0;padding:0 10px;overflow-wrap:anywhere}
+#profileView.profile-with-plate{border:0;background-position:center;background-size:300% 100%;color:#fff;box-shadow:0 18px 45px -22px rgba(0,0,0,.6)}
+#profileView.profile-with-plate>.banner{background:transparent}
+#profileView.profile-with-plate>.profile-head,#profileView.profile-with-plate>.profile-head p,#profileView.profile-with-plate>.profile-head h2{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#profileView.profile-with-plate>.profile-head .pfp.big{border-color:rgba(255,255,255,.92)}
+#profileView.profile-with-plate .pchip{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.35);color:#fff}
+.whoL{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}.whoL .avw{margin:0;flex:none}.whoL .wh{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}.frow.plate .whoL{min-width:0;flex:0 1 auto}
+</style>
 </head>
 <body>
 
@@ -698,6 +818,7 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   <button class="text-link signedin noguest" data-go="board">🏆 Leaderboard</button>
   <button class="text-link signedin" id="shopLink" data-go="shop">🪙 Shop</button>
   <button class="text-link signedin" data-go="progress">📈 My Progress</button>
+  <button class="text-link" data-go="reviews">⭐ Test Reviews</button>
   <button class="text-link signedin noguest" id="myProfile">👤 My Profile</button>
   <button class="text-link hidden" id="adminLink" data-go="admin">🛠 Admin</button>
   <button class="text-link" data-go="credits">ℹ️ Credits</button>
@@ -717,7 +838,7 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   <p class="muted center">Course mastery</p>
   <button class="item" data-go="home"><span aria-hidden="true">⌂</span>Course Overview</button>
   <details open><summary>📝 Unit 2 · Grammar</summary><button class="item" data-go="notes"><span aria-hidden="true">📄</span>Study Notes</button><button class="item" data-start="pos"><span aria-hidden="true">✎</span>Parts of Speech</button><button class="item" data-start="types"><span aria-hidden="true">✎</span>Sentence Types</button><button class="item" data-start="errors"><span aria-hidden="true">✎</span>Sentence Errors</button></details>
-  <details><summary>🐦 Unit 3 · To Kill a Mockingbird</summary><p class="muted">Coming soon!</p></details>
+  <details open><summary>🐦 Unit 3 · To Kill a Mockingbird</summary><button class="item" data-go="mockingbird"><span aria-hidden="true">📘</span>Study Hub · No Spoilers</button></details>
   <details open><summary>🎭 Unit 4 · Poetry</summary><button class="item" data-go="poem"><span aria-hidden="true">🎭</span>Poem Helper</button><button class="item" data-go="riddle"><span aria-hidden="true">🧩</span>Riddle Poems</button></details>
   <details class="oldcat"><summary>📦 Outdated <span class="oldtag">still usable</span></summary><p class="muted oldhint">Older material. It still works, it just isn't the current unit.</p><details class="sub" open><summary>📚 Unit 1 · Things Fall Apart</summary><button class="item" data-go="cards"><span aria-hidden="true">🃏</span>Flashcards</button><button class="item" data-start="vocab"><span aria-hidden="true">★</span>Vocabulary Quiz</button><button class="item" data-start="fill"><span aria-hidden="true">✎</span>Drop the Word</button></details></details>
 </aside>
@@ -766,10 +887,98 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   </div>
   <div class="panel"><h2>Unit 2: Grammar</h2><p class="muted">15 grammar skills</p><div class="skills" id="gridGrammar"></div>
     <div class="tile-grid"><button class="tile" data-start="pos"><h3>Parts of Speech</h3><p>Find every word</p></button><button class="tile" data-start="types"><h3>Sentence Types</h3><p>10 questions</p></button><button class="tile" data-start="errors"><h3>Sentence Errors</h3><p>10 questions</p></button><button class="tile" data-go="notes"><h3>Study Notes</h3><p>Review the rules</p></button></div></div>
+  <div class="panel mb-home-tile"><h2>🐦 Unit 3: To Kill a Mockingbird</h2><p class="muted">Beginner-friendly character guides and reading helpers. No spoilers.</p><div class="tile-grid"><button class="tile" data-go="mockingbird"><h3>📘 Open the Study Hub</h3><p>Characters, Maycomb context, vocabulary, themes, and chapter check-ins</p></button></div></div>
   <div class="panel gp-tile3"><h2>Unit 4: Poetry</h2><p class="muted">Poem practice and riddle poems</p>
     <div class="tile-grid"><button class="tile" data-go="poem"><h3>🎭 Poem Helper</h3><p>Paste a poem and recite it line by line</p></button><button class="tile" data-go="riddle"><h3>🧩 Riddle Poems</h3><p>Solve the riddle, get an accuracy score</p></button></div></div>
   <div class="panel oldpanel"><h2>📦 Unit 1: Things Fall Apart <span class="oldtag">Outdated</span></h2><p class="oldnote">⚠️ <b>Outdated.</b> This unit is old, but you can still study it and your progress still counts.</p><p class="muted">24 vocabulary skills</p><div class="skills" id="gridVocab"></div>
     <div class="tile-grid"><button class="tile" data-go="cards"><h3>Flashcards</h3><p>All 24 words</p></button><button class="tile" data-start="vocab"><h3>Vocabulary Quiz</h3><p>24 questions</p></button><button class="tile" data-start="fill"><h3>Drop the Word</h3><p>10 sentences</p></button></div></div>
+</section>
+
+
+<section id="mockingbird" class="hidden">
+  <div class="mb-hero panel">
+    <p class="eyebrow">Unit 3 · Beginner reading companion</p>
+    <h2>🐦 To Kill a Mockingbird Study Hub</h2>
+    <p>Meet the characters and understand the world of Maycomb while you read. This guide stays with early-book information and avoids plot twists and endings.</p>
+    <div class="mb-safe"><span>🛡️</span><span><b>Spoiler-free promise</b><br>These notes introduce people, ideas, and historical context. They do not reveal later events or how the story ends.</span></div>
+  </div>
+  <div class="mb-tabs" role="tablist" aria-label="Study hub topics">
+    <button type="button" role="tab" aria-selected="true" aria-controls="mb-characters" data-mb-tab="characters">👥 Character Guide</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="mb-context" data-mb-tab="context">🏘️ 1930s Maycomb</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="mb-vocab" data-mb-tab="vocab">📚 Key Vocabulary</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="mb-themes" data-mb-tab="themes">💡 Early Themes</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="mb-checkins" data-mb-tab="checkins">📝 Chapter Check-ins</button>
+  </div>
+  <section class="mb-panel" id="mb-characters" data-mb-panel="characters" role="tabpanel">
+    <div class="mb-section-head"><div><p class="eyebrow">Meet the people</p><h2>Character Guide</h2></div><span class="mb-tag">Early-book introductions</span></div>
+    <p class="muted">Use these as starting points, not as complete descriptions. As you read, notice when your first impressions change.</p>
+    <div class="mb-character-grid">
+      <article class="mb-card"><span class="mb-avatar">🧒</span><h3>Scout Finch</h3><p>The young narrator, whose full name is Jean Louise Finch. She is curious, observant, outspoken, and often tries to make sense of adult rules.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🧑</span><h3>Jem Finch</h3><p>Scout’s older brother. He shares many of her adventures and is beginning to think more seriously about fairness, growing up, and how people behave.</p></article>
+      <article class="mb-card"><span class="mb-avatar">⚖️</span><h3>Atticus Finch</h3><p>Scout and Jem’s father, a lawyer in Maycomb. He is calm and thoughtful, and he encourages his children to consider other people’s points of view.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🏡</span><h3>Calpurnia</h3><p>The Finch family’s longtime housekeeper who helps care for Scout and Jem. She is firm, capable, and an important adult presence in their home.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🪁</span><h3>Dill</h3><p>An imaginative, talkative boy who visits Maycomb during the summer. He becomes friends with Scout and Jem and enjoys inventing stories.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🏠</span><h3>Boo Radley</h3><p>A neighbor who rarely appears outside his home. Much of what Scout and Jem hear about him is neighborhood talk, so notice the difference between rumor and what they actually know.</p></article>
+      <article class="mb-card"><span class="mb-avatar">👤</span><h3>Tom Robinson</h3><p>A Black man who lives in the Maycomb area. His name becomes important as the town’s conversations raise questions about fairness, reputation, and justice.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🏚️</span><h3>Bob Ewell</h3><p>A member of the Ewell family, who live on the edge of town. He is Mayella’s father and is associated with one of Maycomb’s poorest households.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🌼</span><h3>Mayella Ewell</h3><p>Bob Ewell’s daughter. She lives with her family outside the town center. When reading about her, pay attention to how the book presents class and the choices available to people.</p></article>
+      <article class="mb-card"><span class="mb-avatar">🌻</span><h3>Miss Maudie</h3><p>A neighbor of the Finch family. She is friendly and direct, enjoys gardening, and offers Scout a different adult perspective on life in Maycomb.</p></article>
+      <article class="mb-card"><span class="mb-avatar">👒</span><h3>Aunt Alexandra</h3><p>Atticus’s sister. She places importance on family background, manners, and social expectations—ideas that help show what some Maycomb adults value.</p></article>
+    </div>
+  </section>
+  <section class="mb-panel hidden" id="mb-context" data-mb-panel="context" role="tabpanel" hidden>
+    <div class="mb-section-head"><div><p class="eyebrow">The world around the story</p><h2>Maycomb in the 1930s</h2></div><span class="mb-tag">Historical context</span></div>
+    <div class="mb-info-grid">
+      <article class="mb-info"><h3>🌾 A rural Southern town</h3><p>Maycomb is fictional, but it is presented as a small town in Alabama. Neighbors know one another, local reputation matters, and news often travels through everyday conversations.</p></article>
+      <article class="mb-info"><h3>📉 The Great Depression</h3><p>The story is set during the Great Depression, a period when many families across the United States struggled with unemployment, low income, and limited resources. Poverty affects how people live and how the town views them.</p></article>
+      <article class="mb-info"><h3>⚖️ Segregation and Jim Crow</h3><p>In the 1930s, laws and customs across the South enforced racial segregation and unequal treatment. Black residents faced discrimination in public life, education, work, and the justice system.</p></article>
+      <article class="mb-info"><h3>🏷️ Class and family reputation</h3><p>Family names, money, land, and social position can influence how people are treated. Notice when characters make assumptions about someone because of their family or economic situation.</p></article>
+      <article class="mb-info"><h3>⛪ Community and daily life</h3><p>Churches, schools, homes, porches, and the courthouse are important community spaces. They help show how people share information, build relationships, and maintain local traditions.</p></article>
+      <article class="mb-info"><h3>👒 Expectations for children</h3><p>Adults often expect children to follow rules about manners, behavior, and gender. Scout’s point of view lets readers notice the tension between those expectations and a child’s own questions.</p></article>
+    </div>
+  </section>
+  <section class="mb-panel hidden" id="mb-vocab" data-mb-panel="vocab" role="tabpanel" hidden>
+    <div class="mb-section-head"><div><p class="eyebrow">Words worth knowing</p><h2>Key Vocabulary</h2></div><span class="mb-tag">Beginner-friendly</span></div>
+    <p class="muted">These useful words help with early reading and discussion. Meanings can depend on the sentence, so use the surrounding context too.</p>
+    <div class="mb-vocab-grid">
+      <div class="mb-word"><b>assuage</b><span>To make a worry, feeling, or problem less intense; to soothe.</span></div>
+      <div class="mb-word"><b>taciturn</b><span>Quiet; someone who does not say much.</span></div>
+      <div class="mb-word"><b>auspicious</b><span>Suggesting that something may go well; favorable.</span></div>
+      <div class="mb-word"><b>benevolent</b><span>Kind and wishing to do good for others.</span></div>
+      <div class="mb-word"><b>malevolent</b><span>Wishing harm or showing ill will.</span></div>
+      <div class="mb-word"><b>eccentric</b><span>Unusual or different from what people expect.</span></div>
+      <div class="mb-word"><b>perplexed</b><span>Confused because something is difficult to understand.</span></div>
+      <div class="mb-word"><b>predilection</b><span>A preference or liking for something.</span></div>
+      <div class="mb-word"><b>vexation</b><span>Annoyance, frustration, or worry.</span></div>
+      <div class="mb-word"><b>entailment</b><span>A legal arrangement that places limits on how property can be inherited or passed on.</span></div>
+      <div class="mb-word"><b>reputation</b><span>The general opinion people have about a person or family.</span></div>
+      <div class="mb-word"><b>prejudice</b><span>An unfair opinion formed about someone without knowing them or considering the facts.</span></div>
+    </div>
+  </section>
+  <section class="mb-panel hidden" id="mb-themes" data-mb-panel="themes" role="tabpanel" hidden>
+    <div class="mb-section-head"><div><p class="eyebrow">Ideas to watch for</p><h2>Early Themes</h2></div><span class="mb-tag">No plot summary</span></div>
+    <div class="mb-info-grid">
+      <article class="mb-info"><h3>👟 Empathy</h3><p>Try to understand a person’s situation before judging them. Ask what you know, what you only assume, and what another person might see differently.</p></article>
+      <article class="mb-info"><h3>⚖️ Fairness and justice</h3><p>Notice how rules are applied and whether everyone receives the same respect and opportunities.</p></article>
+      <article class="mb-info"><h3>🧩 Rumors versus facts</h3><p>Separate what a character has personally witnessed from what they have heard from someone else.</p></article>
+      <article class="mb-info"><h3>🌱 Childhood and growing up</h3><p>Watch how Scout and Jem understand the world, respond to adults, and gradually form their own opinions.</p></article>
+      <article class="mb-info"><h3>🦁 Courage</h3><p>Think about whether courage always looks dramatic. Sometimes it means doing something difficult because it is right.</p></article>
+      <article class="mb-info"><h3>🏘️ Class and belonging</h3><p>Consider how money, family history, and community labels shape the way Maycomb residents see one another.</p></article>
+    </div>
+  </section>
+  <section class="mb-panel hidden" id="mb-checkins" data-mb-panel="checkins" role="tabpanel" hidden>
+    <div class="mb-section-head"><div><p class="eyebrow">Pause and reflect</p><h2>Spoiler-Free Chapter Check-ins</h2></div><span class="mb-tag">Chapters 1–11</span></div>
+    <p class="muted">These are reflection prompts, not plot summaries. Write a few sentences after each reading group. You can skip a prompt if your class has not reached that section yet.</p>
+    <div class="mb-checkin-list">
+      <article class="mb-checkin"><b>Chapter 1</b><div><p>What kind of place does Maycomb seem to be? Which details help you picture the town and understand Scout’s point of view?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch1">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch1" aria-pressed="false">Mark as read</button></div></div></article>
+      <article class="mb-checkin"><b>Chapters 2–3</b><div><p>What do Scout’s early experiences show about the difference between a child’s understanding and adult expectations? Which moment seems confusing or unfair to her?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch2-3">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch2-3" aria-pressed="false">Mark as read</button></div></div></article>
+      <article class="mb-checkin"><b>Chapters 4–5</b><div><p>How do Scout, Jem, and Dill respond to neighborhood stories? Sort one thing they know from something they only guess or hear.</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch4-5">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch4-5" aria-pressed="false">Mark as read</button></div></div></article>
+      <article class="mb-checkin"><b>Chapters 6–8</b><div><p>How do curiosity, fear, and uncertainty affect the children’s choices? What details create a mysterious feeling without proving every rumor?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch6-8">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch6-8" aria-pressed="false">Mark as read</button></div></div></article>
+      <article class="mb-checkin"><b>Chapters 9–11</b><div><p>What lessons about empathy, self-control, or courage are adults trying to teach? Which character’s idea of courage is different from what you expected?</p><div class="mb-checkin-actions"><span class="mb-checkin-state" data-mb-checkin-state="ch9-11">Not checked in</span><button type="button" class="gray mb-checkin-toggle" data-mb-checkin="ch9-11" aria-pressed="false">Mark as read</button></div></div></article>
+    </div>
+    <div class="mb-checkin-clear"><span class="muted">Check-ins can be changed or removed at any time.</span><button type="button" class="text-link" data-mb-checkin-clear>Clear all check-ins</button></div>
+    <div class="mb-prompt"><b>Quick response frame</b><p>“One thing I noticed was ____. I think it matters because ____. A question I still have is ____.”</p></div>
+  </section>
 </section>
 
 <section id="preview" class="panel hidden">
@@ -787,6 +996,8 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   <p id="accountInfo"></p>
   <div class="table-wrap" id="historyTable"></div>
 </section>
+
+<section id="reviews" class="panel hidden"></section>
 
 <section id="profile" class="panel hidden">
   <div id="profileView"></div>
@@ -896,6 +1107,11 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 
 <script>
 const $=id=>document.getElementById(id);
+const safeSession={
+  get(key){try{return window.sessionStorage.getItem(key)}catch(_){return null}},
+  set(key,value){try{window.sessionStorage.setItem(key,value);return true}catch(_){return false}},
+  remove(key){try{window.sessionStorage.removeItem(key)}catch(_){}}
+};
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -985,10 +1201,10 @@ function countAnswer(right,key,hinted){
 }
 
 /* ---------- NAVIGATION ---------- */
-const PAGES=["login","home","preview","progress","profile","admin","cards","notes","round","board","credits","settings","poem","riddle","shop"];
+const PAGES=["login","home","mockingbird","preview","progress","reviews","profile","admin","cards","notes","round","board","credits","settings","poem","riddle","shop"];
 let timer=null;
 function show(page){
-  if(!me())page="login";
+  if(!me()&&page!=="reviews")page="login";
   if(page==="admin"&&!isAdmin()&&!isTeacher())page="home";
   if(page!=="round"){clearInterval(timer);round=null;}
   PAGES.forEach(p=>$(p).classList.toggle("hidden",p!==page));
@@ -1039,8 +1255,17 @@ async function scramble(password,salt){
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},key,256));
 }
-const blank=()=>({skills:{},recent:[],days:0,lastDay:"",run:0,bestRun:0,seen:{},totals:{},best:{},wordQueue:[],rounds:{},history:[],cards:null,page:"home"});
-const findUser=id=>Object.keys(db.users).find(k=>{const u=db.users[k];return u.hash&&(u.email===id||u.username.toLowerCase()===id);});
+const blank=()=>({skills:{},recent:[],days:0,lastDay:"",run:0,bestRun:0,seen:{},totals:{},best:{},wordQueue:[],rounds:{},history:[],scoreReviews:[],cards:null,page:"home"});
+function ensureAccountShape(u){
+  if(!u||typeof u!=="object")return;
+  const d=blank();
+  for(const [k,v] of Object.entries(d))if(u[k]===undefined||u[k]===null)u[k]=JSON.parse(JSON.stringify(v));
+  for(const k of ["skills","seen","totals","best","rounds"])if(!u[k]||typeof u[k]!=="object"||Array.isArray(u[k]))u[k]={};
+  for(const k of ["recent","wordQueue","history","scoreReviews"])if(!Array.isArray(u[k]))u[k]=[];
+}
+Object.values(db.users||{}).forEach(u=>{if(u){delete u.blk;ensureAccountShape(u)}});
+if(db.guest){delete db.guest.blk;ensureAccountShape(db.guest)}
+const findUser=id=>Object.keys(db.users).find(k=>{const u=db.users[k];return u&&u.hash&&(u.email===id||String(u.username||u.name||"").toLowerCase()===id);});
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
   const fail=t=>$("authError").textContent=t;
@@ -1082,12 +1307,16 @@ function drawProgress(){
   const u=me();
   $("accountInfo").textContent=u.guest?"Guest · progress is saved on this device only":`${u.username} · ${u.email} · Section ${u.section}`;
   const box=$("historyTable");box.innerHTML="";
-  if(!u.history.length){box.appendChild(el("p","muted","No finished rounds yet."));return;}
+  const history=Array.isArray(u.history)?u.history:[];
+  if(!history.length){box.appendChild(el("p","muted","No finished rounds yet."));return;}
   const t=el("table"),h=t.insertRow();
   ["Date","Category","Score","Time"].forEach(x=>h.appendChild(el("th","",x)));
-  [...u.history].reverse().forEach(x=>{
+  [...history].reverse().forEach(x=>{
     const tr=t.insertRow();
-    [new Date(x.date).toLocaleDateString(),CATS[x.cat][0],`${x.score}/${x.total}`,`${x.time.toFixed(1)}s`].forEach(v=>tr.insertCell().textContent=v);
+    const date=Number.isFinite(+x.date)?new Date(+x.date).toLocaleDateString():"—";
+    const cat=CATS[x.cat]?.[0]||"Practice round";
+    const time=Number.isFinite(+x.time)?(+x.time).toFixed(1)+"s":"—";
+    [date,cat,`${Number(x.score)||0}/${Number(x.total)||0}`,time].forEach(v=>tr.insertCell().textContent=v);
   });
   box.appendChild(t);
 }
@@ -1175,7 +1404,7 @@ function drawProfile(){
   const banner=el("div","banner");
   if(safeImg(u.banner)){const i=el("img");i.src=u.banner;i.alt="";banner.appendChild(i);}
   const total=Object.values(u.totals||{}).reduce((a,b)=>a+b,0);
-  const head=el("div","center");
+  const head=el("div","center profile-head");
   const title=el("h2");title.appendChild(nameTag(u));
   head.append(avatar(u,true),title,el("p","",u.bio||"No bio yet."),
     el("p","muted pchip",`🏫 Section ${u.section}`));
@@ -1214,14 +1443,14 @@ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const isAdmin=()=>me()?.email===ADMIN_EMAIL;
 const TEACHER_EMAIL="mjgannon@philasd.org",FB_KEY="AIzaSyBWMtTTAZsoCgItYnLVbXhfniAuVWiU4R8";
-let TA={rt:sessionStorage.getItem("xrt")||"",tok:"",exp:0};
+let TA={rt:safeSession.get("xrt")||"",tok:"",exp:0};
 const isTeacher=()=>me()?.email===TEACHER_EMAIL&&!!TA.rt;
 if(db.current===TEACHER_EMAIL&&!TA.rt)db.current=null;   /* teacher must sign in again each browser session */
 async function teacherLogin(pw,up){
   try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+(up?"signUp":"signInWithPassword")+"?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:TEACHER_EMAIL,password:pw,returnSecureToken:true})}),j=await r.json();
     if(!r.ok){const m=(j.error&&j.error.message)||"";return /TOO_MANY/.test(m)?"Too many tries. Wait a few minutes.":/EMAIL_EXISTS/.test(m)?"That teacher account already exists. Use Teacher Sign In.":/WEAK_PASSWORD/.test(m)?"Password needs at least 6 characters.":/OPERATION_NOT_ALLOWED/.test(m)?"Teacher sign up is turned off in Firebase.":"Wrong email/display name or password."}
     if(String(j.email||"").toLowerCase()!==TEACHER_EMAIL)return"Wrong email/display name or password.";
-    TA={rt:j.refreshToken,tok:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000};sessionStorage.setItem("xrt",TA.rt);
+    TA={rt:j.refreshToken,tok:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000};safeSession.set("xrt",TA.rt);
     let u=db.users[TEACHER_EMAIL];if(!u)u=db.users[TEACHER_EMAIL]={...blank(),email:TEACHER_EMAIL,username:"Mr. Gannon",section:"Teacher",page:"home"};
     u.salt="x";u.hash="firebase";return""}catch(e){return"Couldn't reach the sign-in server. Check your connection."}}
 async function loadFB(){if(window.firebase&&firebase.auth)return;for(const n of["app","auth"])await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-"+n+"-compat.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
@@ -1229,14 +1458,14 @@ async function teacherGoogle(){try{await loadFB();if(!firebase.apps.length)fireb
     const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({login_hint:TEACHER_EMAIL});
     const u=(await firebase.auth().signInWithPopup(pv)).user;
     if(String(u.email||"").toLowerCase()!==TEACHER_EMAIL||!u.emailVerified){await firebase.auth().signOut();return"That Google account isn't the teacher account."}
-    TA={rt:u.refreshToken,tok:await u.getIdToken(),exp:Date.now()+55*6e4};sessionStorage.setItem("xrt",TA.rt);
+    TA={rt:u.refreshToken,tok:await u.getIdToken(),exp:Date.now()+55*6e4};safeSession.set("xrt",TA.rt);
     let t=db.users[TEACHER_EMAIL];if(!t)t=db.users[TEACHER_EMAIL]={...blank(),email:TEACHER_EMAIL,username:"Mr. Gannon",section:"Teacher",page:"home"};
     t.salt="x";t.hash="firebase";return""}
   catch(e){const c=e&&e.code;return c==="auth/popup-blocked"?"Your browser blocked the Google pop-up. Allow pop-ups and try again.":c==="auth/popup-closed-by-user"?"Google sign-in was closed.":c==="auth/unauthorized-domain"?"This website isn't allowed in Firebase yet (add it under Authentication → Settings → Authorized domains).":"Google sign-in didn't work here. Your school may block it."}}
 $("googleBtn").onclick=async()=>{const er=await teacherGoogle();if(er)return $("authError").textContent=er;db.current=TEACHER_EMAIL;save();setMode(false);show("home")};
 async function getTok(){if(!TA.rt)return"";if(Date.now()<TA.exp&&TA.tok)return TA.tok;
   try{const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(TA.rt)}),j=await r.json();if(!r.ok)throw 0;
-    TA={rt:j.refresh_token,tok:j.id_token,exp:Date.now()+(+j.expires_in-60)*1000};sessionStorage.setItem("xrt",TA.rt);return TA.tok}catch(e){TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt");return""}}
+    TA={rt:j.refresh_token,tok:j.id_token,exp:Date.now()+(+j.expires_in-60)*1000};safeSession.set("xrt",TA.rt);return TA.tok}catch(e){TA={rt:"",tok:"",exp:0};safeSession.remove("xrt");return""}}
 async function setPassword(u,password){u.salt=hex(crypto.getRandomValues(new Uint8Array(16)));u.hash=await scramble(password,u.salt);delete u.resetNonce;save();}
 $("forgotButton").onclick=()=>$("forgotBox").classList.toggle("hidden");
 $("requestButton").onclick=()=>{
@@ -1301,12 +1530,12 @@ function drawAdmin(){
       await setPassword(u,p);pushU(key,u);alert("Password changed.");
     });
     add("Clear Profile",()=>{delete u.pfp;delete u.banner;delete u.bio;save();pushU(key,u);drawAdmin();showStats();});
-    add("Reset Scores",()=>{if(confirm(`Reset scores for ${nameOf(u)}?`)){u.totals={};u.best={};u.history=[];u.skills={};u.recent=[];save();pushU(key,u);}});
+    add("Reset Scores",()=>{if(confirm(`Reset scores for ${nameOf(u)}?`)){u.totals={};u.best={};u.history=[];u.scoreReviews=[];u.skills={};u.recent=[];save();pushU(key,u);}});
     if(key!==db.current)add("Delete",()=>{if(confirm(`Delete ${nameOf(u)}? This cannot be undone.`)){delete db.users[key];save();drawAdmin();if(window.cloudDelUser)cloudDelUser(key).catch(()=>{});}});
   });
   box.appendChild(t);
 }
-$("logout").addEventListener("click",()=>{adminKey=null;TA={rt:"",tok:"",exp:0};sessionStorage.removeItem("xrt");try{firebase.auth().signOut()}catch(_){}});
+$("logout").addEventListener("click",()=>{adminKey=null;TA={rt:"",tok:"",exp:0};safeSession.remove("xrt");try{firebase.auth().signOut()}catch(_){}});
 
 /* ---------- VOCABULARY ---------- */
 const vocabulary=[
@@ -1744,10 +1973,15 @@ function drawFill(){
 
 /* ---------- RESULTS ---------- */
 function finish(){
+  if(!round||round.finished||!me())return;
+  round.finished=true;
   const u=me(),{cat,score,total}=round;
   const time=round.time??seconds();
+  const completedAt=Date.now();
+  const result={id:"test-"+completedAt.toString(36)+"-"+Math.random().toString(36).slice(2,8),cat,score,total,time,date:completedAt};
   clearInterval(timer);delete u.rounds[cat];
-  u.history.push({cat,score,total,time,date:Date.now()});
+  u.history=Array.isArray(u.history)?u.history:[];
+  u.history.push(result);
   u.totals[cat]=(u.totals[cat]||0)+score;
   const qualifies=score>=Math.ceil(total*.8);
   const record=qualifies&&(!u.best[cat]||time<u.best[cat].time);
@@ -1763,7 +1997,16 @@ function finish(){
   box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!":"🪙 No coins this time. Score 75% or higher to earn coins."));
   const again=el("button","","Play Again");again.onclick=()=>startRound(cat,true);
   const board=el("button","gray","Leaderboard");board.onclick=()=>{boardCat=cat;show("board");};
-  const shopB=el("button","gray","🛍 Shop");shopB.onclick=()=>show("shop");box.append(again,board,shopB);body.appendChild(box);window.scrollTo(0,0);
+  const shopB=el("button","gray","🛍 Shop");shopB.onclick=()=>show("shop");
+  box.append(again,board,shopB);
+  if(qualifies&&db.current!==GUEST){
+    const review=el("button","gray","⭐ Write a score review");
+    review.onclick=()=>window.openScoreReview&&window.openScoreReview(result.id);
+    box.appendChild(review);
+  }else if(qualifies&&db.current===GUEST){
+    box.appendChild(el("p","muted","80%+ achieved! Create an account to publish a score review."));
+  }
+  body.appendChild(box);window.scrollTo(0,0);
 }
 
 /* ---------- LEADERBOARD ---------- */
@@ -1912,8 +2155,11 @@ else show(me()?.page==="round"?"home":me()?.page||"home");
 "use strict";
 const PK="gannonPlus.v1",HASKEY=false;
 let P={};try{P=JSON.parse(localStorage.getItem(PK)||"{}")}catch(e){}
-const S=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}cloudDirty()};
-const U=(k=db.current||"guest")=>{return P[k]=P[k]||{hl:[],rd:{b:0,c:0,pos:{},font:"serif",size:18,lh:1.7,th:"light",secs:0,done:{}},fr:{list:[],out:[],inc:[]},act:{},duel:[],xp:0}};
+/* Discard legacy block lists and reading analytics from old saved profiles. */
+let migratedPlus=false;Object.values(P).forEach(v=>{if(v&&typeof v==="object"){if("blk" in v){delete v.blk;migratedPlus=true}if("rd" in v){delete v.rd;migratedPlus=true}}});if(migratedPlus){try{localStorage.setItem(PK,JSON.stringify(P))}catch(_){}}
+const cleanLegacyPlus=()=>Object.values(P).forEach(v=>{if(v&&typeof v==="object"){delete v.blk;delete v.rd}});
+const S=()=>{cleanLegacyPlus();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}cloudDirty()};
+const U=(k=db.current||"guest")=>{return P[k]=P[k]||{hl:[],fr:{list:[],out:[],inc:[]},act:{},duel:[],xp:0}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q=(s,r=document)=>r.querySelector(s);
 const bump=n=>{const a=U().act,d=dayString();a[d]=(a[d]||0)+(n||1);S()};
@@ -1936,7 +2182,7 @@ const BOOKS=[{t:"Things Fall Apart: Study Companion",ch:[
 /* ---------- people (real accounts on this browser) ---------- */
 const mastOf=u=>Math.round(Object.values(u.skills||{}).reduce((a,b)=>a+b,0)/((vocabulary.length+15)*4)*100);
 const accOf=u=>{const h=u.history||[],t=h.reduce((a,x)=>a+x.total,0);return t?h.reduce((a,x)=>a+x.score,0)/t:0};
-function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),read:Math.round(p.rd.secs/60),hrs:+(p.rd.secs/3600).toFixed(1),mast:mastOf(u),chap:Object.keys(p.rd.done).length,hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
+function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
 const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
@@ -1952,9 +2198,9 @@ const openDr=(t,f)=>{fn=f;$("xdb").__h=null;$("xdt").textContent=t;dr.dataset.op
 const closeDr=()=>{dr.dataset.open=sc.dataset.open="";fn=null};
 const privOK=k=>{const u=db.users[k];if(!u||k===db.current)return true;const m0=me();if(m0&&m0.email===TEACHER_EMAIL)return true;const pr=u.privacy||"everyone";return pr==="everyone"||(pr==="friends"&&U().fr.list.includes(k))};
 const PRIV=[["everyone","🌍","Everyone","Anyone on the site can see it"],["friends","👥","Friends only","Only your friends can see it"],["me","🔒","Only me","Private. Nobody else can see it"]];
-const _dpS=drawProfile;drawProfile=function(){_dpS();{const hk=db.users[me().viewing]?me().viewing:db.current,hu=db.users[hk],h2=$("profileView").querySelector("h2");if(h2&&hu&&privOK(hk)){const c=plateCls(hu).trim();if(c)h2.className=c}}const k=db.users[me().viewing]?me().viewing:db.current,u=db.users[k],box=$("profileView");if(!u)return;
+const _dpS=drawProfile;drawProfile=function(){_dpS();const k=db.users[me().viewing]?me().viewing:db.current,u=db.users[k],box=$("profileView");if(!u)return;box.classList.remove("plate","profile-with-plate",...PLATES.map(x=>"plate-"+x.id));const plate=plateCls(u).trim().split(/\s+/).filter(Boolean);if(plate.length){box.classList.add(...plate,"profile-with-plate")}
   if(!privOK(k)){box.innerHTML="";const c=document.createElement("div");c.className="center plock";const av=avatar(u,true);av.style.marginTop="0";const h=document.createElement("h2");h.appendChild(nameTag(u));const p=document.createElement("p");p.className="muted";p.textContent=(u.privacy==="friends"?"👥 This profile is only visible to friends.":"🔒 This profile is private.");c.append(av,h,p);box.appendChild(c)}
-  else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["⏱",m.hrs+"h","Time on site"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;g.appendChild(d)});box.appendChild(g)}
+  else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;g.appendChild(d)});box.appendChild(g)}
   if(k===db.current){const o=$("privOpts");if(o){const cur=u.privacy||"everyone";o.innerHTML=PRIV.map(x=>`<button class="gray ${cur===x[0]?"on":""}" data-priv="${x[0]}" aria-pressed="${cur===x[0]}"><span class="pi">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("");if(!o._w){o._w=1;o.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.priv)return;me().privacy=b.dataset.priv;save();drawProfile();toast("Profile is now: "+PRIV.find(x=>x[0]===b.dataset.priv)[2])})}}}
 };
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!me()||me().page!=="round")return;const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,dialog"))return;
@@ -2011,8 +2257,7 @@ $("xdb").addEventListener("input",e=>{if(e.target.id==="hq"){hf.q=e.target.value
 const pg=n=>{const s=document.createElement("section");s.id=n;s.className="panel hidden";q("main").appendChild(s);PAGES.push(n)};
 ["xdash","xduel"].forEach(pg);$("notes").dataset.hl="notes";
 /* ---------- friends ---------- */
-const blks=()=>(U().blk=U().blk||[]),isBlk=k=>blks().includes(k);
-const okF=k=>db.users[k]&&k!==db.current&&!isBlk(k)&&nameOf(db.users[k]).toLowerCase()!==nameOf(me()).toLowerCase();
+const okF=k=>db.users[k]&&k!==db.current&&nameOf(db.users[k]).toLowerCase()!==nameOf(me()).toLowerCase();
 let ft="friends",fq="";
 let rmK=null,seenRows=new Set();
 function dedupe(a,key){const s=new Set();return a.filter(x=>{const k=key?key(x):x;if(s.has(k))return false;s.add(k);return true})}
@@ -2025,15 +2270,14 @@ function paintFR(b,html){if(b.__h===html)return;b.__h=html;
 function rFR(b){clean();const fr=U().fr;if(rmK&&!fr.list.includes(rmK))rmK=null;if(ft!=="friends")rmK=null;
   const fresh=k=>{const n=!seenRows.has(ft+k);seenRows.add(ft+k);return n?" fresh":""};
   const row=(k,btns,x)=>`<div class="frow${fresh(k)}${x||""}${plateCls(P2(k).u)}" data-k="${esc(k)}">${who(P2(k))}<span class="grow"></span>${btns}</div>`;
-  let h=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"],["blocked",`Blocked (${blks().length})`]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
+  let h=`<div class="chips">${[["friends",`Friends (${fr.list.length})`],["req",`Requests (${fr.inc.length+fr.out.length})`],["find","Find"]].map(([k,t])=>`<button class="gray chip2 ${ft===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>`;
   if(ft==="friends")h+=fr.list.length?fr.list.map(k=>rmK===k
       ?row(k,`<span class="ask">Remove friend?</span><button class="danger" data-rmy="${esc(k)}">Yes, remove</button><button class="gray" data-rmn="1">Cancel</button>`," confirm")
-      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button>${privOK(k)?`<button class="gray" data-cmp="${esc(k)}">Compare</button>`:`<button class="gray" disabled title="This profile is private">🔒 Private</button>`}<button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")
+      :row(k,`<button class="gray" data-chat="${esc(k)}" aria-label="Chat">💬${inbox[k]&&inbox[k].t>(csOf()[k]||0)?" ●":""}</button>${privOK(k)?`<button class="gray" data-cmp="${esc(k)}">Compare</button>`:`<button class="gray" disabled title="This profile is private">🔒 Private</button>`}<button data-duel="${esc(k)}">Duel</button><button class="gray" data-rm="${esc(k)}" aria-label="Unfriend ${esc(P2(k).n)}">Unfriend</button>`)).join("")
     :`<div class="fempty"><p class="muted">No friends yet. Use Find to add classmates who have an account on this site.</p><button data-ft="find">Find friends</button></div>`;
-  if(ft==="req")h+=(fr.inc.map(k=>row(k,`<button data-acc="${esc(k)}">Accept</button><button class="gray" data-dec="${esc(k)}">Decline</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
+  if(ft==="req")h+=(fr.inc.map(k=>row(k,`<button data-acc="${esc(k)}">Accept</button><button class="gray" data-dec="${esc(k)}">Decline</button>`)).join("")+fr.out.map(o=>row(o.k,`<span class="muted">Pending…</span>`)).join(""))||`<p class="muted">No pending requests.</p>`;
   if(ft==="find"){const t=fq.toLowerCase(),all=Object.keys(db.users).filter(k=>okF(k)&&!fr.list.includes(k)&&!fr.out.some(o=>o.k===k)&&!fr.inc.includes(k)&&(!t||(P2(k).n+" "+P2(k).email).toLowerCase().includes(t)));
-    h+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${esc(k)}">Add</button><button class="gray" data-blk="${esc(k)}">🚫 Block</button>`)).join("")||`<p class="muted">No one found.</p>`)}
-  if(ft==="blocked")h+=blks().filter(k=>db.users[k]).map(k=>row(k,`<button class="gray" data-unblk="${esc(k)}">Unblock</button>`)).join("")||`<p class="muted">You haven't blocked anyone. Blocked people can't chat, duel or send you friend requests, and they don't show up in Find.</p>`;
+    h+=`<input id="fq" placeholder="Search by name or email" value="${esc(fq)}">`+(all.map(k=>row(k,`<button data-add="${esc(k)}">Add</button>`)).join("")||`<p class="muted">No one found.</p>`)}
   paintFR(b,h)}
 /* remove a friendship for BOTH people (local + cloud) */
 function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
@@ -2043,14 +2287,6 @@ function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
   if(sent.f[k]===undefined)sent.f[k]="pending";   /* make sure their side is pushed, and not overwritten by a stale pull */
   S();if(CLOUD_ON){clearTimeout(ctimer);ctimer=0;cloudPush()}
   toast("Removed "+name+" from your friends")}
-/* ---------- blocking ---------- */
-function doBlock(k){if(!db.users[k]||k===db.current)return;
-  if(String(db.users[k].email||k).toLowerCase()===TEACHER_EMAIL)return toast("You can't block your teacher.");
-  const name=P2(k).n;
-  gpAsk({title:"Block "+name+"?",msg:"They will be removed from your friends and won't be able to chat with you, duel you or send you friend requests. You can unblock them anytime in Friends → Blocked.",ok:"Yes, block"}).then(y=>{if(!y)return;
-    const wasChat=CH&&CH.k===k,b=blks();if(!b.includes(k))b.push(k);
-    unfriend(k);S();toast("Blocked "+name);if(wasChat)openFR();else refreshSocial()})}
-function doUnblock(k){const name=P2(k).n;gpAsk({title:"Unblock "+name+"?",msg:"They will be able to find you and send you friend requests again.",ok:"Yes, unblock",danger:false}).then(y=>{if(!y)return;const b=blks(),i=b.indexOf(k);if(i>-1)b.splice(i,1);S();toast("Unblocked "+name);refreshSocial()})}
 function refreshSocial(){badge();try{plist()}catch(_){}if(fn===rFR)rFR($("xdb"))}
 const openFR=()=>openDr("Friends",rFR);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const fr=U().fr,d=b.dataset,M=db.current,th=k=>U(k).fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
@@ -2058,22 +2294,22 @@ $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   else if(d.acc){fr.inc=fr.inc.filter(k=>k!==d.acc);add(fr.list,d.acc);const t=th(d.acc);t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.acc).n)}
   else if(d.dec){fr.inc=fr.inc.filter(k=>k!==d.dec);const t=th(d.dec);t.out=t.out.filter(o=>o.k!==M)}
   else if(d.rm){const nm=P2(d.rm).n,kk=d.rm;gpAsk({title:"Unfriend "+nm+"?",msg:"You will be removed from each other's friends and won't be able to chat or duel until you add each other again.",ok:"Yes, unfriend"}).then(y=>{if(y){unfriend(kk);S();refreshSocial()}})}else if(d.rmn){rmK=null}else if(d.rmy){rmK=null;unfriend(d.rmy)}
-  else if(d.blk){doBlock(d.blk)}else if(d.unblk){doUnblock(d.unblk)}else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
+  else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
 $("xdb").addEventListener("input",e=>{if(e.target.id==="fq"){fq=e.target.value;rFR($("xdb"))}});
-function badge(){const n=me()?U().fr.inc.filter(k=>!isBlk(k)).length:0,c=unreadN();$("xfb").textContent="👥 Friends"+(n?` (${n})`:"")+(c?` 💬${c}`:"")}
+function badge(){const n=me()?U().fr.inc.length:0,c=unreadN();$("xfb").textContent="👥 Friends"+(n?` (${n})`:"")+(c?` 💬${c}`:"")}
 
 /* ---------- stats ---------- */
 let cmp=null;
-const AX=[["Streak",s=>s.streak/14],["Time",s=>s.hrs/5],["Mastery",s=>s.mast/100],["Accuracy",s=>s.acc],["Highlights",s=>s.hl/50]];
-function radar(a,b){const c=110,R=80,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/5;return[(c+Math.cos(t)*R*v).toFixed(1),(c+Math.sin(t)*R*v).toFixed(1)]},
+const AX=[["Streak",s=>s.streak/14],["Mastery",s=>s.mast/100],["Accuracy",s=>s.acc],["Highlights",s=>s.hl/50]];
+function radar(a,b){const c=110,R=80,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/AX.length;return[(c+Math.cos(t)*R*v).toFixed(1),(c+Math.sin(t)*R*v).toFixed(1)]},
   poly=(s,cl)=>`<polygon class="${cl}" points="${AX.map((x,i)=>pt(i,Math.min(1,x[1](s))).join(",")).join(" ")}"/>`;
   return`<svg viewBox="0 0 220 220" class="radar" role="img" aria-label="Radar comparison">${[.33,.66,1].map(r=>`<polygon points="${AX.map((_,i)=>pt(i,r).join(",")).join(" ")}"/>`).join("")}${AX.map((x,i)=>{const[px,py]=pt(i,1.22);return`<text x="${px}" y="${py}" text-anchor="middle" dominant-baseline="middle">${x[0]}</text>`}).join("")}${poly(b,"op")}${poly(a,"me")}</svg>`}
 function drawDash(){clean();const m=meS(),p=U(),lvl=Math.floor(Math.sqrt(m.xp/40))+1,base=40*(lvl-1)**2,nx=40*lvl**2,pct=(m.xp-base)/(nx-base),f=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,cnt={...p.act};
   (me().history||[]).forEach(x=>{const k=f(new Date(x.date));cnt[k]=(cnt[k]||0)+1});
   const cells=[];for(let o=-83;o<=0;o++){const v=cnt[dayString(o)]||0;cells.push(`<i class="${v?"l"+Math.min(4,v):""}" title="${dayString(o)}: ${v} activities"></i>`)}
-  const k=[["🔥",m.streak,"Day streak"],["⏱",m.hrs+"h","Time on site"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["📚",m.chap,"Chapters done"],["🖍",m.hl,"Highlights"]];
+  const k=[["🔥",m.streak,"Day streak"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["🖍",m.hl,"Highlights"]];
   const fl=p.fr.list;if(cmp&&fl.includes(cmp)&&!privOK(cmp)){toast(P2(cmp).n+" made their profile private.");cmp=null}const o=cmp&&fl.includes(cmp)&&P2(cmp);
-  const rows=o?[["Streak",m.streak,o.streak,14],["Time on site (hrs)",m.hrs,o.hrs,5],["Mastery %",m.mast,o.mast,100],["Accuracy %",Math.round(m.acc*100),Math.round(o.acc*100),100],["Chapters",m.chap,o.chap,6],["Highlights",m.hl,o.hl,50],["XP",m.xp,o.xp,Math.max(m.xp,o.xp,1)]]:[];
+  const rows=o?[["Streak",m.streak,o.streak,14],["Mastery %",m.mast,o.mast,100],["Accuracy %",Math.round(m.acc*100),Math.round(o.acc*100),100],["Highlights",m.hl,o.hl,50],["XP",m.xp,o.xp,Math.max(m.xp,o.xp,1)]]:[];
   $("xdash").innerHTML=`<p class="eyebrow">My learning journey</p><h2>Stats dashboard</h2><div class="kpi"><b>Level ${lvl}</b><span>${m.xp} XP · ${nx-m.xp} to level ${lvl+1}</span><div class="xpbar" style="margin-top:8px"><i style="--p:${Math.max(.02,pct).toFixed(2)}"></i></div></div>
   <div class="kpis">${k.map(([i,v,t])=>`<div class="kpi"><b>${i} ${v}</b><span>${t}</span></div>`).join("")}</div>
   <h3>Activity · last 12 weeks</h3><div class="heat" role="img" aria-label="Activity heatmap">${cells.join("")}</div>
@@ -2122,7 +2358,7 @@ function startBot(lv){if(lv>botLv())return toast("Beat the previous level first"
   D=newD({mode:"bot",lv,p:{n:b[1]+" "+b[0]+" Bot (Lv "+(lv+1)+")",gacc:b[2],gspd:b[3]},qs:mkQs()});drawDuel();countdown()}
 /* --- live friend --- */
 const lid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-async function startDuel(k){if(!CLOUD_ON)return toast("Live duels need the online server to be set up");if(isBlk(k))return toast("You blocked "+P2(k).n+". Unblock them to duel.");if(!okF(k))return toast("You can't duel yourself");if(stOf(P2(k))!=="online")return toast(P2(k).n+" is offline right now");clearT();
+async function startDuel(k){if(!CLOUD_ON)return toast("Live duels need the online server to be set up");if(!okF(k))return toast("You can't duel yourself");if(stOf(P2(k))!=="online")return toast(P2(k).n+" is offline right now");clearT();
   const id=lid(),cf=dc(),qs=mkQs(cf);D=newD({mode:"live",id,k,side:"a",p:P2(k),qs,msg:"Inviting "+P2(k).n+"…"});drawDuel();
   try{await cj("PUT","duels/"+id+"/meta",{j:JSON.stringify({qs,topic:cf.topic})});await cj("PUT","invites/"+enc(k),{j:JSON.stringify({id,from:db.current,name:nameOf(me()),t:Date.now()})})}catch(e){D=null;drawDuel();return toast("Couldn't reach the server")}
   const t0=Date.now();D.pv=setInterval(async()=>{const d=D;if(!d||d.id!==id||d.phase!=="lobby")return;
@@ -2228,18 +2464,18 @@ document.addEventListener("pointerdown",e=>{if(cfg().ripple===false||cfg().motio
 /* ---------- people directory ---------- */
 pg("xpeople");let pf="all",pq="";
 const ago=t=>{if(!t)return"never";const s=(Date.now()-t)/1000;return s<60?"just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":Math.floor(s/86400)+" d ago"};
-const rel=k=>k===db.current?"me":isBlk(k)?"blk":!okF(k)?"same":U().fr.list.includes(k)?"friend":U().fr.out.some(o=>o.k===k)?"out":U().fr.inc.includes(k)?"inc":"none";
+const rel=k=>k===db.current?"me":!okF(k)?"same":U().fr.list.includes(k)?"friend":U().fr.out.some(o=>o.k===k)?"out":U().fr.inc.includes(k)?"inc":"none";
 function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users).map(P2),on=all.filter(p=>stOf(p)==="online").length,t=pq.toLowerCase();
   const pc=`<b>${all.length}</b> accounts · <b style="color:#16A34A">${on}</b> online · <b>${all.length-on}</b> offline`;if($("pcount")._h!==pc){$("pcount")._h=pc;$("pcount").innerHTML=pc}
   const list=all.filter(p=>(pf==="all"||stOf(p)===pf)&&(!t||(p.n+" "+p.email+" "+p.sec).toLowerCase().includes(t))).sort((a,b)=>(stOf(b)==="online")-(stOf(a)==="online")||a.n.localeCompare(b.n));
-  const html=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`,blk:`<span class="muted">🚫 Blocked</span><button class="gray" data-unblk="${p.k}">Unblock</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard${plateCls(p.u)}">${who(p)}<span class="grow"></span>${btn}${["friend","out","inc","none"].includes(rel(p.k))&&db.current!==GUEST?`<button class="gray" data-blk="${p.k}" aria-label="Block ${esc(p.n)}">🚫 Block</button>`:""}</div>`}).join(""):`<p class="muted">No accounts match.</p>`;
+  const html=list.length?list.map(p=>{const btn={me:`<span class="combo">You</span>`,same:`<span class="muted">Same name as you</span>`,friend:`<span class="muted">✓ Friends</span><button data-duel="${p.k}">Duel</button>`,out:`<span class="muted">Request sent…</span>`,inc:`<button data-pacc="${p.k}">Accept</button>`,none:`<button data-padd="${p.k}">＋ Add friend</button>`}[db.current===GUEST?"gst":rel(p.k)]||"";return`<div class="frow pcard${plateCls(p.u)}">${who(p)}<span class="grow"></span>${btn}</div>`}).join(""):`<p class="muted">No accounts match.</p>`;
   if(L._h===html)return;const sy=scrollY;L._h=html;L.innerHTML=html;if(scrollY!==sy)scrollTo(0,sy)}
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
 $("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.pf){pf=d.pf;return drawPeople()}
   if(d.padd&&okF(d.padd)){if(!fr.out.some(o=>o.k===d.padd))fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);toast("Request sent to "+P2(d.padd).n)}
   else if(d.pacc){fr.inc=fr.inc.filter(k=>k!==d.pacc);add(fr.list,d.pacc);const t=U(d.pacc).fr;t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.pacc).n)}
-  else if(d.blk)doBlock(d.blk);else if(d.unblk)doUnblock(d.unblk);else if(d.duel){show("xduel");return startDuel(d.duel)}else return;S();plist();badge()});
+  else if(d.duel){show("xduel");return startDuel(d.duel)}else return;S();plist();badge()});
 $("xpeople").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;plist()}});
 addEventListener("storage",e=>{try{if(e.key===PK&&e.newValue)P=JSON.parse(e.newValue);else if(e.key===KEY&&e.newValue){const n=JSON.parse(e.newValue);Object.keys(n.users||{}).forEach(k=>{if(!db.users[k])db.users[k]=n.users[k]})}}catch(_){}if(me()){if(me().page==="xpeople")plist();badge()}});
 const goOff=()=>{try{const k=db.current,f=JSON.parse(localStorage.getItem(PK)||"{}");if(k&&f[k]){f[k].off=true;localStorage.setItem(PK,JSON.stringify(f))}}catch(_){}};
@@ -2260,7 +2496,6 @@ addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.ke
   if(!HASKEY&&pg==="cards"){if(k==="ArrowRight")return $("nextCard").click();if(k==="ArrowLeft")return $("prevCard").click();if(k===" "){e.preventDefault();return $("card").click()}}
   const m={n:()=>window.padToggle&&padToggle(),",":()=>show("settings"),h:openHL,f:openFR,s:()=>show("xdash"),p:()=>show("xpeople"),d:()=>show("xduel"),"?":()=>toast("S stats · D duels · H highlights · F friends · P people · N scratchpad · , settings · 1–9 pick an answer · Enter check/next · ←/→ cards",7000)}[k];if(m)m()});
 let _la=Date.now();["mousemove","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>_la=Date.now(),{passive:true}));
-setInterval(()=>{if(!me()||document.hidden||Date.now()-_la>120000)return;U().rd.secs+=5},5000);
 setInterval(()=>{if(!me())return;const p=U(),fr=p.fr;
   p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},2000);
 
@@ -2272,8 +2507,8 @@ const enc=k=>String(k).replace(/[.#$\[\]\/]/g,c=>"_"+c.charCodeAt(0)+"_");
 const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
 const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
-const usnap=u=>{const{upd,page,viewing,...r}=u;return JSON.stringify(r)};
-const stripP=p=>{const{fr,seen,off,...r}=p;return r};
+const usnap=u=>{const{upd,page,viewing,blk,...r}=u;return JSON.stringify(r)};
+const stripP=p=>{const{fr,seen,off,blk,rd,...r}=p;return r};
 const frOf=k=>JSON.stringify((P[k]&&P[k].fr)||{list:[],out:[],inc:[]});
 var epochP=null;
 function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","meta/epoch");
@@ -2288,18 +2523,18 @@ async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return
     for(const k of Object.keys(P)){if(!db.users[k])continue;const f=frOf(k),fr=P[k].fr||{};
       if(sent.f[k]===f)continue;if(sent.f[k]===undefined&&k!==m&&!((fr.list||[]).length+(fr.out||[]).length+(fr.inc||[]).length))continue;
       await cj("PUT","fr/"+enc(k),{j:f});sent.f[k]=f}
-    setChip("ok")}catch(e){setChip("err")}}
-function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(me())badge()}
+    setChip("ok");return true}catch(e){setChip("err");return false}}
+function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
 function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;
   cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl]=await Promise.all([cj("GET","users"),cj("GET","plus")]);
     const map={};
     for(const key in us||{}){let r;try{r=JSON.parse(us[key].j)}catch(_){continue}
-      if(!r||!r.email||!r.hash||typeof r.username!=="string")continue;const k=r.email,l=db.users[k];
+      if(!r||!r.email||!r.hash||typeof r.username!=="string")continue;delete r.blk;const k=r.email,l=db.users[k];
       if(k===db.current&&l){map[enc(k)]=k;continue}
       if(!l||(r.upd||0)>(l.upd||0)){db.users[k]=r;sent.u[k]=usnap(r)}map[enc(k)]=k}
     Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
-      const o=P[k]||{};P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
+      const o=P[k]||{};delete o.blk;delete o.rd;delete r.blk;delete r.rd;P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
     save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
 async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
   try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
@@ -2326,9 +2561,9 @@ async function syncSelf(m){m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.c
       if(J(mg)!==J(sl)){Object.keys(u).forEach(k=>delete u[k]);Object.assign(u,mg,keep);ch=true}
       u.upd=r.upd;sent.u[m]=usnap(r);sent.ru[m]=r.upd}}
   if(rp&&rp.j&&rp.j!==sent.rp[m]){let r=null;try{r=JSON.parse(rp.j)}catch(_){}
-    if(r){const p=U(m),sl=stripP(p),sb=sent.p[m]?JSON.parse(sent.p[m]):undefined,sr=stripP(r),mg=m3(sb,sl,sr);
+    if(r){const staleLegacy="rd" in r||"blk" in r;const p=U(m),sl=stripP(p),sb=sent.p[m]&&sent.p[m]!=="__legacy_cleanup__"?JSON.parse(sent.p[m]):undefined,sr=stripP(r),mg=m3(sb,sl,sr);
       if(J(mg)!==J(sl)){P[m]={...mg,fr:p.fr,seen:p.seen,off:p.off};ch=true}
-      sent.p[m]=J(stripP(r));sent.rp[m]=rp.j}}
+      sent.p[m]=staleLegacy?"__legacy_cleanup__":J(stripP(r));sent.rp[m]=rp.j}}
   if(ch){save();S();try{drawCourse();showStats()}catch(_){}refresh()}}
 
 /* ---------- quick chat (preset phrases + a number only, no free text) ---------- */
@@ -2340,7 +2575,7 @@ const csOf=()=>(U().cs=U().cs||{});
 function unreadN(){if(!me()||db.current===GUEST)return 0;const cs=csOf();return U().fr.list.filter(k=>inbox[k]&&inbox[k].t>(cs[k]||0)).length}
 function drawThr(){const t=$("cthr");if(!t||!CH)return;const M=db.current;
   t.innerHTML=CH.msgs.length?CH.msgs.map(m=>`<div class="cm ${m.f===M?"me":"ot"}">${esc(cTxt(m))}<small>${new Date(m.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small></div>`).join(""):`<p class="muted center">No messages yet. Tap a quick reply below.</p>`;t.scrollTop=t.scrollHeight}
-function rChat(b){b.innerHTML=`<div class="chead"><button class="gray" data-cb="1">← Friends</button><button data-cduel="${esc(CH.k)}">⚔️ Duel</button><button class="gray" data-blk="${esc(CH.k)}">🚫 Block</button></div><div id="cthr" aria-live="polite"></div><div class="cq">${QC.map((t,i)=>`<button class="gray chip2" data-cq="${i}">${esc(t)}</button>`).join("")}</div><div class="cnum"><input id="cnum" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Type a number, like a test score"><button data-cnum="1">Send</button></div>`;drawThr();pollChat()}
+function rChat(b){b.innerHTML=`<div class="chead"><button class="gray" data-cb="1">← Friends</button><button data-cduel="${esc(CH.k)}">⚔️ Duel</button></div><div id="cthr" aria-live="polite"></div><div class="cq">${QC.map((t,i)=>`<button class="gray chip2" data-cq="${i}">${esc(t)}</button>`).join("")}</div><div class="cnum"><input id="cnum" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Type a number, like a test score"><button data-cnum="1">Send</button></div>`;drawThr();pollChat()}
 function openChat(k){CH={k,msgs:[]};openDr("💬 "+P2(k).n,rChat)}
 async function pollChat(){const c=CH;if(!c||fn!==rChat||!CLOUD_ON)return;
   try{const r=await cj("GET","chat/"+pid(c.k)+"?orderBy=%22%24key%22&limitToLast=40");if(CH!==c||fn!==rChat)return;const M=db.current;
@@ -2484,7 +2719,7 @@ window.chimeTest=()=>{const m=db.mute;db.mute=false;try{chime()}finally{db.mute=
 /* =====================  SCRATCHPAD v2  ===================== */
 const pad=$("pad"),ctx=pad.getContext("2d"),base=document.createElement("canvas"),bctx=base.getContext("2d"),bar=$("padTools"),SK="gannonPad.v2";
 let strokes=[],redo=[],cur=null,pid=null,tool="pen",color="#F59E0B",size=4,bg="none",scroll=false,mini=false,W=0,H=0,dpr=1,raf=0;
-try{const s=JSON.parse(sessionStorage.getItem(SK)||"[]");if(Array.isArray(s))strokes=s.filter(x=>x&&typeof x.t==="string"&&Array.isArray(x.p))}catch(_){}
+try{const s=JSON.parse(safeSession.get(SK)||"[]");if(Array.isArray(s))strokes=s.filter(x=>x&&typeof x.t==="string"&&Array.isArray(x.p))}catch(_){}
 const COLORS=["#111827","#EF4444","#F59E0B","#10B981","#3B82F6","#8B5CF6","#FFFFFF"];
 const TOOLS=[["pen","✏️","Pen (P)"],["hl","🖍️","Highlighter (H)"],["eraser","🧽","Eraser (E)"],["line","╱","Line (L)"],["rect","▭","Rectangle (R)"],["oval","◯","Oval (O)"]];
 const btn=(attrs,label,title)=>`<button type="button" class="gray" ${attrs} title="${title}" aria-label="${title}">${label}</button>`;
@@ -2523,7 +2758,7 @@ function present(){if(!base.width||!base.height)return;
 function rebuild(){bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,base.width,base.height);bctx.setTransform(dpr,0,0,dpr,0,0);
   strokes.forEach(s=>{if(s.t==="clear"){bctx.clearRect(0,0,W+1,H+1)}else paint(bctx,s)});present()}
 const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;present()})};
-const persist=()=>{try{const j=JSON.stringify(strokes);if(j.length<1.8e6)sessionStorage.setItem(SK,j);else sessionStorage.removeItem(SK)}catch(_){}};
+const persist=()=>{try{const j=JSON.stringify(strokes);if(j.length<1.8e6)safeSession.set(SK,j);else safeSession.remove(SK)}catch(_){}};
 const pt=(e,vp)=>[+e.clientX.toFixed(1),+e.clientY.toFixed(1),vp?+(.35+Math.max(.05,e.pressure||.5)*1.3).toFixed(2):1];
 const isShape=t=>t==="line"||t==="rect"||t==="oval";
 
@@ -2550,7 +2785,7 @@ pad.addEventListener("contextmenu",e=>e.preventDefault());
 function undo(){if(!strokes.length)return;redo.push(strokes.pop());rebuild();persist();ui()}
 function redoIt(){if(!redo.length)return;strokes.push(redo.pop());rebuild();persist();ui()}
 function clearAll(){if(!strokes.length||strokes[strokes.length-1].t==="clear")return;strokes.push({t:"clear",p:[[0,0,1]]});redo=[];rebuild();persist();ui();say("Cleared. Press ↶ to bring it back.")}
-function wipe(){strokes=[];redo=[];cur=null;try{sessionStorage.removeItem(SK)}catch(_){}rebuild();ui()}
+function wipe(){strokes=[];redo=[];cur=null;try{safeSession.remove(SK)}catch(_){}rebuild();ui()}
 function setTool(t){tool=t;ui()}
 function setColor(c,live){color=c;if(tool==="eraser")tool="pen";if(!live)setPref("padColor",c);ui()}
 function paintBg(x,w,h){if(bg==="none")return;x.fillStyle=bg==="dark"?"#15171c":bg==="lines"?"#fffef5":"#fff";x.fillRect(0,0,w,h);
@@ -2617,7 +2852,7 @@ window.padAPI={wipe};
 /* =====================  NAV, TITLES, WIRING  ===================== */
 const nav=document.querySelector(".topnav"),sb=document.createElement("button");
 sb.className="text-link signedin";sb.textContent="⚙️ Settings";sb.onclick=()=>show("settings");nav.insertBefore(sb,$("logout"));
-const TITLES={home:"Course",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
+const TITLES={home:"Course",mockingbird:"To Kill a Mockingbird Study Hub",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",reviews:"Test Reviews",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
 const _s3=show;
 show=function(p){_s3(p);const a=me()?me().page:"login";if(me()&&a==="settings")drawSettings();document.title=(TITLES[a]?TITLES[a]+" · ":"")+"Mr. Gannon Test Helper"};
 applySettings();
@@ -2735,31 +2970,55 @@ function drawPoem(){PS=null;editId=null;listView()}
 
 /* =============== RIDDLE POEMS =============== */
 const RIDDLES=[
-{id:"shadow",p:["I copy every move you make","But I have never made a sound.","I'm short at noon, I'm tall at dusk,","And in the dark I can't be found."],a:["shadow","a shadow","my shadow"],c:"You only see me when there is light.",x:"A shadow copies you, grows long at sunset, and disappears in darkness."},
-{id:"echo",p:["I have no mouth, yet I reply,","I never speak until you do.","In canyons wide and caverns high,","I give your last words back to you."],a:["echo","an echo"],c:"Shout in a canyon and you'll meet me.",x:"An echo repeats your words back to you."},
-{id:"candle",p:["I give you light but lose my height,","I weep hot tears throughout the night.","A little breath can end my day,","And only smoke and wax will stay."],a:["candle","a candle"],c:"Think birthday cake.",x:"A candle melts shorter as it burns and a puff of breath blows it out."},
-{id:"mirror",p:["I show your face but have none mine,","I copy each move, every line.","Your left is right when you look in me;","Break me, and bad luck is what you'll see."],a:["mirror","a mirror"],c:"Check yourself before you leave.",x:"A mirror reverses left and right, and breaking one is said to bring bad luck."},
-{id:"map",p:["Mountains rise but never stand,","Rivers flow through paper land.","Cities, roads, and oceans blue,","Fold me up and I'll guide you."],a:["map","a map"],c:"Helps you find your way.",x:"A map shows land features on paper and can be folded."},
-{id:"egg",p:["No door, no lock, no hinge, no key,","Yet golden treasure hides in me.","Crack my shell for a morning meal,","Or wait, and a chick I will reveal."],a:["egg","an egg"],c:"Breakfast food.",x:"An egg has a yolk inside and can hatch a chick."},
-{id:"book",p:["I have a spine but cannot stand,","I have pages but no trees on land.","Open me and worlds appear;","Close me and they disappear."],a:["book","a book"],c:"You are doing a lot of this in English class.",x:"A book has a spine and pages, and its story world opens and closes with the cover."},
-{id:"wind",p:["I bend the trees and lift the kites,","I howl through cracks on winter nights.","You've never seen me, though I'm near,","Yet feel me blow against your ear."],a:["wind","the wind","a wind"],c:"Invisible, but you can feel it.",x:"Wind is moving air: unseen, but felt and heard."},
-{id:"silence",p:["The moment you say my name, I break.","I live in libraries, still as a lake.","Whisper a word and I disappear,","I'm what you hear when nothing is near."],a:["silence","quiet","the silence"],c:"The opposite of noise.",x:"Saying the word 'silence' breaks it."},
-{id:"cloud",p:["I have no wings, yet drift on high,","I weep with no eyes across the sky.","I'm white when light and gray when deep,","And lightning wakes me from my sleep."],a:["cloud","a cloud","clouds"],c:"Look up on a rainy day.",x:"Clouds float, produce rain, and turn gray when full of water."},
-{id:"time",p:["You can't hold me, can't save or keep,","I march along while you're asleep.","I fly when you're having fun, they say,","And crawl in class, then slip away."],a:["time","the time"],c:"A clock tries to count me.",x:"Time passes whether we like it or not, and seems fast or slow depending on the moment."},
-{id:"mockingbird",p:["I sing no song that's mine alone,","I borrow every tune I've known.","It's a sin to kill me, Atticus said,","For all I do is sing instead."],a:["mockingbird","mocking bird","a mockingbird","the mockingbird"],c:"Unit 3 title bird.",x:"Atticus tells Jem and Scout it's a sin to kill a mockingbird, because they only make music for us to enjoy."},
-{id:"boo",p:["An oak's old knothole hides a prize:","Gum and pennies, soap dolls, a watch.","A gentle neighbor, rarely seen,","Left them there. Who could he have been?"],a:["boo radley","boo","arthur radley","arthur boo radley","radley"],c:"Unit 3. He lives on the Radley Place.",x:"Boo Radley leaves small gifts for Scout and Jem in the knothole of the oak tree."},
-{id:"atticus",p:["A lawyer calm who tells no lies,","Who sees through other people's eyes.","A dead-shot who won't touch his gun,","He's Scout and Jem's dad. Name the one."],a:["atticus","atticus finch","finch","mr finch"],c:"Unit 3. He defends Tom Robinson.",x:"Atticus Finch teaches his children to walk around in another person's skin."}
+{id:"calendar",p:["I keep a house of numbered rooms,","Though no one sleeps within my walls;","Each room arrives, then leaves behind","A smaller mark as evening falls.","I tell you when the harvest comes,","When bells will ring or journeys start;","I cannot hold a single day,","Yet lend each day a numbered heart."],a:["a calendar","calendar"],c:"Look for a page that organizes days rather than stories.",x:"A calendar divides time into numbered days and marks dates for events."},
+{id:"compass",p:["I carry no map, yet point a way,","And never take a step myself;","The road may twist, the clouds may hide,","But I keep one direction's wealth.","A magnet whispers where I turn,","While iron ships may drift or roam;","I cannot tell you where you are,","But help you choose the path back home."],a:["a compass","compass"],c:"Travelers use me when landmarks are hard to see.",x:"A compass needle aligns with Earth's magnetic field and helps show direction."},
+{id:"keyboard",p:["I have a crowded field of doors,","Each marked with signs but none with floors;","A touch can make a letter speak,","Or send a message down the street.","My space is wide, my return is named,","Yet I have never gone away;","I turn your thoughts to coded taps,","Then let a silent screen display."],a:["a keyboard","keyboard"],c:"You may be using one to type your answer.",x:"A keyboard has keys that send letters, numbers, and commands to a computer."},
+{id:"bridge",p:["I join two sides that cannot meet,","Though I remain where they divide;","The deepest gap may pass beneath,","While many cross upon my spine.","I bear the weight of hurried feet,","Of wheels, of carts, of heavy rain;","I do not move to bring you near,","Yet shorten journeys all the same."],a:["a bridge","bridge"],c:"I make crossing a river or gap possible.",x:"A bridge spans an obstacle and allows people or vehicles to cross it."},
+{id:"footprint",p:["I am a sentence pressed in dust,","A quiet note the ground can keep;","I tell of someone passing by,","Though they have gone beyond your reach.","The rain can edit every word,","The wind can sweep my lines away;","No pen was needed to make me,","Yet I can show which way they strayed."],a:["a footprint","footprint","footprints"],c:"Look for a mark left by a person or animal while moving.",x:"A footprint is an impression left on a surface by a foot."},
+{id:"dictionary",p:["I am a town with countless streets,","Where every word has somewhere to meet;","Some doors explain, some doors define,","Some show the roots of older time.","I make no sound, yet teach you speech,","And hold no voice you cannot reach;","When meaning hides behind a name,","My ordered pages light the flame."],a:["a dictionary","dictionary"],c:"You open me when a word is unfamiliar.",x:"A dictionary lists words with their meanings, pronunciations, and other details."},
+{id:"photograph",p:["I trap a moment, not its sound,","And keep a moving world held still;","A smile may fade from someone's face,","But mine can last beyond their will.","I show a place that may be gone,","A younger face, a distant day;","I cannot bring the past back here,","But guard a window on its way."],a:["a photograph","photograph","a photo","photo","a picture","picture"],c:"I can preserve a moment in an album or on a screen.",x:"A photograph records the appearance of a moment so it can be viewed later."},
+{id:"river",p:["I have a bed but never sleep,","A mouth that opens near the sea;","I carry stones but own no hands,","And shape the banks that shelter me.","I borrow rain from distant hills,","Then spend it moving toward the blue;","Though every part of me moves on,","The name above my course stays true."],a:["a river","river"],c:"I flow across land and may empty into an ocean.",x:"A river flows through a channel from higher ground toward a lake, sea, or another river."},
+{id:"hourglass",p:["I measure journeys made of sand,","A narrow waist divides my lands;","No wheel revolves, no numbers turn,","Yet every grain has time to learn.","When all have fallen, I am still,","Until a hand reverses fate;","I count no hours by a bell,","But show how long it takes to wait."],a:["an hourglass","hourglass","a sand timer","sand timer"],c:"I measure passing time with tiny grains.",x:"An hourglass measures an interval as sand falls through a narrow opening."},
+{id:"snowflake",p:["I travel down without a wing,","And wear a pattern no one planned;","I join a thousand quiet twins,","Then vanish in a warmer hand.","I am a crystal, not a stone,","I build a blanket, not a bed;","A single sun can end my stay,","Though winter leaves me overhead."],a:["a snowflake","snowflake","a snow crystal"],c:"I am a tiny piece of frozen weather.",x:"A snowflake is an ice crystal that forms in clouds and falls as snow."},
+{id:"secret",p:["I grow more heavy when I stay,","Though I am made of weightless air;","One careful mouth can guard my room,","One careless word can send me bare.","I may be small or shape a plan,","I may protect or cause regret;","The more that know the thing I am,","The less of me remains a secret."],a:["a secret","secret"],c:"I am information not meant for everyone to know.",x:"A secret is something kept from general knowledge or shared only with chosen people."},
+{id:"window",p:["I am a frame that holds the world,","But never keeps the world inside;","I let the morning visit rooms,","While keeping rain on the outside.","At night I borrow stars and lamps,","By day I lend the sky a view;","I open sometimes, yet stay put,","And show what's there without going through."],a:["a window","window"],c:"I let you look outside without leaving a room.",x:"A window is an opening, usually with glass, that admits light and provides a view."},
+{id:"zipper",p:["I bring two wandering edges close,","With tiny teeth that never chew;","A single pull can join their rows,","Or part them neatly into two.","I guard a pocket, bag, or coat,","And travel on a narrow track;","My teeth are many, small, and close,","Yet none can bite or answer back."],a:["a zipper","zipper","a zip"],c:"You may find me on a jacket or backpack.",x:"A zipper joins two rows of teeth using a sliding fastener."},
+{id:"seed",p:["I am a promise wrapped and closed,","A forest folded very small;","I wait beneath a patient sky,","Though I look like nothing at all.","With warmth and water, roots awake,","A green reply breaks through the ground;","I start with less than you can see,","And grow beyond my tiny round."],a:["a seed","seed"],c:"I can become a plant when conditions are right.",x:"A seed contains the beginning of a new plant and can germinate with suitable conditions."},
+{id:"stamp",p:["I ride through towns without a train,","I cross the sea without a boat;","A corner holds me to my place,","While someone else's words I tote.","I wear a face but have no eyes,","A printed value marks my cost;","Once I have made the final trip,","My little journey isn't lost."],a:["a postage stamp","postage stamp","a stamp","stamp"],c:"I help a letter travel through the mail.",x:"A postage stamp shows that mailing has been paid for and is attached to an envelope or parcel."},
+{id:"staircase",p:["I am a ladder made to stay,","A row of hills beneath your feet;","I help you rise without a climb,","Though every step repeats.","I have a landing, not a shore,","A handrail, not a guiding hand;","I join the floors of one same house,","And never leave the place I stand."],a:["a staircase","staircase","stairs","a stairway","stairway"],c:"You use me to travel between floors of a building.",x:"A staircase is a series of steps that connects different levels."},
+{id:"lighthouse",p:["I stand where land and water argue,","And keep a watch without a guard;","My bright eye sweeps the restless dark,","Across a path both wide and hard.","I do not sail, I do not steer,","I cannot pull a vessel through;","But when the coast is hard to read,","A turning beam can guide the crew."],a:["a lighthouse","lighthouse","a light house"],c:"Ships may look for my beam near a dangerous coast.",x:"A lighthouse shines a signal that helps ships identify coastlines and hazards."},
+{id:"umbrella",p:["I bloom above you without roots,","A portable roof against the gray;","My ribs unfold like quiet spokes,","Then fold when clouds have gone away.","I cannot stop the storm itself,","Nor keep the puddles from your shoes;","But lend a little borrowed sky,","And close when skies return to blue."],a:["an umbrella","umbrella","a brolly"],c:"You carry me when rain is expected.",x:"An umbrella opens into a canopy that helps shield a person from rain or sun."},
+{id:"promise",p:["I have no paper, yet can bind,","No lock, yet ask that you stay true;","I start as words inside the air,","Then wait for actions to come through.","I cannot force a hand to act,","Nor make the future always clear;","But trust may grow when I am kept,","And crack when I disappear."],a:["a promise","promise"],c:"You make me when you say you will do something.",x:"A promise is a commitment to do or not do something; keeping it builds trust."},
+{id:"lullaby",p:["I am a blanket made of sound,","A gentle road toward closing eyes;","I need no thread to wrap around,","No roof to keep the quiet skies.","A parent's voice may carry me,","A tune may pass from ear to ear;","I cannot make the night arrive,","But make the dark feel less severe."],a:["a lullaby","lullaby","a bedtime song","bedtime song"],c:"Someone may sing me to help a child fall asleep.",x:"A lullaby is a gentle song traditionally sung to help a child sleep."}
 ];
+const RIDDLE_IDS=RIDDLES.map(r=>r.id);
 const rbox=$("riddle");let RS={cur:null,tries:0,hint:0,done:false,msg:""};
-const rst=()=>Object.assign({att:0,first:0,solved:0,sum:0,seen:[]},load(KR(),{}));
+function rst(){
+ const saved=load(KR(),{}),s=Object.assign({att:0,first:0,solved:0,sum:0,bag:null,curId:null,tries:0,hint:0,done:false,msg:""},saved);
+ if(!Array.isArray(s.bag)){s.bag=shuffle(RIDDLE_IDS.slice());s.curId=null;s.tries=0;s.hint=0;s.done=false;s.msg=""}
+ if(!RIDDLE_IDS.includes(s.curId))s.curId=null;
+ s.bag=[...new Set(s.bag.filter(id=>RIDDLE_IDS.includes(id)&&id!==s.curId))];
+ if(!Number.isFinite(+s.att)||s.att<0)s.att=0;
+ if(!Number.isFinite(+s.first)||s.first<0)s.first=0;
+ if(!Number.isFinite(+s.solved)||s.solved<0)s.solved=0;
+ if(!Number.isFinite(+s.sum)||s.sum<0)s.sum=0;
+ return s;
+}
+function saveCurrent(){const s=rst();s.curId=RS.cur?RS.cur.id:s.curId;s.tries=RS.tries;s.hint=RS.hint;s.done=RS.done;s.msg=RS.msg;put(KR(),s)}
 function rmatch(g,ans){g=norm(g).replace(/^(a|an|the) /,"");let best=0,ok=false;for(const a of ans){const n=norm(a);best=Math.max(best,sim(g,n));const tol=n.length<=4?0:n.length<=7?1:2;if(g&&(g===n||g.replace(/s$/,"")===n||lev(g,n)<=tol||(" "+g+" ").includes(" "+n+" ")))ok=true}return{ok,best}}
-function pick(){const s=rst();let pool=RIDDLES.filter(r=>!s.seen.includes(r.id));if(!pool.length){s.seen=[];pool=RIDDLES.slice()}const r=pool[Math.floor(Math.random()*pool.length)];s.seen.push(r.id);put(KR(),s);RS={cur:r,tries:0,hint:0,done:false,msg:""}}
+function pick(){
+ const s=rst();
+ if(!s.curId){if(!s.bag.length)s.bag=shuffle(RIDDLE_IDS.slice());s.curId=s.bag.pop();s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s)}
+ const r=RIDDLES.find(x=>x.id===s.curId)||RIDDLES[0];
+ RS={cur:r,tries:+s.tries||0,hint:+s.hint||0,done:!!s.done,msg:typeof s.msg==="string"?s.msg:""};
+}
 const score=()=>Math.max(0,100-30*(RS.tries-1)-15*RS.hint);
 function drawRiddle(){if(!RS.cur)pick();const r=RS.cur,s=rst(),avg=s.att?Math.round(s.sum/s.att):0;syncR(s);
  rbox.innerHTML=`<h2>🧩 Riddle Poems</h2><p class="muted">Read the poem and work out what it describes. Fewer guesses and fewer hints = higher accuracy.</p>
  <div class="gp-stats"><div><b>${s.att?avg+"%":"--"}</b>avg accuracy</div><div><b>${s.first}/${s.att}</b>first try</div><div><b>${s.solved}/${s.att}</b>solved</div></div>
+ <p class="muted">🔀 Shuffle bag: <b>${s.bag.length}</b> unseen poems left before the full pool is reshuffled.</p>
  <div class="gp-poem">${r.p.map(E).join("<br>")}</div>
- ${RS.hint>=1?`<p>💡 <b>Clue:</b> ${E(r.c)}</p>`:""}${RS.hint>=2?`<p>💡 <b>Answer starts with:</b> ${E(r.a[0][0].toUpperCase())}  (${r.a[0].replace(/^(a|an|the) /,"").length} letters)</p>`:""}
+ ${RS.hint>=1?`<p>💡 <b>Clue:</b> ${E(r.c)}</p>`:""}${RS.hint>=2?`<p>💡 <b>Answer starts with:</b> ${E(r.a[0].replace(/^(a|an|the) /,"")[0].toUpperCase())}  (${r.a[0].replace(/^(a|an|the) /,"").length} letters)</p>`:""}
  ${RS.done?"":`<div class="gp-row"><input id="rIn" class="gp-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="What am I?"><button class="gray gp-mic" id="rMic" title="Say it out loud">🎤</button><button data-r="guess">Guess</button></div>
  <div class="gp-row"><button class="gray" data-r="hint">💡 Hint${RS.hint?" ("+RS.hint+"/2)":""}</button><button class="gray" data-r="give">🏳️ Give up</button></div>`}
  <div id="rFb">${RS.msg}</div>
@@ -2767,16 +3026,16 @@ function drawRiddle(){if(!RS.cur)pick();const r=RS.cur,s=rst(),avg=s.att?Math.ro
  <p><button class="text-link" data-r="reset">Reset my riddle stats</button></p>`;
  if(!RS.done){mic($("rMic"),$("rIn"));$("rIn").focus()}}
 function syncR(s){try{const u=me();if(!u)return;const o=u.rstat||{};if(o.att===s.att&&o.solved===s.solved&&o.first===s.first&&o.sum===s.sum)return;u.rstat={att:s.att,solved:s.solved,first:s.first,sum:s.sum};save()}catch(_){}}
-function resolve(solved,sc){const s=rst();s.att++;s.sum+=sc;if(solved){s.solved++;if(RS.tries===1&&RS.hint===0)s.first++}put(KR(),s);syncR(s);RS.done=true}
+function resolve(solved,sc){const s=rst();s.att++;s.sum+=sc;if(solved){s.solved++;if(RS.tries===1&&RS.hint===0)s.first++}RS.done=true;s.cur=RS.cur;s.tries=RS.tries;s.hint=RS.hint;s.msg=RS.msg;s.curId=RS.cur?RS.cur.id:s.curId;s.done=true;put(KR(),s);syncR(s)}
 rbox.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r,r=RS.cur;
  if(a==="guess"){const v=$("rIn").value;if(!v.trim())return;RS.tries++;const m=rmatch(v,r.a);
   if(m.ok){const sc=score();resolve(true,sc);RS.msg=`<div class="gp-fb"><div class="gp-big">${sc}%</div>${meter(sc)}<h3>🎉 Correct! It's ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p><p class="muted">Solved in ${RS.tries} guess${RS.tries>1?"es":""} with ${RS.hint} hint${RS.hint===1?"":"s"}.</p></div>`}
   else RS.msg=`<div class="gp-fb"><h3>❌ Not quite</h3><p>Your guess is about <b>${m.best}%</b> close.</p>${meter(m.best)}<p class="muted">Guesses so far: ${RS.tries}. Try again or take a hint.</p></div>`;
-  drawRiddle();if(!RS.done){$("rIn").focus()}}
- else if(a==="hint"){if(RS.hint<2)RS.hint++;drawRiddle()}
- else if(a==="give"){resolve(false,0);RS.msg=`<div class="gp-fb"><div class="gp-big">0%</div><h3>The answer was ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p></div>`;drawRiddle()}
- else if(a==="next"){pick();drawRiddle()}
- else if(a==="reset"){if(b.dataset.sure){put(KR(),{att:0,first:0,solved:0,sum:0,seen:[]});RS={cur:null,tries:0,hint:0,done:false,msg:""};drawRiddle()}else{b.dataset.sure=1;b.textContent="Tap again to reset"}}});
+  saveCurrent();drawRiddle();if(!RS.done){$("rIn").focus()}}
+ else if(a==="hint"){if(RS.hint<2)RS.hint++;saveCurrent();drawRiddle()}
+ else if(a==="give"){resolve(false,0);RS.msg=`<div class="gp-fb"><div class="gp-big">0%</div><h3>The answer was ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p></div>`;saveCurrent();drawRiddle()}
+ else if(a==="next"){const s=rst();s.curId=null;s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s);RS={cur:null,tries:0,hint:0,done:false,msg:""};pick();drawRiddle()}
+ else if(a==="reset"){if(b.dataset.sure){const s=rst();s.att=0;s.first=0;s.solved=0;s.sum=0;if(s.done){s.curId=null;s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s);RS={cur:null,tries:0,hint:0,done:false,msg:""};pick()}else{RS.tries=0;RS.hint=0;RS.done=false;RS.msg="";s.tries=0;s.hint=0;s.done=false;s.msg="";put(KR(),s)}drawRiddle()}else{b.dataset.sure=1;b.textContent="Tap again to reset"}}});
 rbox.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="rIn"){e.preventDefault();rbox.querySelector('[data-r="guess"]').click()}});
 
 /* =============== WIRING =============== */
@@ -2814,6 +3073,9 @@ const au=document.createElement("div");au.id="aurora";au.innerHTML="<i></i><i></
 /* aside = scroll area + pinned footer */
 const sc=document.createElement("div");sc.className="side-scroll";while(aside.firstChild)sc.appendChild(aside.firstChild);aside.appendChild(sc);
 const foot=document.createElement("div");foot.className="side-foot";aside.appendChild(foot);
+const feedbackActions=document.createElement("div");feedbackActions.className="feedback-actions";
+feedbackActions.innerHTML='<button type="button" class="gray" data-feedback="bug">🐞 Report Bug</button><button type="button" class="gray" data-feedback="suggestion">💡 Suggestions</button>';
+foot.appendChild(feedbackActions);
 const chip=document.createElement("button");chip.className="userchip";chip.type="button";foot.appendChild(chip);
 const acts=document.createElement("div");acts.className="foot-actions";foot.appendChild(acts);
 /* only Settings and Sign Out move to the menu; every other link stays in the top bar */
@@ -3058,5 +3320,249 @@ f();addEventListener("resize",f);addEventListener("load",f);setInterval(f,1500)}
 function mark(){const m=typeof me==="function"&&me();const pg=m&&m.page;document.querySelectorAll(".topnav button").forEach(b=>{let on=false;if(b.dataset.go)on=b.dataset.go===pg;else if(b.id==="myProfile")on=pg==="profile"&&(!m.viewing||m.viewing===db.current);else{const h=MAP.find(x=>x[0].test(b.textContent));on=!!h&&h[1]===pg}b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
 const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})();</script>
 <div class="credit">Made by Vakhob Egamov and Tyler Liao</div>
+
+<script>
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtPct=n=>{const v=Math.round((n+Number.EPSILON)*10)/10;return (Number.isInteger(v)?String(v):v.toFixed(1))+"%"};
+  const numText=n=>String(Number(n));
+  const getReviews=u=>Array.isArray(u?.scoreReviews)?u.scoreReviews:[];
+  const isAccount=()=>!!(db.current&&db.current!==GUEST&&db.users&&db.users[db.current]);
+  const accountName=u=>{try{return nameOf(u)||"Student"}catch(_){return "Student"}};
+
+  /* Accept a fraction such as 8/10 or a percentage such as 80 or 80%. */
+  function parseTestScore(raw){
+    const v=String(raw??"").trim().replace(/,/g,"");
+    if(!v)return {ok:false,message:"Enter your test score, like 8/10 or 80%."};
+    let earned,total,label;
+    const f=v.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    if(f){earned=Number(f[1]);total=Number(f[2]);label=`${numText(earned)}/${numText(total)}`;
+      if(!Number.isFinite(earned)||!Number.isFinite(total)||total<=0||earned<0||earned>total)return {ok:false,message:"The score must be between 0 and the total, and the total must be greater than 0."};
+    }else{
+      const p=v.match(/^(\d+(?:\.\d+)?)\s*%?$/);
+      if(!p)return {ok:false,message:"Use a fraction like 8/10 or a percentage like 80%."};
+      earned=Number(p[1]);total=100;label=fmtPct(earned);
+      if(!Number.isFinite(earned)||earned<0||earned>100)return {ok:false,message:"A percentage must be between 0% and 100%."};
+    }
+    const percent=earned/total*100;
+    return {ok:true,earned,total,percent,label,qualifies:percent>=80};
+  }
+  window.parseTestScoreForReview=parseTestScore;
+
+  const formDialog=document.createElement("dialog");
+  formDialog.id="siteFeedbackDialog";
+  formDialog.setAttribute("aria-labelledby","feedbackDialogTitle");
+  formDialog.innerHTML=`<div class="feedback-modal-head"><h2 id="feedbackDialogTitle">Send feedback</h2><button type="button" class="gray" data-feedback-close aria-label="Close">✕</button></div><div class="feedback-modal-body"><iframe id="feedbackFormFrame" title="Google feedback form" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="feedback-modal-foot"><a id="feedbackOpenLink" target="_blank" rel="noopener noreferrer">Open form in a new tab ↗</a><button type="button" class="gray" data-feedback-close>Close</button></div></div>`;
+  document.body.appendChild(formDialog);
+  const FORMS={
+    bug:{title:"🐞 Report a Bug",url:"https://docs.google.com/forms/d/e/1FAIpQLScsZs56Y52f7iDyCHZlbj0Jn0EjVZMTLvyrazPy8A8TU59ddw/viewform?embedded=true"},
+    suggestion:{title:"💡 Suggestions",url:"https://docs.google.com/forms/d/e/1FAIpQLSfYsxAkWKYnpftTA77XeEinKF4OwrXLwe2YVU1DGv1ADJnVBw/viewform?embedded=true"}
+  };
+  function closeFeedback(){if(formDialog.open)formDialog.close();$("feedbackFormFrame").src="about:blank"}
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-feedback]");
+    if(b){const f=FORMS[b.dataset.feedback];if(!f)return;$("feedbackDialogTitle").textContent=f.title;$("feedbackFormFrame").src=f.url;$("feedbackOpenLink").href=f.url.replace("?embedded=true","");if(!formDialog.open)formDialog.showModal();return}
+    if(e.target.closest("[data-feedback-close]"))closeFeedback();
+  });
+  formDialog.addEventListener("click",e=>{if(e.target===formDialog)closeFeedback()});
+  formDialog.addEventListener("close",()=>{$("feedbackFormFrame").src="about:blank"});
+
+  const reviewDialog=document.createElement("dialog");
+  reviewDialog.id="scoreReviewDialog";
+  reviewDialog.setAttribute("aria-labelledby","scoreReviewTitle");
+  reviewDialog.innerHTML=`
+    <div class="review-modal-head"><div><p class="eyebrow" style="margin:0">Class review</p><h2 id="scoreReviewTitle">⭐ Share your test result</h2></div><button type="button" class="gray" data-review-close aria-label="Close">✕</button></div>
+    <form id="scoreReviewForm" class="review-modal-body">
+      <p class="muted" style="margin-top:0">Tell everyone how the website helped you prepare and how you did on your test.</p>
+      <label for="scoreReviewScore"><b>Your test score</b></label>
+      <input id="scoreReviewScore" class="review-score-input" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="8/10 or 80%" required>
+      <div id="reviewScoreLive" class="review-score-live" aria-live="polite">Only scores of 80% or higher can be posted.</div>
+      <label for="scoreReviewFeedback"><b>Your review</b></label>
+      <textarea id="scoreReviewFeedback" maxlength="600" minlength="10" required placeholder="How did Mr. Gannon Test Helper help you study? What did it help you understand or remember? How did you feel when you took the test?"></textarea>
+      <div class="review-charcount"><span id="reviewCharCount">0</span>/600</div>
+      <p class="review-public-note">🌐 Your display name, score, and review will be public so everyone visiting the site can read them. Your email address will not be shown.</p>
+      <p id="reviewFormError" class="muted" role="alert"></p>
+      <div class="review-modal-actions"><button type="button" class="gray" data-review-close>Cancel</button><button id="postReviewButton" type="submit">✨ Post public review</button></div>
+    </form>`;
+  document.body.appendChild(reviewDialog);
+  const reviewForm=$("scoreReviewForm");
+
+  function openScoreReview(){
+    if(!isAccount()){
+      if(window.xtoast)xtoast("Sign in or create an account to post a public review.");
+      return false;
+    }
+    $("scoreReviewScore").value="";
+    $("scoreReviewFeedback").value="";
+    $("reviewCharCount").textContent="0";
+    $("reviewFormError").textContent="";
+    updateScorePreview();
+    if(!reviewDialog.open)reviewDialog.showModal();
+    setTimeout(()=>$("scoreReviewScore").focus(),30);
+    return true;
+  }
+  window.openScoreReview=openScoreReview;
+  function updateScorePreview(){
+    const out=parseTestScore($("scoreReviewScore").value),live=$("reviewScoreLive");
+    live.classList.remove("good","bad");
+    if(!String($("scoreReviewScore").value).trim()){
+      live.textContent="Only scores of 80% or higher can be posted.";
+    }else if(!out.ok){live.textContent=out.message;live.classList.add("bad")}
+    else if(out.qualifies){live.textContent=`${out.label} = ${fmtPct(out.percent)} · This score qualifies!`;live.classList.add("good")}
+    else{live.textContent=`${out.label} = ${fmtPct(out.percent)} · You need at least 80% to post.`;live.classList.add("bad")}
+  }
+  $("scoreReviewScore").addEventListener("input",updateScorePreview);
+  $("scoreReviewFeedback").addEventListener("input",()=>{$("reviewCharCount").textContent=String($("scoreReviewFeedback").value.length)});
+  document.addEventListener("click",e=>{if(e.target.closest("[data-review-close]")&&reviewDialog.open)reviewDialog.close()});
+  reviewDialog.addEventListener("click",e=>{if(e.target===reviewDialog)reviewDialog.close()});
+
+  function reviewValues(r){
+    const score=Number(r?.score),total=Number(r?.total);
+    if(!Number.isFinite(score)||!Number.isFinite(total)||total<=0||score<0||score>total)return null;
+    const percent=score/total*100;
+    if(percent<80||typeof r.feedback!=="string"||r.feedback.trim().length<5)return null;
+    return {score,total,percent};
+  }
+  function isVisibleReview(author,r){
+    const vals=reviewValues(r);if(!vals)return false;
+    if(r.version===2||r.type==="site-score-review-v2")return true;
+    /* Keep valid reviews posted by the previous version of the site. */
+    if(r.roundId){
+      const history=Array.isArray(author?.history)?author.history:[];
+      const h=history.find(x=>String(x?.id)===String(r.roundId));
+      return !!h&&Number(h.score)===vals.score&&Number(h.total)===vals.total&&Number(h.total)>0&&Number(h.score)/Number(h.total)>=.8;
+    }
+    return r.public===true;
+  }
+  function scoreLabel(r,vals){
+    const raw=typeof r.scoreLabel==="string"&&r.scoreLabel.trim()?r.scoreLabel.trim():`${numText(vals.score)}/${numText(vals.total)}`;
+    return `${safe(raw)} <span class="muted">· ${fmtPct(vals.percent)}</span>`;
+  }
+
+  reviewForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const u=me(),score=parseTestScore($("scoreReviewScore").value),feedback=$("scoreReviewFeedback").value.trim();
+    if(!isAccount()||!u){$("reviewFormError").textContent="Sign in with an account before posting a review.";return}
+    if(!score.ok){$("reviewFormError").textContent=score.message;return}
+    if(!score.qualifies){$("reviewFormError").textContent=`Your score is ${fmtPct(score.percent)}. You need 80% or higher to post a review.`;return}
+    if(feedback.length<10){$("reviewFormError").textContent="Please write at least 10 characters about how the website helped you.";return}
+    const button=$("postReviewButton");button.disabled=true;button.textContent="Posting…";
+    try{
+      u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
+      u.scoreReviews.push({
+        id:"public-review-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+        version:2,type:"site-score-review-v2",score:score.earned,total:score.total,
+        percent:score.percent,scoreLabel:score.label,feedback:feedback.slice(0,600),date:Date.now()
+      });
+      save();
+      /* Push the account record through the site's existing Firebase sync immediately. */
+      let synced=!CLOUD_ON;
+      if(CLOUD_ON&&typeof cloudPush==="function")synced=await cloudPush()!==false;
+      reviewDialog.close();
+      drawScoreReviews();
+      if(window.xtoast)xtoast(synced?"🎉 Your review is posted for everyone to see!":"Your review is saved on this device. It could not reach the public server right now.");
+    }catch(err){
+      $("reviewFormError").textContent="The review could not be synced right now. Please try again.";
+    }finally{button.disabled=false;button.textContent="✨ Post public review"}
+  });
+
+  function drawScoreReviews(){
+    const box=$("reviews");if(!box)return;
+    const all=[];
+    Object.entries(db.users||{}).forEach(([key,author])=>getReviews(author).forEach(r=>{
+      if(isVisibleReview(author,r))all.push({key,author,review:r,values:reviewValues(r)});
+    }));
+    all.sort((a,b)=>(Number(b.review.date)||0)-(Number(a.review.date)||0));
+    const average=all.length?all.reduce((sum,x)=>sum+x.values.percent,0)/all.length:0;
+    const cta=isAccount()
+      ? `<button type="button" data-write-review="1">✨ Write a review</button>`
+      : `<div style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Want to share your result? Sign in or create an account to post a review.</p><button type="button" class="gray" data-review-signin="1">Sign in / create account</button></div>`;
+    const stats=all.length?`<div class="review-public-stats"><div class="review-public-stat"><b>${all.length}</b><span>Public reviews</span></div><div class="review-public-stat"><b>${fmtPct(average)}</b><span>Average score reported</span></div></div>`:"";
+    const cards=all.length?all.map(({author,review,values},i)=>`<article class="review-entry" style="--review-order:${Math.min(i,8)}"><div class="review-entry-head"><strong>${safe(accountName(author))}</strong><span class="review-score-pill">${scoreLabel(review,values)}</span><time class="review-date">${Number.isFinite(Number(review.date))?new Date(Number(review.date)).toLocaleDateString():""}</time></div><p>${safe(review.feedback)}</p></article>`).join("")
+      : `<div class="review-empty"><span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how the website helped you prepare for a test.</p></div>`;
+    box.innerHTML=`
+      <div class="review-public-hero"><p class="eyebrow">Student experiences · Public</p><h2>⭐ Test Reviews</h2><p class="muted" style="margin:0">See how students did on their tests and how Mr. Gannon Test Helper helped them prepare. Every review here is public.</p>${cta}</div>
+      ${stats}
+      <div class="review-public-list-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0"><h3 style="margin:0">Student reviews</h3><span class="muted">${all.length} shared ${all.length===1?"experience":"experiences"}</span></div>
+      ${cards}`;
+  }
+  window.drawScoreReviews=drawScoreReviews;
+
+  document.addEventListener("click",e=>{
+    if(e.target.closest("[data-write-review]"))openScoreReview();
+    if(e.target.closest("[data-review-signin]")){
+      if(db.current===GUEST){db.current=null;save()}
+      if(typeof setMode==="function")setMode(false);
+      show("login");
+    }
+  });
+  const previousShow=show;
+  show=function(page){
+    previousShow(page);
+    if(page==="reviews"){
+      drawScoreReviews();
+      if(typeof cloudPull==="function"&&CLOUD_ON)cloudPull().then(()=>{
+        if(isAccount()&&typeof syncSelf==="function")return syncSelf().catch(()=>{});
+      }).then(drawScoreReviews).catch(()=>{});
+    }
+  };
+  /* Keep the public wall fresh for visitors who are not signed in too. */
+  setInterval(()=>{
+    if(!document.hidden&&!$("reviews").classList.contains("hidden")&&typeof cloudPull==="function"&&CLOUD_ON)
+      cloudPull().then(drawScoreReviews).catch(()=>{});
+  },30000);
+})();
+</script>
+
+
+<script>
+(()=>{
+  const hub=document.getElementById("mockingbird");
+  if(!hub)return;
+  const tabs=[...hub.querySelectorAll("[data-mb-tab]")];
+  const panels=[...hub.querySelectorAll("[data-mb-panel]")];
+  function activate(key){
+    tabs.forEach(t=>{const active=t.dataset.mbTab===key;t.setAttribute("aria-selected",String(active));t.tabIndex=active?0:-1;});
+    panels.forEach(p=>{const active=p.dataset.mbPanel===key;p.hidden=!active;p.classList.toggle("hidden",!active);});
+  }
+  function checkins(){try{const v=me()?.mbCheckins;return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(_){return{}}}
+  function paintCheckins(){
+    const done=checkins();
+    hub.querySelectorAll("[data-mb-checkin]").forEach(b=>{
+      const yes=!!done[b.dataset.mbCheckin];b.setAttribute("aria-pressed",String(yes));
+      b.textContent=yes?"Undo check-in":"Mark as read";
+      const state=hub.querySelector(`[data-mb-checkin-state="${b.dataset.mbCheckin}"]`);
+      if(state)state.textContent=yes?"✓ Checked in":"Not checked in";
+    });
+  }
+  hub.addEventListener("click",e=>{
+    const tab=e.target.closest("[data-mb-tab]");
+    if(tab&&hub.contains(tab)){activate(tab.dataset.mbTab);return;}
+    const check=e.target.closest("[data-mb-checkin]");
+    if(check&&hub.contains(check)){
+      if(!me())return;
+      const id=check.dataset.mbCheckin,items={...checkins()},wasDone=!!items[id];
+      if(wasDone)delete items[id];else items[id]=true;
+      me().mbCheckins=items;save();paintCheckins();if(window.xtoast)window.xtoast(wasDone?"Check-in removed":"Reading check-in saved");return;
+    }
+    if(e.target.closest("[data-mb-checkin-clear]")){
+      if(!me())return;me().mbCheckins={};save();paintCheckins();if(window.xtoast)window.xtoast("All reading check-ins cleared");
+    }
+  });
+  hub.addEventListener("keydown",e=>{
+    if(!e.target.matches("[data-mb-tab]")||!tabs.length)return;
+    const i=tabs.indexOf(e.target);let next=null;
+    if(e.key==="ArrowRight")next=(i+1)%tabs.length;
+    else if(e.key==="ArrowLeft")next=(i-1+tabs.length)%tabs.length;
+    else if(e.key==="Home")next=0;else if(e.key==="End")next=tabs.length-1;
+    if(next!==null){e.preventDefault();tabs[next].focus();activate(tabs[next].dataset.mbTab);}
+  });
+  if(tabs.length)activate(tabs[0].dataset.mbTab);
+  paintCheckins();
+})();
+</script>
+
 </body>
 </html>
