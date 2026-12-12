@@ -3425,7 +3425,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   const isAccount=()=>!!(db.current&&db.current!==GUEST&&db.users&&db.users[db.current]);
   const accountName=u=>{try{return nameOf(u)||"Student"}catch(_){return "Student"}};
   const cloud=()=>window.reviewCloudApi&&window.reviewCloudApi.isEnabled();
-  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewHasLoaded=false;
+  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewHasLoaded=false,editingReviewId=null;
 
   /* Accept a fraction such as 8/10 or a percentage such as 80 or 80%. */
   function parseTestScore(raw){
@@ -3470,14 +3470,16 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   reviewDialog.innerHTML=`
     <div class="review-modal-head"><div><p class="eyebrow" style="margin:0">Class review</p><h2 id="scoreReviewTitle">⭐ Share how the site helped you</h2></div><button type="button" class="gray" data-review-close aria-label="Close">✕</button></div>
     <form id="scoreReviewForm" class="review-modal-body">
-      <p class="muted" style="margin-top:0">Tell everyone how the website helped you prepare and how you did on your test.</p>
+      <p class="muted" style="margin-top:0">Tell everyone which test you took and how the website helped you prepare.</p>
+      <label for="scoreReviewTestName"><b>Name of the test</b></label>
+      <input id="scoreReviewTestName" class="review-score-input" type="text" maxlength="90" autocomplete="off" placeholder="Example: Grammar Unit 2 Test" required>
       <label for="scoreReviewScore"><b>Your test score (for the 80% eligibility requirement)</b></label>
       <input id="scoreReviewScore" class="review-score-input" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="8/10 or 80%" required>
       <div id="reviewScoreLive" class="review-score-live" aria-live="polite">Only scores of 80% or higher can be posted.</div>
       <label for="scoreReviewFeedback"><b>How did Mr. Gannon Test Helper help you prepare?</b></label>
       <textarea id="scoreReviewFeedback" maxlength="600" minlength="10" required placeholder="Tell everyone which parts of the website you used, what they helped you understand or remember, and how the site helped you feel prepared for your test."></textarea>
       <div class="review-charcount"><span id="reviewCharCount">0</span>/600</div>
-      <p class="review-public-note">🌐 Your display name, score, and review will be public so everyone visiting the site can read them. Your email address will not be shown.</p>
+      <p class="review-public-note">🌐 Your display name, test name, score, and review will be public so everyone visiting the site can read them. Your email address will not be shown. You can edit or delete your own review later.</p>
       <p id="reviewFormError" class="muted" role="alert"></p>
       <div class="review-modal-actions"><button type="button" class="gray" data-review-close>Cancel</button><button id="postReviewButton" type="submit">✨ Post public review</button></div>
     </form>`;
@@ -3486,8 +3488,10 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
 
   function openScoreReview(){
     if(!isAccount()){if(window.xtoast)xtoast("Sign in or create an account to post a public review.");return false;}
-    $("scoreReviewScore").value="";$("scoreReviewFeedback").value="";$("reviewCharCount").textContent="0";$("reviewFormError").textContent="";$("postReviewButton").disabled=false;$("postReviewButton").textContent="✨ Post public review";updateScorePreview();
-    if(!reviewDialog.open)reviewDialog.showModal();setTimeout(()=>$("scoreReviewScore").focus(),30);return true;
+    editingReviewId=null;
+    $("scoreReviewTestName").value="";$("scoreReviewScore").value="";$("scoreReviewFeedback").value="";$("reviewCharCount").textContent="0";$("reviewFormError").textContent="";
+    $("scoreReviewTitle").textContent="⭐ Share how the site helped you";$("postReviewButton").disabled=false;$("postReviewButton").textContent="✨ Post public review";updateScorePreview();
+    if(!reviewDialog.open)reviewDialog.showModal();setTimeout(()=>$("scoreReviewTestName").focus(),30);return true;
   }
   window.openScoreReview=openScoreReview;
   function updateScorePreview(){
@@ -3509,7 +3513,9 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     return {score,total,percent};
   }
   function isVisibleReview(author,r){
+    if(r?.deleted===true)return false;
     const vals=reviewValues(r);if(!vals)return false;
+    if(r.editPending===true&&r.publicPosted===true)return true;
     if(r.version>=3||r.type==="site-score-review-v3")return r.publicPosted===true&&r.pendingPublic!==true;
     if(r.version===2||r.type==="site-score-review-v2")return true;
     if(r.roundId){const history=Array.isArray(author?.history)?author.history:[];const h=history.find(x=>String(x?.id)===String(r.roundId));return !!h&&Number(h.score)===vals.score&&Number(h.total)===vals.total&&Number(h.total)>0&&Number(h.score)/Number(h.total)>=.8;}
@@ -3522,17 +3528,45 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   const rowId=(r,fallback)=>String(r.id||fallback||`${r.date||0}:${r.score}/${r.total}:${r.feedback||""}`);
   function collectReviews(){
     const map=new Map();
-    for(const r of remoteReviewRows){if(!reviewValues(r))continue;map.set(rowId(r),{id:rowId(r),authorName:String(r.authorName||"Student"),review:r,values:reviewValues(r)});}
+    const ownerKey=isAccount()?me()?.reviewOwnerKey:null;
+    for(const r of remoteReviewRows){
+      if(!reviewValues(r))continue;
+      const id=rowId(r);
+      const localOwn=isAccount()&&getReviews(me()).some(x=>rowId(x)===id);
+      const mine=!!(localOwn||(ownerKey&&r.ownerKey===ownerKey));
+      map.set(id,{id,authorName:String(r.authorName||"Student"),review:r,values:reviewValues(r),mine});
+    }
     Object.entries(db.users||{}).forEach(([key,author])=>getReviews(author).forEach((r,i)=>{
-      if(!isVisibleReview(author,r))return;const id=rowId(r,key+":"+i);
-      if(!map.has(id))map.set(id,{id,authorName:accountName(author),review:r,values:reviewValues(r)});
+      if(!isVisibleReview(author,r))return;
+      const id=rowId(r),mine=isAccount()&&(key===db.current||(ownerKey&&r.ownerKey===ownerKey));
+      const previous=map.get(id);
+      if(!previous||mine||r.editPending===true){
+        map.set(id,{id,authorName:accountName(author),review:r,values:reviewValues(r),mine:!!mine});
+      }
     }));
     return [...map.values()].sort((a,b)=>(Number(b.review.date)||0)-(Number(a.review.date)||0));
+  }
+  function reviewOwnerKey(u,create=false){
+    if(!u)return "";
+    if(!u.reviewOwnerKey&&create){
+      const bytes=new Uint8Array(18);
+      try{crypto.getRandomValues(bytes);u.reviewOwnerKey=[...bytes].map(x=>x.toString(16).padStart(2,"0")).join("")}
+      catch(_){u.reviewOwnerKey="rk-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)}
+    }
+    return u.reviewOwnerKey||"";
+  }
+  function findOwnReview(id){
+    if(!isAccount())return null;
+    const local=getReviews(me()).find(r=>rowId(r)===String(id)&&r.deleted!==true);
+    if(local)return local;
+    const remote=remoteReviewRows.find(r=>rowId(r)===String(id)&&r.deleted!==true);
+    if(remote&&reviewOwnerKey(me())&&remote.ownerKey===reviewOwnerKey(me()))return remote;
+    return null;
   }
   const reviewCardCache=new Map();
   let reviewPendingSignature="",reviewStatsSignature="",reviewCtaState="";
   function ensureReviewLayout(box){
-    if(box.dataset.reviewLayout==="v2")return;
+    if(box.dataset.reviewLayout==="v3")return;
     box.innerHTML=`
       <div class="review-public-hero">
         <p class="eyebrow">Student experiences · Public</p>
@@ -3547,7 +3581,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" data-review-count>0 shared experiences</span><button type="button" class="gray chip2" data-refresh-reviews>↻ Refresh</button></div>
       </div>
       <div data-review-cards></div>`;
-    box.dataset.reviewLayout="v2";
+    box.dataset.reviewLayout="v3";
     reviewCardCache.clear();reviewPendingSignature="";reviewStatsSignature="";reviewCtaState="";
   }
   function buildReviewCard(item,index){
@@ -3557,29 +3591,71 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     const author=document.createElement("strong");
     const score=document.createElement("span");score.className="review-score-pill";
     const date=document.createElement("time");date.className="review-date";
-    const feedback=document.createElement("p");
-    head.append(author,score,date);article.append(head,feedback);
+    const test=document.createElement("h4");test.className="review-test-name";
+    const feedback=document.createElement("p");feedback.className="review-feedback";
+    const actions=document.createElement("div");actions.className="review-entry-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="gray chip2";edit.textContent="✏️ Edit";edit.dataset.editReview=item.id;
+    const del=document.createElement("button");del.type="button";del.className="gray chip2 review-delete";del.textContent="🗑 Delete";del.dataset.deleteReview=item.id;
+    actions.append(edit,del);head.append(author,score,date);article.append(head,test,feedback,actions);
     updateReviewCard(article,item,index);
     return article;
   }
   function updateReviewCard(article,item,index){
-    const {authorName,review,values}=item;
-    const signature=JSON.stringify([authorName,review.score,review.total,review.scoreLabel,review.date,review.feedback]);
+    const {authorName,review,values,mine}=item;
+    const signature=JSON.stringify([authorName,review.testName,review.score,review.total,review.scoreLabel,review.date,review.feedback,!!mine,!!review.editPending]);
     if(article.dataset.signature===signature){article.style.setProperty("--review-order",String(Math.min(index,8)));return}
     article.querySelector(".review-entry-head strong").textContent=authorName||"Student";
     article.querySelector(".review-score-pill").innerHTML=scoreLabel(review,values);
     const date=Number(review.date),dateNode=article.querySelector(".review-date"),validDate=Number.isFinite(date)&&date>0&&Number.isFinite(new Date(date).getTime());
     dateNode.textContent=validDate?new Date(date).toLocaleDateString():"";
     dateNode.dateTime=validDate?new Date(date).toISOString():"";
-    article.querySelector(".review-entry-head + p").textContent=review.feedback||"";
+    article.querySelector(".review-test-name").textContent=review.testName||"Test name not provided";
+    article.querySelector(".review-feedback").textContent=review.feedback||"";
+    const actions=article.querySelector(".review-entry-actions");actions.hidden=!mine;
+    article.querySelector("[data-edit-review]").dataset.editReview=item.id;
+    article.querySelector("[data-delete-review]").dataset.deleteReview=item.id;
+    if(review.editPending){let pending=article.querySelector(".review-sync-note");if(!pending){pending=document.createElement("small");pending.className="review-sync-note muted";article.appendChild(pending)}pending.textContent="Your changes are saved here and waiting to sync publicly."}
+    else article.querySelector(".review-sync-note")?.remove();
     article.dataset.signature=signature;
     article.style.setProperty("--review-order",String(Math.min(index,8)));
+  }
+  function openEditReview(id){
+    const own=findOwnReview(id);
+    if(!own){if(window.xtoast)xtoast("You can only edit reviews posted by your account.");return false;}
+    const item=collectReviews().find(x=>x.id===String(id))||{id:String(id),authorName:accountName(me()),review:own,values:reviewValues(own),mine:true};
+    if(!item||!item.mine)return false;
+    editingReviewId=String(id);
+    $("scoreReviewTestName").value=own.testName||"";$("scoreReviewScore").value=own.scoreLabel||`${own.score}/${own.total}`;
+    $("scoreReviewFeedback").value=own.feedback||"";$("reviewCharCount").textContent=String($("scoreReviewFeedback").value.length);
+    $("scoreReviewTitle").textContent="✏️ Edit your review";$("reviewFormError").textContent="";$("postReviewButton").disabled=false;$("postReviewButton").textContent="Save changes";updateScorePreview();
+    if(!reviewDialog.open)reviewDialog.showModal();setTimeout(()=>$ ("scoreReviewTestName").focus(),30);return true;
+  }
+  async function deleteOwnReview(id){
+    const own=findOwnReview(id);if(!own){if(window.xtoast)xtoast("You can only delete reviews posted by your account.");return;}
+    if(!confirm("Delete your public review? This cannot be undone."))return;
+    const api=window.reviewCloudApi,remote=remoteReviewRows.some(r=>rowId(r)===String(id));
+    const mustDeleteRemote=remote||own.publicPosted===true;
+    if(mustDeleteRemote){
+      if(!api||!api.isEnabled()){if(window.xtoast)xtoast("You are offline. Connect to the site before deleting a public review.");return;}
+      try{await api.request("DELETE","publicReviews/"+encodeURIComponent(String(id)));}
+      catch(_){if(window.xtoast)xtoast("The public review could not be deleted. Please try again.");return;}
+    }
+    if(isAccount()){
+      const u=me();u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
+      let tombstone=u.scoreReviews.find(r=>rowId(r)===String(id));
+      if(!tombstone){tombstone={...own,id:String(id)};u.scoreReviews.push(tombstone)}
+      tombstone.deleted=true;tombstone.pendingPublic=false;tombstone.editPending=false;tombstone.publicPosted=false;tombstone.deletedAt=Date.now();
+      save();
+    }
+    remoteReviewRows=remoteReviewRows.filter(r=>rowId(r)!==String(id));
+    reviewCardCache.delete(String(id));drawScoreReviews();
+    if(window.xtoast)xtoast("Your review was deleted.");
   }
   function drawScoreReviews(){
     const box=$("reviews");if(!box)return;
     ensureReviewLayout(box);
     const all=collectReviews(),average=all.length?all.reduce((sum,x)=>sum+x.values.percent,0)/all.length:0;
-    const pending=isAccount()?getReviews(me()).filter(r=>r&&r.pendingPublic===true&&reviewValues(r)):[];
+    const pending=isAccount()?getReviews(me()).filter(r=>r&&r.deleted!==true&&r.pendingPublic===true&&!r.publicPosted&&reviewValues(r)):[];
 
     const ctaState=isAccount()?"account":"guest";
     if(ctaState!==reviewCtaState){
@@ -3591,9 +3667,9 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     }
 
     const pendingSlot=box.querySelector("[data-review-pending]");
-    const pendingSignature=JSON.stringify(pending.map(r=>[r.id,r.score,r.total,r.scoreLabel,r.feedback,r.date]));
+    const pendingSignature=JSON.stringify(pending.map(r=>[r.id,r.testName,r.score,r.total,r.scoreLabel,r.feedback,r.date]));
     if(pendingSignature!==reviewPendingSignature){
-      pendingSlot.innerHTML=pending.length?`<div class="review-pending-box"><b>Saved on this device · waiting to publish</b><p class="muted">These reviews are not public yet. The site will retry when your connection is available.</p>${pending.map(r=>`<article class="review-entry"><div class="review-entry-head"><strong>${safe(accountName(me()))}</strong><span class="review-score-pill">${scoreLabel(r,reviewValues(r))}</span></div><p>${safe(r.feedback)}</p></article>`).join("")}</div>`:"";
+      pendingSlot.innerHTML=pending.length?`<div class="review-pending-box"><b>Saved on this device · waiting to publish</b><p class="muted">These reviews are not public yet. The site will retry when your connection is available.</p>${pending.map(r=>`<article class="review-entry"><div class="review-entry-head"><strong>${safe(accountName(me()))}</strong><span class="review-score-pill">${scoreLabel(r,reviewValues(r))}</span></div><h4 class="review-test-name">${safe(r.testName||"Test name not provided")}</h4><p>${safe(r.feedback)}</p><small class="review-sync-note muted">Not public yet · waiting to publish</small><div class="review-entry-actions"><button type="button" class="gray chip2" data-edit-review="${safe(r.id)}">✏️ Edit</button><button type="button" class="gray chip2 review-delete" data-delete-review="${safe(r.id)}">🗑 Delete</button></div></article>`).join("")}</div>`:"";
       reviewPendingSignature=pendingSignature;
     }
 
@@ -3633,7 +3709,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     if(reviewPull)return reviewPull;
     reviewPull=(async()=>{
       const data=await api.request("GET","publicReviews");
-      remoteReviewRows=Object.entries(data||{}).map(([key,r])=>({...r,id:r?.id||key})).filter(r=>reviewValues(r));
+      remoteReviewRows=Object.entries(data||{}).map(([key,r])=>({...r,id:r?.id||key})).filter(r=>r.deleted!==true&&reviewValues(r));
       const known=new Set(remoteReviewRows.map(r=>rowId(r)));let changed=false;
       if(isAccount())getReviews(me()).forEach(r=>{if(r&&r.pendingPublic===true&&known.has(rowId(r))){r.pendingPublic=false;r.publicPosted=true;changed=true}});
       if(changed)save();
@@ -3644,12 +3720,12 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   async function retryPendingReviews(){
     const api=window.reviewCloudApi,u=me();if(!api||!api.isEnabled()||!isAccount()||!u)return;
     const known=new Set(remoteReviewRows.map(r=>rowId(r)));
-    const pending=getReviews(u).filter(r=>r&&r.pendingPublic===true&&!known.has(rowId(r)));
+    const pending=getReviews(u).filter(r=>r&&r.deleted!==true&&r.pendingPublic===true&&(r.editPending===true||!known.has(rowId(r))));
     for(const r of pending){
       try{
-        const payload={id:r.id,type:"site-score-review-v3",version:3,authorName:accountName(u),score:r.score,total:r.total,scoreLabel:r.scoreLabel,feedback:r.feedback,date:r.date};
+        const payload={id:r.id,type:"site-score-review-v3",version:3,ownerKey:r.ownerKey||reviewOwnerKey(u,true),authorName:accountName(u),testName:r.testName||"",score:r.score,total:r.total,scoreLabel:r.scoreLabel,feedback:r.feedback,date:r.date};
         await api.request("PUT","publicReviews/"+encodeURIComponent(r.id),payload);
-        r.pendingPublic=false;r.publicPosted=true;remoteReviewRows.push(payload);save();
+        r.ownerKey=payload.ownerKey;r.pendingPublic=false;r.publicPosted=true;r.editPending=false;remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==String(r.id));remoteReviewRows.push(payload);save();
       }catch(_){break}
     }
   }
@@ -3673,33 +3749,49 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
 
   reviewForm.addEventListener("submit",async e=>{
     e.preventDefault();if(reviewPostBusy)return;
-    const u=me(),score=parseTestScore($("scoreReviewScore").value),feedback=$("scoreReviewFeedback").value.trim();
+    const u=me(),testName=$("scoreReviewTestName").value.trim(),score=parseTestScore($("scoreReviewScore").value),feedback=$("scoreReviewFeedback").value.trim();
     if(!isAccount()||!u){$("reviewFormError").textContent="Sign in with an account before posting a review.";return}
+    if(!testName||testName.length>90){$("reviewFormError").textContent="Enter the name of the test (up to 90 characters).";return}
     if(!score.ok){$("reviewFormError").textContent=score.message;return}
     if(!score.qualifies){$("reviewFormError").textContent=`Your score is ${fmtPct(score.percent)}. You need 80% or higher to post a review.`;return}
     if(feedback.length<10){$("reviewFormError").textContent="Please write at least 10 characters about how the website helped you.";return}
-    reviewPostBusy=true;const button=$("postReviewButton");button.disabled=true;button.textContent="Posting…";reviewForm.classList.add("review-posting");
-    const id="public-review-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
-    const record={id,version:3,type:"site-score-review-v3",score:score.earned,total:score.total,percent:score.percent,scoreLabel:score.label,feedback:feedback.slice(0,600),date:Date.now(),pendingPublic:false,publicPosted:false};
+    reviewPostBusy=true;const button=$("postReviewButton"),isEdit=!!editingReviewId;button.disabled=true;button.textContent=isEdit?"Saving…":"Posting…";reviewForm.classList.add("review-posting");
+    const id=isEdit?editingReviewId:("public-review-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9));
+    const before=isEdit?findOwnReview(id):null;
+    const record=before?before:{id,version:3,type:"site-score-review-v3",ownerKey:reviewOwnerKey(u,true),date:Date.now(),pendingPublic:false,publicPosted:false};
+    const prior=before?{...before}:null;
+    record.testName=testName.slice(0,90);record.score=score.earned;record.total=score.total;record.percent=score.percent;record.scoreLabel=score.label;record.feedback=feedback.slice(0,600);record.date=Date.now();record.ownerKey=record.ownerKey||reviewOwnerKey(u,true);record.type="site-score-review-v3";record.version=3;record.editPending=isEdit;
     try{
-      u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];u.scoreReviews.push(record);save();
+      u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
+      if(!isEdit)u.scoreReviews.push(record);
+      else if(!u.scoreReviews.some(r=>rowId(r)===id))u.scoreReviews.push(record);
+      save();
       const api=window.reviewCloudApi;
       if(api&&api.isEnabled()){
-        const payload={id,type:record.type,version:3,authorName:accountName(u),score:record.score,total:record.total,scoreLabel:record.scoreLabel,feedback:record.feedback,date:record.date};
-        try{await api.request("PUT","publicReviews/"+encodeURIComponent(id),payload);record.publicPosted=true;remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);remoteReviewRows.push(payload);save();}
-        catch(err){record.pendingPublic=true;save();}
-      }else record.pendingPublic=true;
-      reviewDialog.close();drawScoreReviews();
-      if(record.publicPosted){if(window.xtoast)xtoast("🎉 Your review is posted publicly for everyone to see!");}
-      else if(window.xtoast)xtoast("Saved on this device. It is not public yet; the site will retry when it can connect.");
+        const payload={id,type:record.type,version:3,ownerKey:record.ownerKey,authorName:accountName(u),testName:record.testName,score:record.score,total:record.total,scoreLabel:record.scoreLabel,feedback:record.feedback,date:record.date};
+        try{
+          await api.request("PUT","publicReviews/"+encodeURIComponent(id),payload);
+          record.publicPosted=true;record.pendingPublic=false;record.editPending=false;
+          remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);remoteReviewRows.push(payload);save();
+        }catch(err){
+          record.pendingPublic=true;record.editPending=isEdit;record.publicPosted=!!(prior?.publicPosted);save();
+        }
+      }else{record.pendingPublic=true;record.editPending=isEdit;save()}
+      editingReviewId=null;reviewDialog.close();drawScoreReviews();
+      if(record.publicPosted){if(window.xtoast)xtoast(isEdit?"Your public review was updated.":"🎉 Your review is posted publicly for everyone to see!");}
+      else if(window.xtoast)xtoast(isEdit?"Your edits are saved and waiting to sync publicly.":"Saved on this device. It is not public yet; the site will retry when it can connect.");
     }catch(err){
-      u.scoreReviews=(u.scoreReviews||[]).filter(r=>r.id!==id);save();$("reviewFormError").textContent="The review could not be saved. Please try again.";
+      if(!isEdit)u.scoreReviews=(u.scoreReviews||[]).filter(r=>r.id!==id);
+      else if(prior){const ix=u.scoreReviews.findIndex(r=>rowId(r)===id);if(ix>=0)u.scoreReviews[ix]=prior}
+      save();$("reviewFormError").textContent="The review could not be saved. Please try again.";
     }finally{
-      reviewPostBusy=false;button.disabled=false;button.textContent="✨ Post public review";reviewForm.classList.remove("review-posting");
+      reviewPostBusy=false;button.disabled=false;button.textContent=editingReviewId?"Save changes":"✨ Post public review";reviewForm.classList.remove("review-posting");
     }
   });
 
   document.addEventListener("click",e=>{
+    const edit=e.target.closest("[data-edit-review]");if(edit){openEditReview(edit.dataset.editReview);return;}
+    const del=e.target.closest("[data-delete-review]");if(del){deleteOwnReview(del.dataset.deleteReview);return;}
     if(e.target.closest("[data-write-review]"))openScoreReview();
     if(e.target.closest("[data-refresh-reviews]"))loadPublicReviews();
     if(e.target.closest("[data-review-signin]")){
@@ -3762,5 +3854,10 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
 })();
 </script>
 
+
+<style id="review-edit-controls-style">
+#scoreReviewTestName{display:block;width:100%;margin:8px 0 14px}.review-test-name{font-size:16px;margin:8px 0 2px;color:var(--heading);overflow-wrap:anywhere}.review-entry-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}.review-entry-actions[hidden]{display:none!important}.review-entry-actions button{margin:0;min-height:34px;padding:5px 11px;font-size:12px}.review-entry-actions .review-delete{color:#b42318;border-color:color-mix(in srgb,#b42318 30%,var(--border))}.review-sync-note{display:block;margin-top:8px;font-size:12px}
+@media(max-width:560px){.review-entry-actions{justify-content:flex-start}.review-entry-actions button{flex:1}}
+</style>
 </body>
 </html>
