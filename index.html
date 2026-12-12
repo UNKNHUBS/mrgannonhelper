@@ -931,6 +931,7 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
     <p>Each square is one skill. Answer it right on the first try, without hints, to level it up.</p>
     <div class="legend"><span><b class="skill"></b>Not started</span><span><b class="skill l1"></b>Attempted</span><span><b class="skill l2"></b>Familiar</span><span><b class="skill l3"></b>Proficient</span><span><b class="skill l4"></b>Mastered</span></div>
   </div>
+  <div class="panel daily-quest-panel" id="dailyQuestPanel" aria-live="polite"></div>
   <div class="panel"><h2>Unit 2: Grammar</h2><p class="muted">15 grammar skills</p><div class="skills" id="gridGrammar"></div>
     <div class="tile-grid"><button class="tile" data-start="pos"><h3>Parts of Speech</h3><p>Find every word</p></button><button class="tile" data-start="types"><h3>Sentence Types</h3><p>10 questions</p></button><button class="tile" data-start="errors"><h3>Sentence Errors</h3><p>10 questions</p></button><button class="tile" data-go="notes"><h3>Study Notes</h3><p>Review the rules</p></button></div></div>
   <div class="panel mb-home-tile"><h2>🐦 Unit 3: To Kill a Mockingbird</h2><p class="muted">Beginner-friendly character guides and reading helpers. No spoilers.</p><div class="tile-grid"><button class="tile" data-go="mockingbird"><h3>📘 Open the Study Hub</h3><p>Characters, Maycomb context, vocabulary, themes, and chapter check-ins</p></button></div></div>
@@ -1211,6 +1212,90 @@ function roundKey(e){
 function dayString(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
 const dailyStreak=u=>(u.lastDay===dayString()||u.lastDay===dayString(-1))?u.days:0;
 
+/* Daily quests roll over at 6:00 PM in the America/New_York time zone. */
+const DAILY_QUESTS={
+  answers:{id:"answers",stat:"answers",icon:"📝",name:"Answer 10 practice questions",target:10,reward:15},
+  correct:{id:"correct",stat:"correct",icon:"🎯",name:"Get 8 practice questions right",target:8,reward:20},
+  round:{id:"round",stat:"rounds",icon:"📚",name:"Complete 1 practice round",target:1,reward:20},
+  rounds2:{id:"rounds2",stat:"rounds",icon:"🏅",name:"Complete 2 practice rounds",target:2,reward:30},
+  duel:{id:"duel",stat:"duels",icon:"⚔️",name:"Finish a study duel",target:1,reward:20},
+  win:{id:"win",stat:"wins",icon:"🏆",name:"Win a study duel",target:1,reward:25},
+  streak:{id:"streak",stat:"streak",icon:"🔥",name:"Get 5 correct answers in a row",target:5,reward:15}
+};
+const DAILY_QUEST_ROTATION=[
+  ["answers","correct","round"],
+  ["duel","win","streak"],
+  ["correct","rounds2","duel"],
+  ["round","win","answers"],
+  ["streak","correct","rounds2"],
+  ["win","answers","duel"],
+  ["rounds2","duel","streak"]
+];
+function easternQuestDay(now=Date.now()){
+  let year,month,day,hour;
+  try{
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(now));
+    const values={};parts.forEach(x=>{values[x.type]=x.value});
+    year=+values.year;month=+values.month;day=+values.day;hour=+values.hour;
+  }catch(_){const d=new Date(now);year=d.getFullYear();month=d.getMonth()+1;day=d.getDate();hour=d.getHours()}
+  const date=new Date(Date.UTC(year,month-1,day-(hour<18?1:0)));
+  const key=[date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-");
+  return {key,index:Math.floor(date.getTime()/86400000)};
+}
+function dailyQuestList(clock=easternQuestDay()){
+  const i=((clock.index%DAILY_QUEST_ROTATION.length)+DAILY_QUEST_ROTATION.length)%DAILY_QUEST_ROTATION.length;
+  return DAILY_QUEST_ROTATION[i].map(id=>DAILY_QUESTS[id]);
+}
+function ensureDailyQuestState(u=me()){
+  if(!u)return null;
+  const day=easternQuestDay().key;
+  if(!u.dailyQuest||u.dailyQuest.day!==day){u.dailyQuest={day,progress:{},claimed:[],currentStreak:0};save();}
+  if(!u.dailyQuest.progress||typeof u.dailyQuest.progress!=="object")u.dailyQuest.progress={};
+  if(!Array.isArray(u.dailyQuest.claimed))u.dailyQuest.claimed=[];
+  if(!Number.isFinite(+u.dailyQuest.currentStreak))u.dailyQuest.currentStreak=0;
+  return u.dailyQuest;
+}
+function checkDailyQuestRewards(u,state){
+  const just=[];
+  dailyQuestList().forEach(q=>{
+    const progress=Number(state.progress[q.stat])||0;
+    if(progress>=q.target&&!state.claimed.includes(q.id)){
+      state.claimed.push(q.id);u.tk=(u.tk||0)+q.reward;just.push(q);
+    }
+  });
+  if(just.length&&window.xtoast){
+    const total=just.reduce((sum,q)=>sum+q.reward,0);
+    window.xtoast(`✅ Daily quest complete! +${total} 🪙`);
+  }
+}
+function recordDailyQuestion(correct){
+  const u=me(),state=ensureDailyQuestState(u);if(!state)return;
+  state.progress.answers=(Number(state.progress.answers)||0)+1;
+  if(correct){
+    state.progress.correct=(Number(state.progress.correct)||0)+1;
+    state.currentStreak++;
+    state.progress.streak=Math.max(Number(state.progress.streak)||0,state.currentStreak);
+  }else state.currentStreak=0;
+  checkDailyQuestRewards(u,state);save();
+  if(u.page==="home")drawDailyQuestPanel();
+}
+function recordDailyQuestEvent(stat){
+  const u=me(),state=ensureDailyQuestState(u);if(!state)return;
+  state.progress[stat]=(Number(state.progress[stat])||0)+1;
+  checkDailyQuestRewards(u,state);save();
+  if(u.page==="home")drawDailyQuestPanel();
+}
+window.recordDailyQuestEvent=recordDailyQuestEvent;
+function drawDailyQuestPanel(){
+  const panel=$("dailyQuestPanel"),u=me();if(!panel||!u)return;
+  const state=ensureDailyQuestState(u),items=dailyQuestList();
+  panel.innerHTML=`<div class="dq-head"><div><p class="eyebrow">Daily rewards</p><h2>🎯 Daily Quests</h2><p class="muted">Complete these tasks to earn bonus coins. New quests arrive every day at <b>6:00 PM Eastern</b>.</p></div><div class="dq-clock">🪙 <b>${Math.max(0,(u.tk||0)-(u.sp||0))}</b><small>coin balance</small></div></div><div class="dq-list">${items.map(q=>{
+    const done=Math.min(q.target,Number(state.progress[q.stat])||0),pct=Math.round(done/q.target*100),claimed=state.claimed.includes(q.id);
+    return `<article class="dq-item ${claimed?"is-done":""}"><span class="dq-icon">${q.icon}</span><div class="dq-content"><b>${q.name}</b><div class="dq-track"><i style="width:${pct}%"></i></div><div class="dq-detail"><span>${done}/${q.target} completed</span><span>${claimed?"✓ Reward claimed":"+"+q.reward+" 🪙"}</span></div></div></article>`;
+  }).join("")}</div>`;
+}
+setInterval(()=>{if(me()&&me().page==="home"&&me().dailyQuest?.day!==easternQuestDay().key)drawDailyQuestPanel()},20000);
+
 function showStats(){
   const u=me();$("stats").classList.toggle("hidden",!u);$("stats").innerHTML="";
   if(!u)return;
@@ -1242,6 +1327,7 @@ function level(key,right,hinted){
 function countAnswer(right,key,hinted){
   const u=me();level(key,right,hinted);u.recent=[...(u.recent||[]),right].slice(-5);u.run=right?u.run+1:0;u.bestRun=Math.max(u.bestRun,u.run);
   const d=dayString();if(!u.daily||u.daily.d!==d)u.daily={d,n:0};u.daily.n++;
+  recordDailyQuestion(!!right);
   const g=cfg().goal;if(g&&u.daily.n===g&&window.xtoast)xtoast("🎯 Daily goal reached! "+g+" questions done today",4000);
   save();showStats();drawCourse();
 }
@@ -1257,6 +1343,7 @@ function show(page){
   if(me()){me().page=page;save();}
   document.body.classList.toggle("out",!me());document.body.classList.remove("drawer");
   if(me())drawCourse();
+  if(page==="home")drawDailyQuestPanel();
   document.querySelectorAll(".item").forEach(b=>b.classList.toggle("active",b.dataset.go===page||(page==="round"&&b.dataset.start===me().active)));
   if(page==="cards")startCards();
   if(page==="board")drawBoard();
@@ -2043,6 +2130,7 @@ function finish(){
   u.history=Array.isArray(u.history)?u.history:[];
   u.history.push(result);
   u.totals[cat]=(u.totals[cat]||0)+score;
+  recordDailyQuestEvent("rounds");
   const qualifies=score>=Math.ceil(total*.8);
   const record=qualifies&&(!u.best[cat]||time<u.best[cat].time);
   if(record)u.best[cat]={time,score,total};
@@ -2492,7 +2580,7 @@ function end(){const d=D;clearInterval(d.pv);d.phase="end";if(d.mode==="live")d.
   const w=d.oleft?"win":d.sc>d.os?"win":d.sc<d.os?"loss":"tie",lvM=d.mode==="bot"?1+d.lv*.25:1,xp=Math.round((w==="win"?60+d.sc/10:w==="tie"?40:20+d.sc/25)*lvM);d.w=w;d.xp=xp;
   const p=U();p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now()});p.duel=p.duel.slice(-20);
   if(d.mode==="bot"&&w==="win"&&d.lv===botLv()&&d.lv<BOTS.length-1&&d.qs.length>=8){p.botLv=d.lv+1;d.unlocked=true}
-  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,coins=acc>=.75?(w==="win"?10:w==="tie"?5:3):0;d.coins=coins;try{const m=me();m.tk=(m.tk||0)+coins;save()}catch(_){}
+  const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,coins=acc>=.75?(w==="win"?10:w==="tie"?5:3):0;d.coins=coins;try{const m=me();m.tk=(m.tk||0)+coins;window.recordDailyQuestEvent&&window.recordDailyQuestEvent("duels");if(w==="win"&&window.recordDailyQuestEvent)window.recordDailyQuestEvent("wins");save()}catch(_){}
   S();try{showStats()}catch(_){}bump(2);drawDuel();toast((d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP")+(coins?" · +"+coins+" 🪙":" · no coins (need 75%)"));
   if(d.mode==="live"&&d.side==="a")setTimeout(()=>cj("PUT","duels/"+d.id,null).catch(()=>{}),20000)}
 const avg=a=>a.length?(a.reduce((x,y)=>x+y.t,0)/a.length).toFixed(1)+"s":"–",accp=a=>a.length?Math.round(a.filter(x=>x.ok).length/(D?D.qs.length:ROUNDS)*100)+"%":"–";
@@ -3410,6 +3498,35 @@ function framesHTML(u,b){const tiers=["Classic","Fancy","Shape","Glow","Animated
   ${u.frame&&fOwn(u,u.frame)?`<p><button class="gray" data-fnone="1">Remove my frame</button></p>`:""}
   ${tiers.map(t=>`<h3 class="ftier">${t}</h3><div class="shopgrid">${FR.filter(f=>f.t===t).map(f=>frameCard(f,u,b)).join("")}</div>`).join("")}`}
 
+/* Discord-style profile decorations: these surround the full profile card only. */
+const PROFILE_FRAMES=[
+  {id:"ocean",n:"Ocean Glow",p:120,icon:"🌊",desc:"Cool water-blue edges with a soft glow."},
+  {id:"aurora",n:"Aurora",p:175,icon:"🌌",desc:"Shifting northern-light colors."},
+  {id:"flame",n:"Inferno",p:145,icon:"🔥",desc:"Warm orange embers around your profile."},
+  {id:"galaxy",n:"Galaxy",p:210,icon:"✨",desc:"A purple cosmic border with a starry glow."},
+  {id:"sakura",n:"Sakura Bloom",p:160,icon:"🌸",desc:"Soft pink blossom accents."},
+  {id:"golden",n:"Royal Gold",p:240,icon:"👑",desc:"A polished double-gold profile frame."},
+  {id:"ice",n:"Frostbound",p:150,icon:"❄️",desc:"Icy cyan edges and a frosted shine."}
+];
+const profileFrameOwned=(u,id)=>!!(u&&u.own&&u.own["pf_"+id]);
+function profileFrameDemo(u,x){
+  return `<div class="pframe-sample pframe-${x.id}"><div class="pfs-banner"></div><div class="pfs-body">${avatar(Object.assign({},u,{coinRing:false}),true).outerHTML}<span><b>${esc(nameOf(u))}</b><small>Profile preview</small></span></div></div>`;
+}
+function profileFrameCards(u,b){
+  const current=u.profileFrame&&profileFrameOwned(u,u.profileFrame)?u.profileFrame:"";
+  return `<p class="muted">These decorations frame the full profile card, just like Discord profile effects. <b>They only appear when someone opens your profile by clicking your picture or name.</b> They will not appear around small avatars in lists or on the leaderboard.</p>${current?`<p><button class="gray" data-pcardnone="1">Remove my profile frame</button></p>`:""}<div class="shopgrid">${PROFILE_FRAMES.map(x=>{
+    const own=profileFrameOwned(u,x.id),on=current===x.id;
+    return `<div class="scard pframe-shop-card">${profileFrameDemo(u,x)}<h3>${x.icon} ${esc(x.n)}</h3><p class="muted">${esc(x.desc)}</p><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-pcarduse="${x.id}">Equip</button>`):`<button data-pcardbuy="${x.id}" ${b>=x.p?"":"disabled"}>${b>=x.p?"Buy":"Need "+(x.p-b)+" more"} · ${x.p} 🪙</button>`}</div>${own?`<p class="owned">Owned</p>`:""}</div>`;
+  }).join("")}</div>`;
+}
+const _drawProfileBeforeDecorations=drawProfile;
+drawProfile=function(){
+  _drawProfileBeforeDecorations();
+  const key=me()&&db.users[me().viewing]?me().viewing:db.current,u=db.users[key],box=$("profileView");
+  PROFILE_FRAMES.forEach(x=>box.classList.remove("pframe-"+x.id));
+  if(u&&u.profileFrame&&profileFrameOwned(u,u.profileFrame)&&PROFILE_FRAMES.some(x=>x.id===u.profileFrame)&&!box.querySelector(".plock"))box.classList.add("pframe-"+u.profileFrame);
+};
+
 
 /* ---- equip frames right on the profile page ---- */
 const pst=document.createElement("style");
@@ -3424,6 +3541,40 @@ function drawFramePick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.cur
   const one=(id,name)=>{const a=avatar(Object.assign({},u,{frame:id,own:id?{["f_"+id]:1}:{}}));return `<button class="gray ${cur===id?"on":""}" data-pf="${id}" aria-pressed="${cur===id}">${a.outerHTML}<span>${esc(name)}</span></button>`};
   box.innerHTML=`<p><b>🖼 Profile frame</b> <span class="muted">· everyone can see it</span></p><div class="fpick">${one("","None")}${rk?`<button class="gray ${cur==="__coin"?"on":""}" data-pf="__coin" aria-pressed="${cur==="__coin"}">${avatar(Object.assign({},u,{coinRing:true,_rk:rk,frame:""})).outerHTML}<span>🪙 Podium #${rk}</span></button>`:""}${mine.map(f=>one(f.id,f.n)).join("")}</div>
   <p class="muted">${rk?"🪙 You're #"+rk+" on the Coins leaderboard, so the Podium coin border is unlocked!":"🔒 Podium coin border: reach the top 3 on the Coins leaderboard to unlock this golden border."}</p>${mine.length?"":`<p class="muted">You don't own any frames yet.</p>`}<p><button class="gray" data-shop="1">🛍 Get more frames in the Shop</button></p>`}
+/* ---- equip Discord-style full-profile frames from the profile editor ---- */
+function drawProfileFramePick(){
+  const u=me(),edit=$("profileEdit");
+  if(!u||!edit||db.current===GUEST||(me().viewing&&db.users[me().viewing]&&me().viewing!==db.current))return;
+  let box=$("profileFramePick");
+  if(!box){
+    box=document.createElement("div");
+    box.id="profileFramePick";
+    box.className="pcard2 profile-frame-picker";
+    const anchor=$("frPick")||$("custH");
+    if(anchor)anchor.insertAdjacentElement("afterend",box);else edit.appendChild(box);
+    box.addEventListener("click",e=>{
+      const b=e.target.closest("button");
+      if(!b||!box.contains(b))return;
+      const current=me();
+      if(!current)return;
+      if(b.dataset.pfshop!==undefined){shopTab="profileframes";show("shop");return;}
+      if(b.dataset.profileFrame===undefined)return;
+      const id=b.dataset.profileFrame;
+      if(id!==""&&!PROFILE_FRAMES.some(x=>x.id===id&&profileFrameOwned(current,id)))return;
+      current.profileFrame=id;
+      save();
+      drawProfile();
+      say(id?"Profile frame equipped!":"Profile frame removed.");
+    });
+  }
+  const selected=u.profileFrame&&profileFrameOwned(u,u.profileFrame)&&PROFILE_FRAMES.some(x=>x.id===u.profileFrame)?u.profileFrame:"";
+  const choices=[
+    `<button type="button" class="gray profile-frame-choice ${selected===""?"on":""}" data-profile-frame="" aria-pressed="${selected===""}"><span class="pframe-none-preview">∅</span><b>None</b></button>`,
+    ...PROFILE_FRAMES.filter(x=>profileFrameOwned(u,x.id)).map(x=>`<button type="button" class="gray profile-frame-choice ${selected===x.id?"on":""}" data-profile-frame="${x.id}" aria-pressed="${selected===x.id}">${profileFrameDemo(u,x)}<b>${esc(x.n)}</b>${selected===x.id?`<small>✅ Equipped</small>`:""}</button>`)
+  ];
+  box.innerHTML=`<h3>✨ Profile frame</h3><p class="muted">Choose the decoration around your full profile card. Other people see it when they open your profile; it does not change the small avatar in lists.</p><div class="profile-frame-choices">${choices.join("")}</div>${PROFILE_FRAMES.some(x=>profileFrameOwned(u,x.id))?`<p class="muted">${selected?"Your selected profile frame is equipped.":"No profile frame is currently equipped."}</p>`:`<p class="muted">You haven't unlocked a profile frame yet.</p>`}<button type="button" class="gray" data-pfshop="1">🛍 Browse Profile Frames in the Shop</button>`;
+}
+
 function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.current===GUEST||me().viewing&&db.users[me().viewing]&&me().viewing!==db.current)return;
   let box=$("cuPick");if(!box){box=document.createElement("div");box.id="cuPick";const fp=$("frPick");(fp||$("custH")||edit.querySelector("h3")).insertAdjacentElement("afterend",box);
     box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=me(),d=b.dataset,y=scrollY;
@@ -3441,7 +3592,7 @@ function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.cu
   <p><b>🏅 Badge</b></p><div class="fpick"><button class="gray ${cb===""?"on":""}" data-bd="" aria-pressed="${cb===""}"><span style="font-size:22px">∅</span><span>None</span></button>${ownB.map(x=>`<button class="gray ${cb===x.id?"on":""}" data-bd="${x.id}" aria-pressed="${cb===x.id}"><span style="font-size:24px">${x.e}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownB.length?"":`<p class="muted">You don't own any badges yet.</p>`}
   <p><b>🪪 Name plate</b> <span class="muted">· shows on People, Friends and your profile</span></p><div class="fpick"><button class="gray ${cpl===""?"on":""}" data-pl=""><span>None</span></button>${ownP.map(x=>`<button class="gray plbtn ${cpl===x.id?"on":""}" data-pl="${x.id}" aria-pressed="${cpl===x.id}">${platePv(u,x)}<span>${esc(x.n)}</span></button>`).join("")}</div>${ownP.length?"":`<p class="muted">You don't own any name plates yet.</p>`}
   <p><b>🎨 Theme</b></p><p><select id="cuTheme" aria-label="Theme">${th}</select> <button class="gray" data-shop="1">🛍 Get more in the Shop</button></p>`}
-const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick();drawCustomPick()};
+const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick();drawProfileFramePick();drawCustomPick()};
 /* ---- premade pictures and banners ---- */
 const svgU=x=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x);
 const PFPS=[["🦊","#f97316","#fbbf24"],["🐼","#0ea5e9","#a5f3fc"],["🐸","#16a34a","#bef264"],["🦁","#f59e0b","#fde68a"],["🐙","#a21caf","#f0abfc"],["🦉","#78350f","#d6a46c"],["🐧","#1d4ed8","#93c5fd"],["🐯","#ea580c","#fdba74"],["🐨","#64748b","#cbd5e1"],["🐲","#059669","#6ee7b7"],["🦄","#db2777","#c4b5fd"],["🐱","#7c3aed","#f9a8d4"],["🚀","#0f172a","#6366f1"],["⚡","#facc15","#f97316"]].map(([e,a,b])=>svgU(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='128' height='128' fill='url(#g)'/><text x='64' y='68' font-size='70' text-anchor='middle' dominant-baseline='central'>${e}</text></svg>`));
@@ -3467,9 +3618,10 @@ const PLby=id=>PLATES.find(x=>x.id===id);
 const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<b>${esc(nameOf(u))}</b></div>`;
 function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
   return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+let shopCardObserver=null;
 function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
   const cnt=(arr,pre)=>arr.filter(x=>o[pre+x.id]).length;
-  const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
+  const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["profileframes","✨","Profile Frames",cnt(PROFILE_FRAMES,"pf_"),PROFILE_FRAMES.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
   let body="";
   if(shopTab==="themes")body=`<div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
    return `<div class="scard">${swatch(t)}<h3>${t.e} ${esc(t.n)}</h3><p class="muted">${esc(t.d)}</p>
@@ -3477,18 +3629,47 @@ function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u
      `<button data-buy="${t.id}" ${b>=t.p?"":"disabled"}>${b>=t.p?"Buy":"Need "+(t.p-b)+" more"} · ${t.p} 🪙</button><button class="gray" data-try="${t.id}">👀 Try</button>`}</div>
    ${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div><p class="muted" style="margin-top:16px">Bought themes also show up in the theme menu and in Settings.</p>`;
   else if(shopTab==="frames")body=framesHTML(u,b);
+  else if(shopTab==="profileframes")body=profileFrameCards(u,b);
   else if(shopTab==="names")body=nameCards(u,b);
   else if(shopTab==="plates")body=plateCards(u,b);
   else body=badgeCards(u,b);
   box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Coin Shop</h2>
   <div class="shophead"><div class="tokbal">🪙 <b>${b}</b> coins <span class="muted">· ${u.tk||0} earned in total</span></div>
-  <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss.</p></div>
-  <p class="shop-catalog-note">New drops added: fresh themes, profile frames, name effects, badges, and name plates.</p><div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`}
+  <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss. Daily quests also give bonus coins.</p></div>
+  <div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`;
+  box.classList.remove("shop-redraw");
+  if(shopCardObserver){shopCardObserver.disconnect();shopCardObserver=null;}
+  const shopCards=Array.from(box.querySelectorAll(".shopgrid > .scard"));
+  shopCards.forEach((card,index)=>{
+    card.classList.remove("shop-card-visible");
+    card.classList.add("shop-card-pending");
+    card.style.setProperty("--shop-stagger",Math.min(index,7)*45+"ms");
+  });
+  void box.offsetWidth;box.classList.add("shop-redraw");
+  if("IntersectionObserver" in window){
+    shopCardObserver=new IntersectionObserver((entries,observer)=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        const card=entry.target;
+        card.classList.remove("shop-card-pending");
+        card.classList.add("shop-card-visible");
+        card.addEventListener("animationend",()=>card.classList.remove("shop-card-visible"),{once:true});
+        observer.unobserve(card);
+      });
+    },{threshold:0.08,rootMargin:"0px 0px -3% 0px"});
+    shopCards.forEach(card=>shopCardObserver.observe(card));
+  }else{
+    shopCards.forEach(card=>card.classList.remove("shop-card-pending"));
+  }
+}
 function endPv(){pv=null;const p=$("shopPv");if(p)p.remove()}
 function setTheme(id){const u=me();db.theme=id;u.theme=id;save();endPv();applyTheme()}
 $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const u=me();if(!u)return;
   const keep=fn=>{const y=window.scrollY;fn();chip();drawShop();scrollTo(0,y)};
   if(b.dataset.stab){shopTab=b.dataset.stab;drawShop();return}
+  if(b.dataset.pcardbuy){const x=PROFILE_FRAMES.find(x=>x.id===b.dataset.pcardbuy);if(!x||profileFrameOwned(u,x.id)||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" profile frame for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["pf_"+x.id]=1;u.profileFrame=x.id;save()});say("✨ You bought "+x.n+"! It will appear on your full profile.");return}
+  if(b.dataset.pcarduse){const x=PROFILE_FRAMES.find(x=>x.id===b.dataset.pcarduse);if(x&&profileFrameOwned(u,x.id))keep(()=>{u.profileFrame=x.id;save()});return}
+  if(b.dataset.pcardnone){keep(()=>{u.profileFrame="";save()});return}
   if(b.dataset.nbuy){const x=NFXby(b.dataset.nbuy);if(!x||(u.own&&u.own["n_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name effect for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["n_"+x.id]=1;u.nameFx=x.id;save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.nuse){const x=NFXby(b.dataset.nuse);if(x&&u.own&&u.own["n_"+x.id])keep(()=>{u.nameFx=x.id;save()});return}
   if(b.dataset.pbuy){const x=PLby(b.dataset.pbuy);if(!x||(u.own&&u.own["p_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name plate for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["p_"+x.id]=1;u.plate=x.id;save()});say("🎉 You bought "+x.n+"!");return}
@@ -4295,6 +4476,81 @@ img,iframe,video,canvas,svg{max-width:100%}
 <style id="expanded-shop-catalog-polish">
 .shop-catalog-note{margin:10px 0 12px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:var(--tile);color:var(--muted);font-size:13px;font-weight:700}
 @media(max-width:560px){.shopgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px}.scard{min-width:0}.shophead p{min-width:0}}
+</style>
+
+
+<style id="daily-quest-profile-frame-and-shop-motion">
+.daily-quest-panel{overflow:hidden;position:relative}
+.dq-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.dq-head h2{margin:0 0 4px}
+.dq-head p{margin:2px 0}
+.dq-clock{display:grid;place-items:center;min-width:82px;padding:9px 14px;border-radius:15px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#713f12;box-shadow:0 6px 18px rgba(180,120,20,.16)}
+.dq-clock b{font-size:22px;line-height:1.2}.dq-clock small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.dq-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.dq-item{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--tile);animation:dqCardIn .45s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s,border-color .2s,box-shadow .2s}
+.dq-item:hover{transform:translateY(-2px);border-color:var(--button);box-shadow:0 9px 20px -15px rgba(0,0,0,.45)}
+.dq-item:nth-child(2){animation-delay:.08s}.dq-item:nth-child(3){animation-delay:.16s}
+.dq-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--panel);font-size:22px}
+.dq-content{flex:1;min-width:0}.dq-content>b{display:block;font-size:14px;line-height:1.35}
+.dq-track{height:7px;margin:8px 0 5px;border-radius:20px;background:var(--border);overflow:hidden}
+.dq-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--button),var(--acc));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.dq-detail{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-weight:700}
+.dq-item.is-done{border-color:#22c55e;background:color-mix(in srgb,#22c55e 8%,var(--tile))}
+.dq-item.is-done .dq-icon{background:color-mix(in srgb,#22c55e 18%,var(--panel))}
+@keyframes dqCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+/* Discord-like full profile decorations. They are only applied to #profileView. */
+#profileView[class*="pframe-"]{position:relative;isolation:isolate}
+#profileView[class*="pframe-"]::after,.pframe-sample[class*="pframe-"]::after{content:"";position:absolute;inset:5px;border-radius:14px;pointer-events:none;z-index:8}
+#profileView.pframe-ocean::after,.pframe-sample.pframe-ocean::after{border:4px solid #38bdf8;box-shadow:inset 0 0 0 3px #07598588,0 0 22px #38bdf888;animation:pframeOcean 3s ease-in-out infinite}
+#profileView.pframe-aurora::after,.pframe-sample.pframe-aurora::after{border:4px solid #34d399;box-shadow:inset 0 0 0 3px #22d3ee88,0 0 20px #8b5cf688;animation:pframeAurora 4s ease-in-out infinite}
+#profileView.pframe-flame::after,.pframe-sample.pframe-flame::after{border:4px solid #fb923c;box-shadow:inset 0 0 0 3px #7c2d1288,0 0 20px #f97316aa;animation:pframeFlame 1.8s ease-in-out infinite}
+#profileView.pframe-galaxy::after,.pframe-sample.pframe-galaxy::after{border:4px solid #a78bfa;box-shadow:inset 0 0 0 3px #312e8188,0 0 0 2px #ec489988,0 0 22px #8b5cf6aa;animation:pframeGalaxy 5s linear infinite}
+#profileView.pframe-sakura::after,.pframe-sample.pframe-sakura::after{border:4px solid #f9a8d4;box-shadow:inset 0 0 0 3px #be185d55,0 0 20px #f472b688;animation:pframeSakura 3.4s ease-in-out infinite}
+#profileView.pframe-golden::after,.pframe-sample.pframe-golden::after{border:5px double #facc15;box-shadow:inset 0 0 0 3px #92400e88,0 0 0 2px #fef3c7,0 0 24px #f59e0b88;animation:pframeGold 2.8s ease-in-out infinite}
+#profileView.pframe-ice::after,.pframe-sample.pframe-ice::after{border:4px solid #67e8f9;box-shadow:inset 0 0 0 3px #0369a188,0 0 22px #22d3ee99;animation:pframeIce 3s ease-in-out infinite}
+@keyframes pframeOcean{50%{box-shadow:inset 0 0 0 3px #075985aa,0 0 30px #38bdf8cc}}
+@keyframes pframeAurora{50%{border-color:#a78bfa;box-shadow:inset 0 0 0 3px #22d3eeaa,0 0 28px #8b5cf6bb}}
+@keyframes pframeFlame{50%{border-color:#facc15;box-shadow:inset 0 0 0 3px #7c2d12aa,0 0 30px #f97316dd}}
+@keyframes pframeGalaxy{50%{border-color:#ec4899;box-shadow:inset 0 0 0 3px #312e81aa,0 0 0 2px #a78bfa,0 0 32px #8b5cf6cc}}
+@keyframes pframeSakura{50%{border-color:#f472b6;box-shadow:inset 0 0 0 3px #be185daa,0 0 30px #f472b6bb}}
+@keyframes pframeGold{50%{border-color:#fff1a8;box-shadow:inset 0 0 0 3px #92400eaa,0 0 0 3px #facc15,0 0 32px #f59e0bcc}}
+@keyframes pframeIce{50%{border-color:#e0f2fe;box-shadow:inset 0 0 0 3px #0369a1aa,0 0 30px #22d3eecc}}
+.pframe-sample{position:relative;isolation:isolate;overflow:hidden;min-height:108px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
+.pframe-sample .pfs-banner{height:35px;background:linear-gradient(110deg,var(--button),var(--acc),var(--button))}
+.pframe-sample .pfs-body{display:flex;align-items:center;gap:9px;padding:9px 12px}
+.pframe-sample .pfs-body .pfp{width:40px!important;height:40px!important;font-size:17px!important;margin:0!important;border:2px solid var(--panel)!important}
+.pframe-sample .pfs-body span{display:grid;min-width:0}.pframe-sample .pfs-body b{font-size:13px}.pframe-sample .pfs-body small{font-size:10px;color:var(--muted)}
+.pframe-sample::after{inset:3px!important;border-radius:12px!important}
+/* Animate every shop card only when it scrolls into view, not just the first row. */
+#shop.shop-redraw .shopgrid>.scard.shop-card-pending{opacity:0;transform:translateY(16px) scale(.97)}
+#shop.shop-redraw .shopgrid>.scard.shop-card-visible{animation:shopCardEnter .48s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--shop-stagger,0ms)}
+@media(prefers-reduced-motion:reduce){#shop .shopgrid>.scard.shop-card-pending{opacity:1!important;transform:none!important}}
+@keyframes shopCardEnter{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+#shop .scard{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s}
+#shop .scard:hover{transform:translateY(-5px) scale(1.012);border-color:color-mix(in srgb,var(--button) 65%,var(--border));box-shadow:0 14px 28px -16px rgba(0,0,0,.55)}
+#shop .stabs button{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
+#shop .stabs button:active{transform:scale(.96)}
+#shop .stabs button.on .se{display:inline-block;animation:shopTabIcon .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes shopTabIcon{0%{transform:scale(.6) rotate(-12deg)}70%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+#shop .tokbal{animation:shopCoinPop .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shopCoinPop{0%{opacity:0;transform:translateY(8px) scale(.94)}70%{transform:translateY(-2px) scale(1.035)}100%{opacity:1;transform:none}}
+@media(max-width:600px){.dq-list{grid-template-columns:1fr}.dq-head{align-items:flex-start}.dq-clock{min-width:72px}.pframe-sample{min-height:100px}}
+@media(prefers-reduced-motion:reduce){.dq-item,#shop .scard,#shop .tokbal,#shop .stabs button.on .se,#profileView[class*="pframe-"]::after,.pframe-sample[class*="pframe-"]::after{animation:none!important;transition:none!important}}
+</style>
+
+
+<style id="profile-frame-picker-fix">
+.profile-frame-picker{margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--tile)}
+.profile-frame-picker h3{margin:0 0 5px}
+.profile-frame-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+.profile-frame-choice{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;min-width:0;min-height:0;padding:9px;text-align:left;border:1px solid var(--border)}
+.profile-frame-choice.on{border-color:var(--button);box-shadow:0 0 0 2px var(--button);background:var(--panel)}
+.profile-frame-choice .pframe-sample{width:100%;min-height:90px}
+.profile-frame-choice .pframe-sample .pfs-banner{height:26px}
+.profile-frame-choice .pframe-sample .pfs-body{padding:6px 8px}
+.profile-frame-choice small{color:var(--muted);font-size:11px}
+.pframe-none-preview{display:grid;place-items:center;min-height:90px;border:1px dashed var(--border);border-radius:12px;font-size:30px;color:var(--muted);background:var(--panel)}
+@media(max-width:560px){.profile-frame-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-frame-picker{padding:12px}}
 </style>
 
 </body>
