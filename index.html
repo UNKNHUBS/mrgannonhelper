@@ -2738,7 +2738,7 @@ function finish(){
   box.append(el("h2","","Round Complete!"),el("p","score",`${score} / ${total} in ${time.toFixed(1)}s`),
     el("p","",record?"🎉 New personal best time!":qualifies?"Great job!":"Score 80% or higher to get a ranked time."));
   if(db.current!==GUEST){
-    const pctR=score/total,baseTk=pctR>=.75?Math.max(1,Math.min(5,Math.round((pctR-.75)/.25*4)+1)):0,coinPayout=awardCoins(baseTk,u),tk=coinPayout.amount;
+    const pctR=score/total,lessonTier=pctR>=1?24:pctR>=.9?18:pctR>=.8?14:pctR>=.75?10:0,lengthBonus=total>=20?2:0,baseTk=lessonTier?lessonTier+lengthBonus:0,coinPayout=awardCoins(baseTk,u),tk=coinPayout.amount;
     box.append(el("p","score",tk?"🪙 +"+tk+" coin"+(tk>1?"s":"")+" earned!"+coinPayoutNote(coinPayout):"🪙 No coins this time. Score 75% or higher to earn coins."));
   }
   const again=el("button","","Play Again");again.onclick=()=>startRound(cat,true);
@@ -3241,6 +3241,13 @@ function botLevelWins(topic="vocab"){
   const key=BOT_TOPICS.includes(topic)?topic:"mixed";
   if(!Array.isArray(p.botProgressByTopic[key]))p.botProgressByTopic[key]=Array(BOTS.length).fill(false);
   else p.botProgressByTopic[key]=Array.from({length:BOTS.length},(_,i)=>p.botProgressByTopic[key][i]===true);
+  /* Reconcile saved completed bot wins for this topic. This repairs wins earned
+     before the progression check was corrected (including Quick 5-round matches). */
+  for(const match of (Array.isArray(p.duel)?p.duel:[])){
+    if(!match||match.mode!=="bot"||match.w!=="win"||match.topic!==key)continue;
+    const level=Number(match.botLevel);
+    if(Number.isInteger(level)&&level>=1&&level<=BOTS.length)p.botProgressByTopic[key][level-1]=true;
+  }
   return p.botProgressByTopic[key];
 }
 const botLevelBeaten=(lv,topic=dc().topic)=>!!botLevelWins(topic)[lv];
@@ -3385,13 +3392,18 @@ function ans(i){const d=D;if(!d||d.phase!=="play"||d.ans!==null)return;clearInte
 function end(){const d=D;if(d.phase==="end")return;clearInterval(d.pv);d.phase="end";if(d.mode==="live")d.os=scoreOf(d.or).sc;
   const isFixedBot=d.mode==="bot",isAdaptiveBot=d.mode==="adaptive",isBot=isFixedBot||isAdaptiveBot;
   const w=d.oleft?"win":d.sc>d.os?"win":d.sc<d.os?"loss":"tie",lvM=isFixedBot?1+d.lv*.25:isAdaptiveBot?1+(d.difficulty-1)*.08:1,xp=Math.round((w==="win"?60+d.sc/10:w==="tie"?40:20+d.sc/25)*lvM);d.w=w;d.xp=xp;
-  const p=U();if(isFixedBot)botLevelWins(d.topic);p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now(),mode:d.mode,topic:d.topic||dc().topic,botLevel:isFixedBot?d.lv+1:null,difficulty:isAdaptiveBot?d.difficulty:null});p.duel=p.duel.slice(-20);
-  if(isFixedBot&&w==="win"&&d.qs.length>=8&&!botLevelBeaten(d.lv,d.topic)){
-    const wins=botLevelWins(d.topic),nextWasUnlocked=d.lv+1<BOTS.length&&botLevelUnlocked(d.lv+1,d.topic);
+  const p=U();if(isFixedBot)botLevelWins(d.topic);
+  /* Capture prior progress before appending this match to history. */
+  const wasBeatenBefore=isFixedBot?botLevelBeaten(d.lv,d.topic):false;
+  p.xp+=xp;p.duel.push({n:d.p.n,ms:d.sc,os:d.os,w,xp,t:Date.now(),mode:d.mode,topic:d.topic||dc().topic,botLevel:isFixedBot?d.lv+1:null,difficulty:isAdaptiveBot?d.difficulty:null});p.duel=p.duel.slice(-20);
+  if(isFixedBot&&w==="win"&&!wasBeatenBefore){
+    /* Any completed fixed-bot victory counts, including Quick (5-round) matches.
+       Unlock the next tier only after recording this topic's current tier win. */
+    const wins=botLevelWins(d.topic);
     wins[d.lv]=true;
     p.botLvByTopic=p.botLvByTopic||{};p.botLvByTopic[d.topic]=botLv(d.topic);
     d.beaten=true;
-    d.unlocked=d.lv+1<BOTS.length&&!nextWasUnlocked;
+    d.unlocked=d.lv+1<BOTS.length&&botLevelUnlocked(d.lv+1,d.topic);
   }
   const acc=d.qs.length?d.mr.filter(r=>r.ok).length/d.qs.length:0,winReward=isFixedBot?botWinCoinReward(d.lv):isAdaptiveBot?d.botReward:10,baseCoins=acc>=.75?(w==="win"?winReward:isAdaptiveBot?(w==="tie"?2:1):w==="tie"?5:3):0;try{const m=me(),payout=awardCoins(baseCoins,m);d.coins=payout.amount;d.coinPayout=payout;trackAchievement("duels",1);if(w==="win"){trackAchievement("duelWins",1);if(isBot){trackAchievement("botWins",1);if(isFixedBot)trackAchievement("highestBotLevel",d.lv+1)}}window.recordDailyQuestEvent&&window.recordDailyQuestEvent("duels");if(w==="win"&&window.recordDailyQuestEvent)window.recordDailyQuestEvent("wins");save()}catch(_){d.coins=0}
   S();try{showStats()}catch(_){}bump(2);drawDuel();toast((d.unlocked?"Level "+(d.lv+2)+" unlocked! +"+xp+" XP":w==="win"?"Victory! +"+xp+" XP":"+"+xp+" XP")+(d.coins?" · +"+d.coins+" 🪙":" · no coins (need 75%)"));
@@ -3400,7 +3412,7 @@ const avg=a=>a.length?(a.reduce((x,y)=>x+y.t,0)/a.length).toFixed(1)+"s":"–",a
 function drawDuel(){const b=$("xduel"),d=D;
   if(!d){clean();const fl=U().fr.list,c=dc(),topic=c.topic,wins=botLevelWins(topic),adaptive=adaptiveStats(c.adaptiveDifficulty);
     b.innerHTML=`<p class="eyebrow">1v1</p><h2>Study duels</h2><p class="muted">Pick a gamemode below (a topic and how many rounds), then fight a bot or a friend. Faster answers score more and streaks build a combo up to ×3. Use keys 1–4 to answer.</p>
-    ${modePicker()}<h3 style="margin-top:20px">🤖 Bot battles · ${esc(tName(topic))}</h3><p class="muted">Bot unlocks are separate for each topic. Beat a bot in a Standard or Marathon match to unlock the next level in this topic only. You need at least 75% accuracy to earn coins.</p>
+    ${modePicker()}<h3 style="margin-top:20px">🤖 Bot battles · ${esc(tName(topic))}</h3><p class="muted">Bot unlocks are separate for each topic. Win any completed match against a fixed bot to unlock the next level in this topic only, including Quick matches. You need at least 75% accuracy to earn coins.</p>
     <div class="tile-grid">${BOTS.map((x,i)=>{const unlocked=botLevelUnlocked(i,topic),beaten=botLevelBeaten(i,topic);return `<button class="tile" data-bot="${i}" ${unlocked?"":"disabled"}><h3>${x[1]} Level ${i+1}: ${x[0]}</h3><p>${!unlocked?"🔒 Beat level "+i+" in this topic to unlock":beaten?"✅ Beaten · play again":"⚔️ Ready to fight"}</p><p>🏆 Win reward: +${botWinCoinReward(i)} base coins</p></button>`}).join("")}</div>
     <div class="tile" style="cursor:default;margin-top:14px;text-align:left"><h3>🧠 Adaptive Bot</h3><p class="muted">Choose any difficulty from 1.0 to 11.0, including in-between values such as 4.3, 7.6, or 10.4. Grandmaster is level 10 and Transcendent is level 11; accuracy and response speed scale smoothly between them. Adaptive wins pay only 2–8 base coins, less than every fixed bot. Adaptive matches do not change the fixed-bot unlock track.</p><label for="adaptiveDifficulty"><b>Difficulty: <span id="adaptiveDifficultyLabel">${adaptive.label}</span></b></label><input id="adaptiveDifficulty" type="range" min="1" max="11" step="0.1" value="${adaptive.level.toFixed(1)}" style="display:block;width:100%;max-width:420px;margin:10px 0;accent-color:var(--button)"><p class="muted" id="adaptiveDifficultyMeta">${adaptivePreview(adaptive.level)}</p><button id="adaptiveBotStart">Start Adaptive Bot</button></div>
     <h3 style="margin-top:24px">🧑‍🤝‍🧑 Duel a friend (live)</h3><p class="muted">Your friend gets an invite and you both answer the same questions at the same time. They need to be online.</p>`+
@@ -4726,7 +4738,7 @@ function drawShop(){const box=$("shop"),u=me();if(!u||db.current===GUEST){if(box
   else body=badgeCards(u,b);
   box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Coin Shop</h2>
   <div class="shophead"><div class="tokbal">🪙 <b>${b}</b> coins <span class="muted">· ${u.tk||0} earned in total</span></div>
-  <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss. Daily and weekly quests also give bonus coins.</p><p class="muted">${coinBoostSummary(u)}</p></div>
+  <p class="muted">Earn <b>10 to 26 base 🪙</b> when you finish a lesson/practice round with <b>75% or higher</b>. Higher accuracy earns more, and longer 20+ question rounds add a <b>+2 🪙</b> completion bonus. Duels, daily quests and weekly quests also give coins.</p><p class="muted">${coinBoostSummary(u)}</p></div>
   <div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`;
   box.classList.remove("shop-redraw");
   if(shopCardObserver){shopCardObserver.disconnect();shopCardObserver=null;}
