@@ -2327,11 +2327,18 @@ $("xdb").addEventListener("input",e=>{if(e.target.id==="hq"){hf.q=e.target.value
 const pg=n=>{const s=document.createElement("section");s.id=n;s.className="panel hidden";q("main").appendChild(s);PAGES.push(n)};
 ["xdash","xduel"].forEach(pg);$("notes").dataset.hl="notes";
 /* ---------- friends ---------- */
-const okF=k=>db.users[k]&&k!==db.current&&nameOf(db.users[k]).toLowerCase()!==nameOf(me()).toLowerCase();
+const okF=k=>typeof k==="string"&&!!db.users[k]&&k!==db.current;
 let ft="friends",fq="";
 let rmK=null,seenRows=new Set();
 function dedupe(a,key){const s=new Set();return a.filter(x=>{const k=key?key(x):x;if(s.has(k))return false;s.add(k);return true})}
-function clean(){const fr=U().fr;fr.list=dedupe(fr.list.filter(okF));fr.inc=dedupe(fr.inc.filter(okF));fr.out=dedupe(fr.out.filter(o=>okF(o.k)),o=>o.k)}
+function clean(){
+  /* Do not erase a saved friendship just because the other profile has not loaded yet.
+     cloudPull can temporarily have an incomplete directory on a slow connection. */
+  const fr=U().fr;
+  fr.list=dedupe((Array.isArray(fr.list)?fr.list:[]).filter(k=>typeof k==="string"&&k&&k!==db.current));
+  fr.inc=dedupe((Array.isArray(fr.inc)?fr.inc:[]).filter(k=>typeof k==="string"&&k&&k!==db.current));
+  fr.out=dedupe((Array.isArray(fr.out)?fr.out:[]).filter(o=>o&&typeof o.k==="string"&&o.k&&o.k!==db.current),o=>o.k);
+}
 /* paint only when the markup changed; keep scroll position and keep focus/caret in the search box */
 function paintFR(b,html){if(b.__h===html)return;b.__h=html;
   const sy=b.scrollTop,a=document.activeElement,fid=a&&b.contains(a)?a.id:null,ss=fid&&a.selectionStart,se=fid&&a.selectionEnd;
@@ -2354,15 +2361,15 @@ function unfriend(k){const M=db.current,mine=U().fr,theirs=U(k).fr,name=P2(k).n;
   mine.list=mine.list.filter(x=>x!==k);mine.inc=mine.inc.filter(x=>x!==k);mine.out=mine.out.filter(o=>o.k!==k);
   theirs.list=theirs.list.filter(x=>x!==M);theirs.inc=theirs.inc.filter(x=>x!==M);theirs.out=theirs.out.filter(o=>o.k!==M);
   delete inbox[k];delete toasted[k];if(CH&&CH.k===k)CH=null;
-  if(sent.f[k]===undefined)sent.f[k]="pending";   /* make sure their side is pushed, and not overwritten by a stale pull */
+  markFriendMutation(M,k);
   S();if(CLOUD_ON){clearTimeout(ctimer);ctimer=0;cloudPush()}
   toast("Removed "+name+" from your friends")}
 function refreshSocial(){badge();try{plist()}catch(_){}if(fn===rFR)rFR($("xdb"))}
 const openFR=()=>openDr("Friends",rFR);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const fr=U().fr,d=b.dataset,M=db.current,th=k=>U(k).fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
-  if(d.ft){ft=d.ft;fq=""}else if(d.add){if(!fr.out.some(o=>o.k===d.add))fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);toast("Request sent to "+P2(d.add).n)}
-  else if(d.acc){fr.inc=fr.inc.filter(k=>k!==d.acc);add(fr.list,d.acc);const t=th(d.acc);t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.acc).n)}
-  else if(d.dec){fr.inc=fr.inc.filter(k=>k!==d.dec);const t=th(d.dec);t.out=t.out.filter(o=>o.k!==M)}
+  if(d.ft){ft=d.ft;fq=""}else if(d.add){if(!fr.out.some(o=>o.k===d.add))fr.out.push({k:d.add,t:Date.now()});add(th(d.add).inc,M);markFriendMutation(M,d.add);toast("Request sent to "+P2(d.add).n)}
+  else if(d.acc){fr.inc=fr.inc.filter(k=>k!==d.acc);add(fr.list,d.acc);const t=th(d.acc);t.out=t.out.filter(o=>o.k!==M);add(t.list,M);markFriendMutation(M,d.acc);toast("You're now friends with "+P2(d.acc).n)}
+  else if(d.dec){fr.inc=fr.inc.filter(k=>k!==d.dec);const t=th(d.dec);t.out=t.out.filter(o=>o.k!==M);markFriendMutation(M,d.dec)}
   else if(d.rm){const nm=P2(d.rm).n,kk=d.rm;gpAsk({title:"Unfriend "+nm+"?",msg:"You will be removed from each other's friends and won't be able to chat or duel until you add each other again.",ok:"Yes, unfriend"}).then(y=>{if(y){unfriend(kk);S();refreshSocial()}})}else if(d.rmn){rmK=null}else if(d.rmy){rmK=null;unfriend(d.rmy)}
   else if(d.cmp){cmp=d.cmp;closeDr();return show("xdash")}else if(d.duel){closeDr();show("xduel");return startDuel(d.duel)}else if(d.chat)return openChat(d.chat);else return;S();rFR($("xdb"));badge()});
 $("xdb").addEventListener("input",e=>{if(e.target.id==="fq"){fq=e.target.value;rFR($("xdb"))}});
@@ -2543,8 +2550,8 @@ function plist(){const L=$("plist");if(!L)return;const all=Object.keys(db.users)
 function drawPeople(){$("xpeople").innerHTML=`<p class="eyebrow">Class directory</p><h2>People</h2><p id="pcount"></p><div class="chips">${["all","online","offline"].map(f=>`<button class="gray chip2 ${pf===f?"on":""}" data-pf="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div><input id="pq" placeholder="Search by name, email or section" value="${esc(pq)}"><div id="plist"></div><p class="muted">Online means active on this site in the last few seconds. This list shows the accounts created in this browser.</p>`;plist()}
 $("xpeople").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||db.current===GUEST)return;const d=b.dataset,M=db.current,fr=U().fr,add=(a,k)=>{if(!a.includes(k))a.push(k)};
   if(d.pf){pf=d.pf;return drawPeople()}
-  if(d.padd&&okF(d.padd)){if(!fr.out.some(o=>o.k===d.padd))fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);toast("Request sent to "+P2(d.padd).n)}
-  else if(d.pacc){fr.inc=fr.inc.filter(k=>k!==d.pacc);add(fr.list,d.pacc);const t=U(d.pacc).fr;t.out=t.out.filter(o=>o.k!==M);add(t.list,M);toast("You're now friends with "+P2(d.pacc).n)}
+  if(d.padd&&okF(d.padd)){if(!fr.out.some(o=>o.k===d.padd))fr.out.push({k:d.padd,t:Date.now()});add(U(d.padd).fr.inc,M);markFriendMutation(M,d.padd);toast("Request sent to "+P2(d.padd).n)}
+  else if(d.pacc){fr.inc=fr.inc.filter(k=>k!==d.pacc);add(fr.list,d.pacc);const t=U(d.pacc).fr;t.out=t.out.filter(o=>o.k!==M);add(t.list,M);markFriendMutation(M,d.pacc);toast("You're now friends with "+P2(d.pacc).n)}
   else if(d.duel){show("xduel");return startDuel(d.duel)}else return;S();plist();badge()});
 $("xpeople").addEventListener("input",e=>{if(e.target.id==="pq"){pq=e.target.value;plist()}});
 addEventListener("storage",e=>{try{if(e.key===PK&&e.newValue)P=JSON.parse(e.newValue);else if(e.key===KEY&&e.newValue){const n=JSON.parse(e.newValue);Object.keys(n.users||{}).forEach(k=>{if(!db.users[k])db.users[k]=n.users[k]})}}catch(_){}if(me()){if(me().page==="xpeople")plist();badge()}});
@@ -2591,10 +2598,16 @@ setInterval(()=>{if(!me())return;const p=U();p.seen=Date.now();p.off=false;S();b
 
 /* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
 var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
+const FRIEND_DIRTY_KEY="gannonFriendSyncQueue.v1";
+var dirtyFriendKeys=new Set();
+try{const savedDirty=JSON.parse(localStorage.getItem(FRIEND_DIRTY_KEY)||"[]");if(Array.isArray(savedDirty))savedDirty.forEach(k=>{if(typeof k==="string"&&k)dirtyFriendKeys.add(k)})}catch(_){}
+function persistFriendDirty(){try{localStorage.setItem(FRIEND_DIRTY_KEY,JSON.stringify([...dirtyFriendKeys]))}catch(_){}}
+function markFriendMutation(...keys){keys.forEach(k=>{if(typeof k==="string"&&k)dirtyFriendKeys.add(k)});persistFriendDirty();if(CLOUD_ON)cloudDirty();}
 const CLOUD_URL="https://mrgannonhelper-default-rtdb.firebaseio.com";
 CLOUD_ON=!/YOUR-PROJECT/.test(CLOUD_URL);
 const enc=k=>String(k).replace(/[.#$\[\]\/]/g,c=>"_"+c.charCodeAt(0)+"_");
-const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+let lastCloudError="";
+const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}const e=new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
 const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
 const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
 const usnap=u=>{const{upd,page,viewing,blk,...r}=u;return JSON.stringify(r)};
@@ -2606,14 +2619,41 @@ function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","m
   if(c>RESET_EPOCH){chip.textContent="⚠ Old version – refresh the page";chip.dataset.s="err";return false}
   return true}catch(e){epochP=null;return false}})();return epochP}
 function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},1200)}
-async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return;
-  try{if(!await epochCheck())return;await syncSelf(m).catch(()=>{});const u=db.users[m];
+async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
+  try{
+    if(!await epochCheck())return false;
+    await syncSelf(m).catch(()=>{});
+    const u=db.users[m];
     if(u&&u.hash){const sn=usnap(u);if(sent.u[m]!==sn){u.upd=Date.now();await cj("PUT","users/"+enc(m),{j:JSON.stringify(u)});sent.u[m]=sn;sent.ru[m]=u.upd}}
     const p=P[m];if(p){const sn=JSON.stringify(stripP(p));if(sent.p[m]!==sn){await cj("PUT","plus/"+enc(m),{j:sn});sent.p[m]=sn;sent.rp[m]=sn}}
-    for(const k of Object.keys(P)){if(!db.users[k])continue;const f=frOf(k),fr=P[k].fr||{};
-      if(sent.f[k]===f)continue;if(sent.f[k]===undefined&&k!==m&&!((fr.list||[]).length+(fr.out||[]).length+(fr.inc||[]).length))continue;
-      await cj("PUT","fr/"+enc(k),{j:f});sent.f[k]=f}
-    setChip("ok");return true}catch(e){setChip("err");return false}}
+
+    /* On first sync, prefer an existing server record for this account unless the
+       account has a queued local change. This prevents an old browser cache from
+       overwriting a newer friend list. */
+    if(!dirtyFriendKeys.has(m)&&sent.f[m]===undefined){
+      try{
+        const remote=await cj("GET","fr/"+enc(m));
+        if(remote&&typeof remote.j==="string"){
+          const parsed=JSON.parse(remote.j);
+          P[m]=P[m]||U(m);
+          P[m].fr={list:Array.isArray(parsed.list)?parsed.list:[],out:Array.isArray(parsed.out)?parsed.out:[],inc:Array.isArray(parsed.inc)?parsed.inc:[]};
+          sent.f[m]=frOf(m);
+        }
+      }catch(_){}
+    }
+    const friendKeys=new Set([m,...dirtyFriendKeys]);
+    for(const k of friendKeys){
+      if(!db.users[k])continue;
+      const f=frOf(k);
+      if(sent.f[k]===f&&!dirtyFriendKeys.has(k))continue;
+      if(sent.f[k]===undefined&&k!==m&&!dirtyFriendKeys.has(k))continue;
+      await cj("PUT","fr/"+enc(k),{j:f});
+      sent.f[k]=f;
+      dirtyFriendKeys.delete(k);
+      persistFriendDirty();
+    }
+    lastCloudError="";setChip("ok");return true;
+  }catch(e){lastCloudError=e&&e.message?String(e.message):"Cloud sync failed";setChip("err");return false}}
 function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
 function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;
   cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl]=await Promise.all([cj("GET","users"),cj("GET","plus")]);
@@ -2630,10 +2670,15 @@ async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
   try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
     const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
-    for(const key in (m===GUEST?{}:fr||{})){const k=map[key];if(!k)continue;let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
-      if(sent.f[k]!==undefined&&frOf(k)!==sent.f[k])continue;   /* unsynced local change: keep it */
-      if(sent.f[k]===undefined&&frOf(k)!==JSON.stringify({list:[],out:[],inc:[]}))continue;
-      U(k).fr={list:f.list||[],out:f.out||[],inc:f.inc||[]};sent.f[k]=frOf(k)}
+    for(const key in (m===GUEST?{}:fr||{})){
+      const k=map[key];if(!k||dirtyFriendKeys.has(k))continue;
+      let f;try{f=JSON.parse(fr[key].j)}catch(_){continue}
+      /* The persisted dirty queue is the source of truth for local edits. A remote
+         refresh may replace a clean cached record, but never a queued local change. */
+      if(sent.f[k]!==undefined&&frOf(k)!==sent.f[k])continue;
+      U(k).fr={list:Array.isArray(f.list)?f.list:[],out:Array.isArray(f.out)?f.out:[],inc:Array.isArray(f.inc)?f.inc:[]};
+      sent.f[k]=frOf(k);
+    }
     S();setChip("ok");refresh()}catch(e){setChip("err")}}
 
 /* ---------- better multi-device sync: 3-way merge of your own data ---------- */
@@ -2657,7 +2702,7 @@ async function syncSelf(m){m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.c
   if(ch){save();S();try{drawCourse();showStats()}catch(_){}refresh()}}
 
 /* Narrow bridge for the public review module; Firebase access remains in this closure. */
-window.reviewCloudApi={isEnabled:()=>CLOUD_ON,request:(method,path,data)=>cj(method,path,data),pull:()=>cloudPull(),push:()=>cloudPush(),syncSelf:()=>syncSelf()};
+window.reviewCloudApi={isEnabled:()=>CLOUD_ON,request:(method,path,data)=>cj(method,path,data),pull:()=>cloudPull(),push:()=>cloudPush(),syncSelf:()=>syncSelf(),lastError:()=>lastCloudError};
 
 /* ---------- quick chat (preset phrases + a number only, no free text) ---------- */
 const QC=["You wanna duel?","GG","What did you get on the test?","sure","nope","Good luck!","Rematch?","Nice one!","lol","Thanks!","Let's study","Ready?","Not right now","Be right back","I don't know","I'm not sure","Can you help me?","Yes","No","Maybe","That was a hard one","So close!","Good game!","Sorry!","Haha","Wait for me","Let's duel again","I'm studying right now","Can you explain it?","Thanks for the help!","See you in class","Almost had it!","Nice try!","Hold on a sec"],NUMRE=/^\d{1,3}(\.\d)?$/;
@@ -3484,11 +3529,17 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
       <div class="review-modal-actions"><button type="button" class="gray" data-review-close>Cancel</button><button id="postReviewButton" type="submit">✨ Post public review</button></div>
     </form>`;
   document.body.appendChild(reviewDialog);
+  const deleteDialog=document.createElement("dialog");deleteDialog.id="reviewDeleteDialog";
+  deleteDialog.innerHTML=`<div class="review-delete-inner"><div class="review-delete-icon">🗑️</div><h3>Delete your review?</h3><p class="muted">This removes it from the public review list. You cannot undo this.</p><div class="review-modal-actions"><button type="button" class="gray" data-delete-cancel>Keep review</button><button type="button" class="danger" data-delete-confirm>Delete review</button></div></div>`;
+  document.body.appendChild(deleteDialog);
+  deleteDialog.addEventListener("click",e=>{if(e.target===deleteDialog){deleteDialog._done?.(false);return}if(e.target.closest("[data-delete-cancel]")){deleteDialog._done?.(false);return}if(e.target.closest("[data-delete-confirm]")){deleteDialog._done?.(true)}});
+  deleteDialog.addEventListener("cancel",e=>{e.preventDefault();deleteDialog._done?.(false)});
   const reviewForm=$("scoreReviewForm");
 
   function openScoreReview(){
     if(!isAccount()){if(window.xtoast)xtoast("Sign in or create an account to post a public review.");return false;}
     editingReviewId=null;
+    reviewOwnerKey(me(),true);save();
     $("scoreReviewTestName").value="";$("scoreReviewScore").value="";$("scoreReviewFeedback").value="";$("reviewCharCount").textContent="0";$("reviewFormError").textContent="";
     $("scoreReviewTitle").textContent="⭐ Share how the site helped you";$("postReviewButton").disabled=false;$("postReviewButton").textContent="✨ Post public review";updateScorePreview();
     if(!reviewDialog.open)reviewDialog.showModal();setTimeout(()=>$("scoreReviewTestName").focus(),30);return true;
@@ -3532,15 +3583,22 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     for(const r of remoteReviewRows){
       if(!reviewValues(r))continue;
       const id=rowId(r);
-      const localOwn=isAccount()&&getReviews(me()).some(x=>rowId(x)===id);
+      const localRows=isAccount()?getReviews(me()):[];
+      if(localRows.some(x=>rowId(x)===id&&x.deleted===true))continue;
+      const localOwn=localRows.some(x=>rowId(x)===id&&x.deleted!==true);
       const mine=!!(localOwn||(ownerKey&&r.ownerKey===ownerKey));
       map.set(id,{id,authorName:String(r.authorName||"Student"),review:r,values:reviewValues(r),mine});
     }
-    Object.entries(db.users||{}).forEach(([key,author])=>getReviews(author).forEach((r,i)=>{
-      if(!isVisibleReview(author,r))return;
+    /* The account record is the durable source of truth because the site's normal
+       user-sync path is already enabled for student accounts. Prefer newer account
+       versions over a legacy publicReviews mirror, and let deletion tombstones
+       suppress the old mirror on every device. */
+    Object.entries(db.users||{}).forEach(([key,author])=>getReviews(author).forEach(r=>{
       const id=rowId(r),mine=isAccount()&&(key===db.current||(ownerKey&&r.ownerKey===ownerKey));
-      const previous=map.get(id);
-      if(!previous||mine||r.editPending===true){
+      if(r&&r.deleted===true){map.delete(id);return;}
+      if(!isVisibleReview(author,r))return;
+      const previous=map.get(id),newer=(Number(r.date)||0)>=(Number(previous?.review?.date)||0);
+      if(!previous||mine||r.editPending===true||newer){
         map.set(id,{id,authorName:accountName(author),review:r,values:reviewValues(r),mine:!!mine});
       }
     }));
@@ -3631,25 +3689,54 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     if(!reviewDialog.open)reviewDialog.showModal();setTimeout(()=>$ ("scoreReviewTestName").focus(),30);return true;
   }
   async function deleteOwnReview(id){
-    const own=findOwnReview(id);if(!own){if(window.xtoast)xtoast("You can only delete reviews posted by your account.");return;}
-    if(!confirm("Delete your public review? This cannot be undone."))return;
-    const api=window.reviewCloudApi,remote=remoteReviewRows.some(r=>rowId(r)===String(id));
-    const mustDeleteRemote=remote||own.publicPosted===true;
-    if(mustDeleteRemote){
-      if(!api||!api.isEnabled()){if(window.xtoast)xtoast("You are offline. Connect to the site before deleting a public review.");return;}
-      try{await api.request("DELETE","publicReviews/"+encodeURIComponent(String(id)));}
-      catch(_){if(window.xtoast)xtoast("The public review could not be deleted. Please try again.");return;}
-    }
-    if(isAccount()){
-      const u=me();u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
-      let tombstone=u.scoreReviews.find(r=>rowId(r)===String(id));
-      if(!tombstone){tombstone={...own,id:String(id)};u.scoreReviews.push(tombstone)}
-      tombstone.deleted=true;tombstone.pendingPublic=false;tombstone.editPending=false;tombstone.publicPosted=false;tombstone.deletedAt=Date.now();
-      save();
-    }
+    const own=findOwnReview(id);
+    if(!own){if(window.xtoast)xtoast("You can only delete reviews posted by your account.");return false;}
+    const u=me();if(!u)return false;
+    const accepted=await askDeleteReview();if(!accepted)return false;
+    u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
+    let tombstone=u.scoreReviews.find(r=>rowId(r)===String(id));
+    if(!tombstone){tombstone={...own,id:String(id)};u.scoreReviews.push(tombstone)}
+    const needsCloud=own.publicPosted===true||remoteReviewRows.some(r=>rowId(r)===String(id))||own.pendingPublic===true;
+    tombstone.deleted=true;tombstone.pendingPublic=false;tombstone.editPending=false;
+    tombstone.deletePending=!!needsCloud;tombstone.deletedAt=Date.now();
     remoteReviewRows=remoteReviewRows.filter(r=>rowId(r)!==String(id));
-    reviewCardCache.delete(String(id));drawScoreReviews();
-    if(window.xtoast)xtoast("Your review was deleted.");
+    reviewCardCache.delete(String(id));save();drawScoreReviews();
+
+    const api=window.reviewCloudApi;
+    if(api&&api.isEnabled()){
+      const ok=await api.push().catch(()=>false);
+      if(ok){
+        tombstone.deletePending=false;save();
+        await api.push().catch(()=>false); /* persist the cleared retry flag */
+        /* Best-effort cleanup of the legacy mirror. The account tombstone is the
+           canonical deletion and hides stale mirror rows during subsequent loads. */
+        api.request("DELETE","publicReviews/"+encodeURIComponent(String(id))).catch(()=>{});
+        if(window.xtoast)xtoast("Your review was deleted everywhere.");
+        return true;
+      }
+    }
+    save();
+    const detail=api&&api.lastError?api.lastError():"";
+    if(window.xtoast)xtoast(needsCloud?"Deleted here. Cloud removal is queued until sync works."+(detail?" "+detail:""):"Your unpublished review was deleted.");
+    return true;
+  }
+
+  async function retryPendingDeletes(){
+    const api=window.reviewCloudApi,u=me();
+    if(!api||!api.isEnabled()||!isAccount()||!u)return;
+    const pending=getReviews(u).filter(r=>r&&r.deleted===true&&r.deletePending===true);
+    if(!pending.length)return;
+    const ok=await api.push().catch(()=>false);
+    if(ok){pending.forEach(r=>r.deletePending=false);save();await api.push().catch(()=>false);
+      pending.forEach(r=>api.request("DELETE","publicReviews/"+encodeURIComponent(String(r.id))).catch(()=>{}));}
+  }
+
+  function askDeleteReview(){
+    return new Promise(resolve=>{
+      const d=$("reviewDeleteDialog");
+      const done=v=>{if(d.open)d.close();resolve(v)};
+      d._done=done;if(!d.open)d.showModal();
+    });
   }
   function drawScoreReviews(){
     const box=$("reviews");if(!box)return;
@@ -3719,15 +3806,14 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   }
   async function retryPendingReviews(){
     const api=window.reviewCloudApi,u=me();if(!api||!api.isEnabled()||!isAccount()||!u)return;
-    const known=new Set(remoteReviewRows.map(r=>rowId(r)));
-    const pending=getReviews(u).filter(r=>r&&r.deleted!==true&&r.pendingPublic===true&&(r.editPending===true||!known.has(rowId(r))));
-    for(const r of pending){
-      try{
-        const payload={id:r.id,type:"site-score-review-v3",version:3,ownerKey:r.ownerKey||reviewOwnerKey(u,true),authorName:accountName(u),testName:r.testName||"",score:r.score,total:r.total,scoreLabel:r.scoreLabel,feedback:r.feedback,date:r.date};
-        await api.request("PUT","publicReviews/"+encodeURIComponent(r.id),payload);
-        r.ownerKey=payload.ownerKey;r.pendingPublic=false;r.publicPosted=true;r.editPending=false;remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==String(r.id));remoteReviewRows.push(payload);save();
-      }catch(_){break}
-    }
+    const pending=getReviews(u).filter(r=>r&&r.deleted!==true&&r.pendingPublic===true&&reviewValues(r));
+    if(!pending.length)return;
+    const prior=pending.map(r=>({r,publicPosted:r.publicPosted,editPending:r.editPending,pendingPublic:r.pendingPublic}));
+    pending.forEach(r=>{r.publicPosted=true;r.pendingPublic=false;r.editPending=false});
+    save();
+    const ok=await api.push().catch(()=>false);
+    if(!ok){prior.forEach(x=>{x.r.publicPosted=x.publicPosted;x.r.editPending=x.editPending;x.r.pendingPublic=true});save();return;}
+    pending.forEach(r=>{r.publicPosted=true;r.pendingPublic=false;r.editPending=false});save();
   }
   async function loadPublicReviews(){
     if(reviewLoad)return reviewLoad;
@@ -3737,6 +3823,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
         if(api&&api.isEnabled()){
           await Promise.allSettled([api.pull(),fetchGlobalReviews()]);
           await retryPendingReviews();
+          await retryPendingDeletes();
           if(isAccount()&&api.syncSelf)await api.syncSelf().catch(()=>{});
         }
       }finally{
@@ -3750,40 +3837,42 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   reviewForm.addEventListener("submit",async e=>{
     e.preventDefault();if(reviewPostBusy)return;
     const u=me(),testName=$("scoreReviewTestName").value.trim(),score=parseTestScore($("scoreReviewScore").value),feedback=$("scoreReviewFeedback").value.trim();
-    if(!isAccount()||!u){$("reviewFormError").textContent="Sign in with an account before posting a review.";return}
-    if(!testName||testName.length>90){$("reviewFormError").textContent="Enter the name of the test (up to 90 characters).";return}
-    if(!score.ok){$("reviewFormError").textContent=score.message;return}
-    if(!score.qualifies){$("reviewFormError").textContent=`Your score is ${fmtPct(score.percent)}. You need 80% or higher to post a review.`;return}
-    if(feedback.length<10){$("reviewFormError").textContent="Please write at least 10 characters about how the website helped you.";return}
-    reviewPostBusy=true;const button=$("postReviewButton"),isEdit=!!editingReviewId;button.disabled=true;button.textContent=isEdit?"Saving…":"Posting…";reviewForm.classList.add("review-posting");
+    if(!isAccount()||!u){$("reviewFormError").textContent="Sign in with an account before posting a review.";return;}
+    if(!testName||testName.length>90){$("reviewFormError").textContent="Enter the name of the test (up to 90 characters).";return;}
+    if(!score.ok){$("reviewFormError").textContent=score.message;return;}
+    if(!score.qualifies){$("reviewFormError").textContent=`Your score is ${fmtPct(score.percent)}. You need 80% or higher to post a review.`;return;}
+    if(feedback.length<10){$("reviewFormError").textContent="Please write at least 10 characters about how the website helped you.";return;}
+    reviewPostBusy=true;const button=$("postReviewButton"),isEdit=!!editingReviewId;button.disabled=true;button.textContent=isEdit?"Saving…":"Publishing…";reviewForm.classList.add("review-posting");
     const id=isEdit?editingReviewId:("public-review-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9));
     const before=isEdit?findOwnReview(id):null;
-    const record=before?before:{id,version:3,type:"site-score-review-v3",ownerKey:reviewOwnerKey(u,true),date:Date.now(),pendingPublic:false,publicPosted:false};
+    const wasPublished=!!(before&&(before.publicPosted===true||remoteReviewRows.some(x=>rowId(x)===id)));
+    const record=before?before:{id,version:3,type:"site-score-review-v3",ownerKey:reviewOwnerKey(u,true),date:Date.now()};
     const prior=before?{...before}:null;
-    record.testName=testName.slice(0,90);record.score=score.earned;record.total=score.total;record.percent=score.percent;record.scoreLabel=score.label;record.feedback=feedback.slice(0,600);record.date=Date.now();record.ownerKey=record.ownerKey||reviewOwnerKey(u,true);record.type="site-score-review-v3";record.version=3;record.editPending=isEdit;
+    record.testName=testName.slice(0,90);record.score=score.earned;record.total=score.total;record.percent=score.percent;record.scoreLabel=score.label;record.feedback=feedback.slice(0,600);record.date=Date.now();record.ownerKey=record.ownerKey||reviewOwnerKey(u,true);record.type="site-score-review-v3";record.version=3;
+    record.publicPosted=true;record.pendingPublic=false;record.editPending=false;record.deleted=false;record.deletePending=false;
     try{
       u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
-      if(!isEdit)u.scoreReviews.push(record);
-      else if(!u.scoreReviews.some(r=>rowId(r)===id))u.scoreReviews.push(record);
+      const at=u.scoreReviews.findIndex(r=>rowId(r)===id);
+      if(at<0)u.scoreReviews.push(record);else u.scoreReviews[at]=record;
       save();
       const api=window.reviewCloudApi;
-      if(api&&api.isEnabled()){
-        const payload={id,type:record.type,version:3,ownerKey:record.ownerKey,authorName:accountName(u),testName:record.testName,score:record.score,total:record.total,scoreLabel:record.scoreLabel,feedback:record.feedback,date:record.date};
-        try{
-          await api.request("PUT","publicReviews/"+encodeURIComponent(id),payload);
-          record.publicPosted=true;record.pendingPublic=false;record.editPending=false;
-          remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);remoteReviewRows.push(payload);save();
-        }catch(err){
-          record.pendingPublic=true;record.editPending=isEdit;record.publicPosted=!!(prior?.publicPosted);save();
-        }
-      }else{record.pendingPublic=true;record.editPending=isEdit;save()}
-      editingReviewId=null;reviewDialog.close();drawScoreReviews();
-      if(record.publicPosted){if(window.xtoast)xtoast(isEdit?"Your public review was updated.":"🎉 Your review is posted publicly for everyone to see!");}
-      else if(window.xtoast)xtoast(isEdit?"Your edits are saved and waiting to sync publicly.":"Saved on this device. It is not public yet; the site will retry when it can connect.");
+      if(!api||!api.isEnabled()||typeof api.push!=="function")throw new Error("The shared account sync is unavailable.");
+      if(!u.hash)throw new Error("Your account is not ready for cloud sync. Sign out and back in, then try again.");
+      const pushed=await api.push();
+      if(!pushed)throw new Error("The shared account database did not confirm the update. Check your connection and try again.");
+      remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);
+      editingReviewId=null;reviewDialog.close();reviewHasLoaded=true;drawScoreReviews();
+      if(window.xtoast)xtoast(isEdit?"Your review was updated and published for everyone.":"Your review is published for everyone to see!");
     }catch(err){
-      if(!isEdit)u.scoreReviews=(u.scoreReviews||[]).filter(r=>r.id!==id);
-      else if(prior){const ix=u.scoreReviews.findIndex(r=>rowId(r)===id);if(ix>=0)u.scoreReviews[ix]=prior}
-      save();$("reviewFormError").textContent="The review could not be saved. Please try again.";
+      const current=u.scoreReviews.find(r=>rowId(r)===id);
+      if(current){
+        if(isEdit&&prior){Object.assign(current,prior);current.pendingPublic=true;current.editPending=wasPublished;current.publicPosted=wasPublished;}
+        else{current.publicPosted=false;current.pendingPublic=true;current.editPending=false;}
+      }
+      save();
+      const cloudDetail=window.reviewCloudApi&&window.reviewCloudApi.lastError?window.reviewCloudApi.lastError():"";
+      $("reviewFormError").textContent=(cloudDetail||err&&err.message||"The review could not be published.")+" Your changes are saved here and will retry when the account sync is available.";
+      drawScoreReviews();
     }finally{
       reviewPostBusy=false;button.disabled=false;button.textContent=editingReviewId?"Save changes":"✨ Post public review";reviewForm.classList.remove("review-posting");
     }
@@ -3859,5 +3948,73 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
 #scoreReviewTestName{display:block;width:100%;margin:8px 0 14px}.review-test-name{font-size:16px;margin:8px 0 2px;color:var(--heading);overflow-wrap:anywhere}.review-entry-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}.review-entry-actions[hidden]{display:none!important}.review-entry-actions button{margin:0;min-height:34px;padding:5px 11px;font-size:12px}.review-entry-actions .review-delete{color:#b42318;border-color:color-mix(in srgb,#b42318 30%,var(--border))}.review-sync-note{display:block;margin-top:8px;font-size:12px}
 @media(max-width:560px){.review-entry-actions{justify-content:flex-start}.review-entry-actions button{flex:1}}
 </style>
+
+<style id="mobile-support-v4">
+/* Phone-first layout refinements */
+html{max-width:100%;overflow-x:hidden;scroll-padding-top:12px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+button,a,input,select,textarea,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{min-height:44px}
+img,iframe,video,canvas,svg{max-width:100%}
+#main,main{min-width:0;width:100%}
+@media(max-width:820px){
+  .topbar{position:sticky;top:0;z-index:38;padding-top:max(7px,env(safe-area-inset-top));}
+  .topnav{max-width:100%;min-width:0;gap:3px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .topnav .text-link{min-height:44px;flex:0 0 auto}
+  main{padding:15px 12px calc(100px + env(safe-area-inset-bottom))!important}
+  .panel{min-width:0;margin-bottom:14px;overflow-wrap:anywhere}
+  .tile-grid,.kpis,.pgrid{min-width:0}
+  .frow{align-items:stretch;gap:7px}
+  .frow .grow{display:none}
+  .frow button{flex:1 1 42%;min-width:0;white-space:normal}
+  #xdr{top:auto;bottom:0;left:0;right:0;width:100%;height:min(84dvh,760px);max-height:calc(100dvh - env(safe-area-inset-top) - 10px);border-radius:20px 20px 0 0;transform:translateY(105%);box-shadow:0 -12px 40px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom)}
+  #xdr[data-open="1"]{transform:translateY(0)}
+  .xdh{position:sticky;top:0;z-index:2;background:var(--panel);padding:12px 15px;border-radius:20px 20px 0 0}
+  #xdb{min-height:0;overscroll-behavior:contain;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+  #xsc{z-index:63}#xdr{z-index:65}
+  #scoreReviewDialog,#siteFeedbackDialog,#reviewDeleteDialog{position:fixed;inset:auto;margin:auto;width:calc(100vw - 18px);max-width:560px;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px);overflow:hidden;border-radius:18px}
+  #scoreReviewDialog[open],#siteFeedbackDialog[open],#reviewDeleteDialog[open]{display:flex;flex-direction:column}
+  #scoreReviewDialog .review-modal-head,#siteFeedbackDialog .feedback-modal-head{flex:none;padding:12px 14px}
+  #scoreReviewDialog .review-modal-body,#siteFeedbackDialog .feedback-modal-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px}
+  #scoreReviewDialog .review-modal-actions,#siteFeedbackDialog .feedback-modal-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  #scoreReviewDialog .review-modal-actions button,#siteFeedbackDialog .feedback-modal-foot button{width:100%;min-height:48px}
+  #siteFeedbackDialog .feedback-modal-foot{display:flex;flex-wrap:wrap}
+  .feedback-modal-body iframe{height:min(62dvh,560px)!important;min-height:300px!important}
+  .review-public-list-head{align-items:flex-start!important}
+  .review-public-list-head>div{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .review-public-list-head button{min-height:44px}
+  .review-entry{padding:13px 13px 14px;margin:10px 0}
+  .review-entry-head{gap:6px}
+  .review-entry-head strong{min-width:0;overflow-wrap:anywhere}
+  .review-score-pill{max-width:100%;white-space:normal}
+  .review-date{margin-left:0!important;width:auto!important}
+  .review-entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;justify-content:stretch}
+  .review-entry-actions button{width:100%;min-height:46px;font-size:14px;padding:8px 10px}
+  .review-modal-body input,.review-modal-body textarea{font-size:16px!important}
+  .review-delete-inner{padding:20px 16px}
+  #xtb{max-width:calc(100vw - 12px);z-index:75}
+  #xdlg{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);overflow:auto}
+  #padTools{max-height:42dvh;overflow:auto}
+}
+@media(max-width:420px){
+  main{padding-left:9px!important;padding-right:9px!important}
+  .panel{padding:14px 11px!important}
+  .brand{max-width:55vw}
+  .review-public-hero{padding:14px!important}
+  .review-public-list-head>div{align-items:stretch;flex-direction:column}
+  .review-entry-actions{grid-template-columns:1fr}
+  #scoreReviewDialog,#siteFeedbackDialog,#reviewDeleteDialog{width:calc(100vw - 12px);max-height:calc(100dvh - 12px)}
+}
+@media(prefers-reduced-motion:reduce){#xdr,#xsc{transition:none!important}}
+</style>
+
+
+<style id="review-delete-modal-style">
+#reviewDeleteDialog{width:min(420px,92vw);padding:0;border:1px solid var(--border);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+#reviewDeleteDialog::backdrop{background:rgba(0,0,0,.52);backdrop-filter:blur(3px)}
+.review-delete-inner{padding:22px;text-align:center}.review-delete-icon{font-size:34px;animation:reviewScorePop .45s ease both}.review-delete-inner h3{margin:6px 0}.review-delete-inner .review-modal-actions{justify-content:center}.review-delete-inner button{min-height:44px}
+@media(max-width:560px){.review-delete-inner .review-modal-actions{display:grid;grid-template-columns:1fr 1fr}.review-delete-inner button{width:100%}}
+</style>
+
 </body>
 </html>
