@@ -864,7 +864,7 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
   <button class="text-link signedin noguest" data-go="board">🏆 Leaderboard</button>
   <button class="text-link signedin" id="shopLink" data-go="shop">🪙 Shop</button>
   <button class="text-link signedin" data-go="progress">📈 My Progress</button>
-  <button class="text-link" data-go="reviews">⭐ Test Reviews</button>
+  <button class="text-link" data-go="reviews">⭐ Reviews</button>
   <button class="text-link signedin noguest" id="myProfile">👤 My Profile</button>
   <button class="text-link hidden" id="adminLink" data-go="admin">🛠 Admin</button>
   <button class="text-link" data-go="credits">ℹ️ Credits</button>
@@ -1396,15 +1396,29 @@ const PLATES=[
 {id:"gold",n:"Gold Bar",p:180,bg:"linear-gradient(90deg,#3a2600,#b07a00 40%,#ffd43b 60%,#b07a00)"},
 {id:"aurora",n:"Aurora",p:200,bg:"linear-gradient(90deg,#0f766e,#2563eb,#7c3aed,#0f766e)",a:"8s"},
 {id:"galaxy",n:"Galaxy",p:240,bg:"radial-gradient(circle at 20% 30%,rgba(255,255,255,.6) 0 1px,transparent 2px),radial-gradient(circle at 70% 65%,rgba(255,255,255,.6) 0 1px,transparent 2px),linear-gradient(90deg,#07051a,#4c1d95,#be185d,#07051a)",a:"10s"},
-{id:"rainbow",n:"Rainbow",p:300,bg:"linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#22c55e,#3b82f6,#8b5cf6,#ef4444)",a:"6s"}];
+{id:"rainbow",n:"Rainbow",p:300,bg:"linear-gradient(90deg,#ef4444,#f59e0b,#facc15,#22c55e,#3b82f6,#8b5cf6,#ef4444)",a:"6s"},
+{id:"carbon",n:"Carbon Fiber",p:100,bg:"repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 4px,transparent 4px 8px),linear-gradient(90deg,#111827,#374151,#111827)"},
+{id:"sunrise",n:"Sunrise Horizon",p:130,bg:"linear-gradient(90deg,#7c2d12,#ea580c,#fbbf24,#fb7185)"},
+{id:"starlight",n:"Starlight",p:190,bg:"radial-gradient(circle at 15% 35%,#fff 0 1px,transparent 2px),radial-gradient(circle at 75% 60%,#c4b5fd 0 1px,transparent 2px),linear-gradient(90deg,#090b24,#312e81,#6d28d9)"},
+{id:"sapphire",n:"Sapphire Glass",p:160,bg:"linear-gradient(110deg,#082f49,#0369a1 48%,#67e8f9)"},
+{id:"tropical",n:"Tropical",p:155,bg:"linear-gradient(90deg,#065f46,#0d9488,#84cc16,#facc15)"},
+{id:"hologram",n:"Hologram",p:240,bg:"linear-gradient(110deg,#0ea5e9,#8b5cf6,#ec4899,#fbbf24,#0ea5e9)",a:"7s"}];
 const plateCls=u=>{const o=(u&&u.own)||{};return u&&u.plate&&o["p_"+u.plate]&&PLATES.some(x=>x.id===u.plate)?" plate plate-"+u.plate:""};
 (()=>{const st=document.createElement("style");st.textContent=PLATES.map(x=>`.plate-${x.id}{background:${x.bg}!important;${x.a?`background-size:300% 100%!important;animation:plateS ${x.a} linear infinite;`:""}}`).join("\n")+"\n@keyframes plateS{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.plate{animation:none!important}}.plate{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.65);border:0!important}.plate small,.plate .muted{color:rgba(255,255,255,.88)!important}.frow.plate{padding:10px 14px;border-radius:14px;margin:7px 0}h2.plate{display:inline-block;padding:6px 18px;border-radius:12px;margin:8px 0 4px}";document.head.appendChild(st)})();
 const NFX=[
 {id:"gold",n:"Gold",p:35,s:"color:#F2C14E"},{id:"crimson",n:"Crimson",p:35,s:"color:#EF4444"},{id:"sky",n:"Sky Blue",p:35,s:"color:#38BDF8"},{id:"mint",n:"Mint",p:35,s:"color:#34D399"},{id:"violet",n:"Violet",p:35,s:"color:#A78BFA"},{id:"pink",n:"Hot Pink",p:35,s:"color:#F472B6"},
 {id:"neon",n:"Neon Glow",p:80,s:"color:#fff;text-shadow:0 0 4px #22D3EE,0 0 10px #22D3EE,0 0 18px #22D3EE"},{id:"neonpink",n:"Neon Pink",p:80,s:"color:#fff;text-shadow:0 0 4px #F472B6,0 0 10px #F472B6,0 0 18px #EC4899"},
 {id:"sunset",n:"Sunset",p:90,g:"linear-gradient(90deg,#F97316,#EC4899)"},{id:"ice",n:"Ice",p:90,g:"linear-gradient(90deg,#67E8F9,#3B82F6)"},{id:"fire",n:"Fire",p:110,g:"linear-gradient(90deg,#FACC15,#F97316,#EF4444)"},{id:"forest",n:"Forest",p:90,g:"linear-gradient(90deg,#4ADE80,#15803D)"},
-{id:"rainbow",n:"Rainbow",p:160,g:"linear-gradient(90deg,#EF4444,#F59E0B,#FACC15,#22C55E,#3B82F6,#8B5CF6,#EF4444)",a:"4s"},{id:"galaxy",n:"Galaxy",p:180,g:"linear-gradient(90deg,#7C3AED,#2563EB,#EC4899,#7C3AED)",a:"5s"},{id:"goldshine",n:"Gold Shine",p:220,g:"linear-gradient(90deg,#B45309,#FDE68A,#F2C14E,#B45309)",a:"2.5s"},{id:"money",n:"Money",p:260,g:"linear-gradient(90deg,#16A34A,#86EFAC,#FACC15,#16A34A)",a:"3s"}];
-const BADGES=[{id:"fire",e:"🔥",n:"On Fire",p:30},{id:"star",e:"⭐",n:"Star",p:30},{id:"book",e:"📚",n:"Bookworm",p:40},{id:"owl",e:"🦉",n:"Wise Owl",p:45},{id:"clover",e:"🍀",n:"Lucky",p:50},{id:"rocket",e:"🚀",n:"Rocket",p:55},{id:"brain",e:"🧠",n:"Big Brain",p:70},{id:"dragon",e:"🐉",n:"Dragon",p:90},{id:"gem",e:"💎",n:"Diamond",p:130},{id:"crown",e:"👑",n:"Royalty",p:200}];
+{id:"rainbow",n:"Rainbow",p:160,g:"linear-gradient(90deg,#EF4444,#F59E0B,#FACC15,#22C55E,#3B82F6,#8B5CF6,#EF4444)",a:"4s"},{id:"galaxy",n:"Galaxy",p:180,g:"linear-gradient(90deg,#7C3AED,#2563EB,#EC4899,#7C3AED)",a:"5s"},{id:"goldshine",n:"Gold Shine",p:220,g:"linear-gradient(90deg,#B45309,#FDE68A,#F2C14E,#B45309)",a:"2.5s"},{id:"money",n:"Money",p:260,g:"linear-gradient(90deg,#16A34A,#86EFAC,#FACC15,#16A34A)",a:"3s"},
+{id:"silver",n:"Silver Frost",p:95,s:"color:#E2E8F0;text-shadow:0 1px 5px #94A3B8"},
+{id:"bronze",n:"Bronze",p:75,s:"color:#CD7F32;text-shadow:0 1px 3px #7C2D12"},
+{id:"ocean",n:"Ocean Shift",p:120,g:"linear-gradient(90deg,#22D3EE,#2563EB,#0F766E)"},
+{id:"aurora",n:"Aurora Flow",p:210,g:"linear-gradient(90deg,#34D399,#22D3EE,#A78BFA,#34D399)",a:"5s"},
+{id:"electric",n:"Electric Bolt",p:135,s:"color:#FDE047;text-shadow:0 0 5px #FACC15,0 0 13px #EAB308"},
+{id:"candystripe",n:"Candy Stripe",p:145,g:"linear-gradient(90deg,#F472B6,#FDE68A,#60A5FA,#F472B6)"}];
+const BADGES=[{id:"fire",e:"🔥",n:"On Fire",p:30},{id:"star",e:"⭐",n:"Star",p:30},{id:"book",e:"📚",n:"Bookworm",p:40},{id:"owl",e:"🦉",n:"Wise Owl",p:45},{id:"clover",e:"🍀",n:"Lucky",p:50},{id:"rocket",e:"🚀",n:"Rocket",p:55},{id:"brain",e:"🧠",n:"Big Brain",p:70},{id:"dragon",e:"🐉",n:"Dragon",p:90},{id:"gem",e:"💎",n:"Diamond",p:130},{id:"crown",e:"👑",n:"Royalty",p:200},
+{id:"medal",e:"🏅",n:"Honor Roll",p:65},{id:"comet",e:"☄️",n:"Comet",p:75},{id:"panda",e:"🐼",n:"Panda Pal",p:55},
+{id:"trophy",e:"🏆",n:"Champion",p:115},{id:"lightning",e:"⚡",n:"Lightning Mind",p:95},{id:"planet",e:"🪐",n:"Space Explorer",p:125}];
 (()=>{const st=document.createElement("style");st.textContent=NFX.map(x=>x.g?`.nfx-${x.id}{background:${x.g};background-size:${x.a?"300% 100%":"100% 100%"};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:700${x.a?`;animation:nfxs ${x.a} linear infinite`:""}}`:`.nfx-${x.id}{${x.s};font-weight:700}`).join("\n")+"\n@keyframes nfxs{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.nfx{animation:none!important}}.nbadge{margin-right:4px;font-style:normal}";document.head.appendChild(st)})();
 function nameTag(u){
   const e=el("span","",nameOf(u));if(u.email===TEACHER_EMAIL)e.append(" (Teacher)");
@@ -2607,7 +2621,7 @@ const CLOUD_URL="https://mrgannonhelper-default-rtdb.firebaseio.com";
 CLOUD_ON=!/YOUR-PROJECT/.test(CLOUD_URL);
 const enc=k=>String(k).replace(/[.#$\[\]\/]/g,c=>"_"+c.charCodeAt(0)+"_");
 let lastCloudError="";
-const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka});if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}const e=new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
+const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka,cache:"no-store"});if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}const e=new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
 const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
 const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
 const usnap=u=>{const{upd,page,viewing,blk,...r}=u;return JSON.stringify(r)};
@@ -3023,7 +3037,7 @@ window.padAPI={wipe};
 /* =====================  NAV, TITLES, WIRING  ===================== */
 const nav=document.querySelector(".topnav"),sb=document.createElement("button");
 sb.className="text-link signedin";sb.textContent="⚙️ Settings";sb.onclick=()=>show("settings");nav.insertBefore(sb,$("logout"));
-const TITLES={home:"Course",mockingbird:"To Kill a Mockingbird Study Hub",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",reviews:"Test Reviews",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
+const TITLES={home:"Course",mockingbird:"To Kill a Mockingbird Study Hub",round:"Practice",board:"Leaderboard",shop:"Shop",progress:"My Progress",reviews:"Reviews",profile:"Profile",settings:"Settings",cards:"Flashcards",notes:"Study Notes",credits:"Credits",xreader:"Reader",xdash:"Stats",xduel:"Duels",xpeople:"People",xterms:"Rules",admin:"Admin",login:"Sign In",preview:"Preview"};
 const _s3=show;
 show=function(p){_s3(p);const a=me()?me().page:"login";if(me()&&a==="settings")drawSettings();document.title=(TITLES[a]?TITLES[a]+" · ":"")+"Mr. Gannon Test Helper"};
 applySettings();
@@ -3299,6 +3313,14 @@ const SHOP=[
 {id:"autumn",e:"🍂",n:"Autumn Cabin",p:85,d:"Cozy dark browns with glowing orange.",dark:1,c:{page:"#1F1510",header:"#2D1D14",panel:"#2A1B13",tile:"#3A261A",border:"#6B4430",text:"#FBEBDD",muted:"#CBA68C",heading:"#F59E42",button:"#B45309",hover:"#D26A12",option:"#33211A",correct:"#2A5C3D",incorrect:"#6B4D14",head:"'Merriweather',Georgia,serif",font:"'Source Sans 3',sans-serif"}},
 {id:"cyber",e:"🤖",n:"Cyberpunk",p:160,d:"Dark city with hot pink and yellow neon.",dark:1,c:{page:"#0B0B14",header:"#12121F",panel:"#14142A",tile:"#1D1D3A",border:"#3D3D7A",text:"#E8F0FF",muted:"#9FA8D6",heading:"#F9F002",button:"#FF2A6D",hover:"#FF5C8D",option:"#181834",correct:"#0F5D4B",incorrect:"#6A5014",head:"'Orbitron',monospace",font:"'Exo 2',sans-serif"},x:"body[data-theme=cyber] h1,body[data-theme=cyber] h2,body[data-theme=cyber] h3{letter-spacing:.5px}"},
 {id:"goldrush",e:"🏆",n:"Gold Rush",p:230,d:"Black and shiny gold. For top earners only.",dark:1,btn:"#1A1200",c:{page:"#0F0D08",header:"#1A160B",panel:"#1C1709",tile:"#2A2210",border:"#6B5A22",text:"#FFF4CF",muted:"#CDB878",heading:"#FFD43B",button:"#C99A2E",hover:"#E0B24A",option:"#211B0B",correct:"#1E5F47",incorrect:"#6B5416",head:"'Playfair Display',Georgia,serif",font:"'Poppins',sans-serif"},x:"body[data-theme=goldrush]{background:radial-gradient(900px 500px at 80% 0,rgba(255,212,59,.14),transparent 60%),var(--page)}"}
+,{id:"deepsea",e:"🌊",n:"Deep Sea",p:180,d:"A midnight ocean with cool blue highlights.",dark:1,c:{page:"#061725",header:"#0A2638",panel:"#0D3045",tile:"#15415A",border:"#28627A",text:"#E5F7FF",muted:"#9BC8D8",heading:"#67E8F9",button:"#0E91B5",hover:"#17A7C9",option:"#10364B",correct:"#185B48",incorrect:"#66511D",head:"'Comfortaa',sans-serif",font:"'Nunito',sans-serif"}},
+{id:"cherryblossom",e:"🌸",n:"Cherry Blossom",p:125,d:"Soft petals, rosy accents, and a peaceful feel.",c:{page:"#FFF1F5",header:"#FCE1EA",panel:"#FFFAFC",tile:"#FBE8EF",border:"#F1C2D1",text:"#4A2936",muted:"#8A6170",heading:"#B83265",button:"#D34F82",hover:"#B83265",option:"#FFF7FA",correct:"#D8F0DC",incorrect:"#FBE8B5",head:"'Playfair Display',serif",font:"'Quicksand',sans-serif"}},
+{id:"desert",e:"🏜️",n:"Desert Dusk",p:110,d:"Warm sandstone, sunset orange, and earthy tones.",c:{page:"#F7EBDD",header:"#EAD3B7",panel:"#FFF9F0",tile:"#F0DDC5",border:"#D7B994",text:"#3E3025",muted:"#806A55",heading:"#9A4F26",button:"#B96832",hover:"#965027",option:"#FFF8EF",correct:"#D3E8C9",incorrect:"#F6DCA8",head:"'Merriweather',serif",font:"'Source Sans 3',sans-serif"}},
+{id:"aurora",e:"✨",n:"Aurora Lights",p:220,d:"Northern-light greens and blues over a dark sky.",dark:1,c:{page:"#07151C",header:"#0C252B",panel:"#102F34",tile:"#174047",border:"#2D6A68",text:"#E4FFF7",muted:"#9BCFC1",heading:"#7EF5C8",button:"#168C78",hover:"#21AA91",option:"#12373B",correct:"#1C654D",incorrect:"#68541E",head:"'Lora',serif",font:"'Nunito',sans-serif"},x:"body[data-theme=aurora]{background:radial-gradient(900px 500px at 20% 0,rgba(52,211,153,.22),transparent 60%),radial-gradient(700px 500px at 90% 35%,rgba(59,130,246,.18),transparent 60%),var(--page)}"},
+{id:"slate",e:"🪨",n:"Slate Minimal",p:95,d:"A clean graphite look with quiet silver accents.",dark:1,c:{page:"#171B22",header:"#202631",panel:"#252D39",tile:"#303A49",border:"#465366",text:"#F0F4F8",muted:"#ADB8C6",heading:"#DCE6F1",button:"#647B96",hover:"#7E94AE",option:"#293342",correct:"#235A46",incorrect:"#68551F",head:"'Inter',sans-serif",font:"'Inter',sans-serif"}},
+{id:"citrus",e:"🍋",n:"Citrus Pop",p:130,d:"Bright lemon and lime colors for an energetic workspace.",c:{page:"#F8F8E6",header:"#ECEFC6",panel:"#FFFFF5",tile:"#F0F2D7",border:"#D5DCA2",text:"#303A22",muted:"#69734A",heading:"#55751E",button:"#7E9F25",hover:"#617D1D",option:"#FCFDEB",correct:"#D1EAC8",incorrect:"#F7E6A9",head:"'Nunito',sans-serif",font:"'Nunito',sans-serif"}},
+{id:"icecream",e:"🍦",n:"Ice Cream",p:145,d:"Pastel vanilla, strawberry, and blueberry shades.",c:{page:"#F4F0FF",header:"#E7E0F8",panel:"#FFFCFF",tile:"#FCEAF2",border:"#DDCBEA",text:"#3E3550",muted:"#796B8C",heading:"#7655A8",button:"#9B6CC7",hover:"#8053AA",option:"#FFF9FD",correct:"#D1EEDB",incorrect:"#F8E5B5",head:"'Quicksand',sans-serif",font:"'Quicksand',sans-serif"}},
+{id:"ember",e:"🔥",n:"Ember Glow",p:190,d:"Charcoal panels with warm ember-orange highlights.",dark:1,c:{page:"#17100E",header:"#251714",panel:"#2C1B16",tile:"#3B241C",border:"#70402B",text:"#FFF0E7",muted:"#D1A28C",heading:"#FFB06A",button:"#D45B27",hover:"#F0783E",option:"#352018",correct:"#24583C",incorrect:"#71501A",head:"'Bangers',cursive",font:"'Poppins',sans-serif"},x:"body[data-theme=ember] h1,body[data-theme=ember] h2,body[data-theme=ember] h3{font-weight:400;letter-spacing:.7px}"}
 ];
 SHOP.forEach(t=>t.p=Math.round(t.p*1.5/5)*5);
 const IDS=new Set(SHOP.map(t=>t.id)),by=id=>SHOP.find(t=>t.id===id);
@@ -3367,6 +3389,12 @@ const FR=[
 {id:"galaxyring",n:"Galaxy",p:200,t:"Animated",k:["#7C3AED","#2563EB","#EC4899","#7C3AED"],g:1,d:"4s"},
 {id:"goldshine",n:"Gold Shine",p:220,t:"Animated",k:["#B45309","#F2C14E","#FEF3C7","#F2C14E"],g:1,d:"2.2s"},
 {id:"diamond",n:"Diamond",p:300,t:"Animated",k:["#FFFFFF","#67E8F9","#C4B5FD","#67E8F9"],g:1,d:"2.6s"}
+,{id:"platinum",n:"Platinum",p:95,t:"Fancy",s:`${gap},0 0 0 3px #E5E7EB,0 0 0 6px #64748B`},
+{id:"sunriseframe",n:"Sunrise Edge",p:85,t:"Glow",s:`${gap},0 0 0 5px #FB923C,0 0 18px 7px #FBBF24aa`},
+{id:"neongold",n:"Neon Gold",p:125,t:"Glow",s:glow("#FACC15",20)},
+{id:"starlight",n:"Starlight",p:175,t:"Animated",k:["#64748B","#E0F2FE","#A78BFA","#64748B"],g:1,d:"3.2s"},
+{id:"oceanwave",n:"Ocean Wave",p:150,t:"Animated",k:["#0E7490","#67E8F9","#3B82F6","#0E7490"],g:1,d:"2.8s"},
+{id:"prism",n:"Prism",p:210,t:"Animated",k:["#F472B6","#A78BFA","#60A5FA","#34D399","#F472B6"],g:1,d:"3.6s"}
 ];
 FR.forEach(f=>f.p=Math.round(f.p*1.5/5)*5);
 const FRIDS=new Set(FR.map(f=>f.id)),fby=id=>FR.find(f=>f.id===id);
@@ -3455,7 +3483,7 @@ function drawShop(){const box=$("shop"),u=me();if(!u)return;const b=bal(u),cur=u
   box.innerHTML=`<p class="eyebrow">Shop</p><h2>🛍 Coin Shop</h2>
   <div class="shophead"><div class="tokbal">🪙 <b>${b}</b> coins <span class="muted">· ${u.tk||0} earned in total</span></div>
   <p class="muted">Earn <b>1 to 5 🪙</b> when you finish a round with <b>75% or higher</b>. In duels, answer at least 75% right to earn <b>10 🪙</b> for a win or <b>3 🪙</b> for a loss.</p></div>
-  <div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`}
+  <p class="shop-catalog-note">New drops added: fresh themes, profile frames, name effects, badges, and name plates.</p><div class="stabs" role="tablist">${TABS.map(t=>`<button class="${shopTab===t[0]?"on":""}" role="tab" aria-selected="${shopTab===t[0]}" data-stab="${t[0]}"><span class="se">${t[1]}</span><span>${t[2]}</span><small>${t[3]}/${t[4]} owned</small></button>`).join("")}</div>${body}`}
 function endPv(){pv=null;const p=$("shopPv");if(p)p.remove()}
 function setTheme(id){const u=me();db.theme=id;u.theme=id;save();endPv();applyTheme()}
 $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const u=me();if(!u)return;
@@ -3503,7 +3531,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   const isAccount=()=>!!(db.current&&db.current!==GUEST&&db.users&&db.users[db.current]);
   const accountName=u=>{try{return nameOf(u)||"Student"}catch(_){return "Student"}};
   const cloud=()=>window.reviewCloudApi&&window.reviewCloudApi.isEnabled();
-  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewHasLoaded=false,editingReviewId=null;
+  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewHasLoaded=false,editingReviewId=null,reviewFetchError="",reviewLoading=false,reviewFetchSeq=0,reviewLoadSeq=0;
 
   /* Accept a fraction such as 8/10 or a percentage such as 80 or 80%. */
   function parseTestScore(raw){
@@ -3546,7 +3574,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   reviewDialog.id="scoreReviewDialog";
   reviewDialog.setAttribute("aria-labelledby","scoreReviewTitle");
   reviewDialog.innerHTML=`
-    <div class="review-modal-head"><div><p class="eyebrow" style="margin:0">Class review</p><h2 id="scoreReviewTitle">⭐ Share how the site helped you</h2></div><button type="button" class="gray" data-review-close aria-label="Close">✕</button></div>
+    <div class="review-modal-head"><div><p class="eyebrow" style="margin:0">Public review</p><h2 id="scoreReviewTitle">⭐ Share how the site helped you</h2></div><button type="button" class="gray" data-review-close aria-label="Close">✕</button></div>
     <form id="scoreReviewForm" class="review-modal-body">
       <p class="muted" style="margin-top:0">Tell everyone which test you took and how the website helped you prepare.</p>
       <label for="scoreReviewTestName"><b>Name of the test</b></label>
@@ -3661,7 +3689,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     box.innerHTML=`
       <div class="review-public-hero">
         <p class="eyebrow">Student experiences · Public</p>
-        <h2>⭐ Test Reviews</h2>
+        <h2>⭐ Reviews</h2>
         <p class="muted review-hero-copy" style="margin:0">Read how students used Mr. Gannon Test Helper to prepare for their tests, which tools helped them most, and what they found useful. Scores are included as context; the reviews are about how the website helped. Every review here is public.</p>
         <div data-review-cta></div>
       </div>
@@ -3669,7 +3697,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
       <div class="review-public-stats" data-review-stats hidden></div>
       <div class="review-public-list-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0">
         <h3 style="margin:0">Student reviews</h3>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" data-review-count>0 shared experiences</span><button type="button" class="gray chip2" data-refresh-reviews>↻ Refresh</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" data-review-count>0 shared experiences</span><button type="button" class="gray chip2 review-refresh-button" data-refresh-reviews aria-label="Refresh public reviews"><span class="review-refresh-icon" aria-hidden="true">↻</span> <span data-refresh-label>Refresh</span></button></div>
       </div>
       <div data-review-cards></div>`;
     box.dataset.reviewLayout="v3";
@@ -3815,13 +3843,21 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     const cards=box.querySelector("[data-review-cards]"),alive=new Set();
     if(!all.length){
       for(const [id,node] of reviewCardCache){node.remove();reviewCardCache.delete(id)}
-      let empty=cards.querySelector(".review-empty,.review-loading");
+      let empty=cards.querySelector(".review-empty,.review-loading,.review-error");
       if(!empty){empty=document.createElement("div");cards.appendChild(empty)}
-      if(reviewHasLoaded){empty.className="review-empty";empty.innerHTML=`<span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how Mr. Gannon Test Helper helped you prepare for a test.</p>`}
-      else{empty.className="review-loading";empty.setAttribute("role","status");empty.innerHTML=`<span class="review-spinner" aria-hidden="true"></span><b>Loading public reviews…</b>`}
+      if(reviewLoading&&!reviewHasLoaded){
+        empty.className="review-loading";empty.setAttribute("role","status");
+        empty.innerHTML=`<span class="review-spinner" aria-hidden="true"></span><b>Loading public reviews…</b>`;
+      }else if(reviewFetchError){
+        empty.className="review-error review-empty";empty.setAttribute("role","alert");
+        empty.innerHTML=`<span class="emoji">⚠️</span><b>Couldn't load public reviews</b><p class="muted" style="margin:4px 0 12px">${safe(reviewFetchError)}. Check your connection and try again.</p><button type="button" class="gray chip2" data-refresh-reviews><span class="review-refresh-icon" aria-hidden="true">↻</span> Try again</button>`;
+      }else{
+        empty.className="review-empty";empty.removeAttribute("role");
+        empty.innerHTML=`<span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how Mr. Gannon Test Helper helped you prepare for a test.</p>`;
+      }
       return;
     }
-    cards.querySelector(".review-empty")?.remove();
+    cards.querySelector(".review-empty,.review-loading,.review-error")?.remove();
     all.forEach((item,index)=>{
       const id=String(item.id);alive.add(id);
       let node=reviewCardCache.get(id);
@@ -3834,18 +3870,37 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   }
   window.drawScoreReviews=drawScoreReviews;
 
-  async function fetchGlobalReviews(){
-    const api=window.reviewCloudApi;if(!api||!api.isEnabled())return remoteReviewRows;
-    if(reviewPull)return reviewPull;
-    reviewPull=(async()=>{
-      const data=await api.request("GET","publicReviews");
-      remoteReviewRows=Object.entries(data||{}).map(([key,r])=>({...r,id:r?.id||key})).filter(r=>r.deleted!==true&&reviewValues(r));
-      const known=new Set(remoteReviewRows.map(r=>rowId(r)));let changed=false;
-      if(isAccount())getReviews(me()).forEach(r=>{if(r&&r.pendingPublic===true&&known.has(rowId(r))){r.pendingPublic=false;r.publicPosted=true;changed=true}});
-      if(changed)save();
-      return remoteReviewRows;
-    })().catch(()=>remoteReviewRows).finally(()=>{reviewPull=null});
-    return reviewPull;
+  async function fetchGlobalReviews(force=false){
+    const api=window.reviewCloudApi;
+    if(!api||!api.isEnabled())throw new Error("Public review sync is not available right now.");
+    if(reviewPull&&!force)return reviewPull;
+    const requestId=++reviewFetchSeq;
+    let job;
+    job=(async()=>{
+      try{
+        /* Bound the whole request, not only fetch(), so the UI can never spin forever. */
+        let timeoutId;
+        const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("The public reviews server took too long to respond")),9500)});
+        let data;
+        try{data=await Promise.race([api.request("GET","publicReviews"),timeout])}
+        finally{clearTimeout(timeoutId)}
+        const rows=Object.entries(data||{}).map(([key,r])=>({...r,id:r?.id||key})).filter(r=>r.deleted!==true&&reviewValues(r));
+        if(requestId===reviewFetchSeq){
+          remoteReviewRows=rows;reviewFetchError="";
+          const known=new Set(rows.map(rowId));let changed=false;
+          if(isAccount())getReviews(me()).forEach(r=>{if(r&&r.pendingPublic===true&&known.has(rowId(r))){r.pendingPublic=false;r.publicPosted=true;changed=true}});
+          if(changed)save();
+        }
+        return rows;
+      }catch(err){
+        if(requestId===reviewFetchSeq)reviewFetchError=err&&err.message?String(err.message):"The public review feed could not be reached";
+        throw err;
+      }finally{
+        if(reviewPull===job)reviewPull=null;
+      }
+    })();
+    reviewPull=job;
+    return job;
   }
   async function retryPendingReviews(){
     const api=window.reviewCloudApi,u=me();if(!api||!api.isEnabled()||!isAccount()||!u)return;
@@ -3860,9 +3915,6 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
         }
       }catch(e){stale.syncError=e&&e.message?String(e.message):"Public feed is unavailable; trying account sync."}
       if(!published){
-        /* Fallback for Firebase projects whose rules allow account sync but do not
-           allow direct writes to /publicReviews. The directory reads this account
-           record and exposes it only after this confirmed write. */
         let live=getReviews(u).find(r=>rowId(r)===id);if(!live)continue;
         live.publicPosted=true;live.pendingPublic=false;live.editPending=false;live.syncError="";save();
         const ok=await api.push().catch(()=>false);
@@ -3877,23 +3929,64 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     }
     if(changed){save();await api.push().catch(()=>false)}else save();
   }
-  async function loadPublicReviews(){
-    if(reviewLoad)return reviewLoad;
-    reviewLoad=(async()=>{
+  async function loadPublicReviews(options={}){
+    const manual=options===true||!!options.manual;
+    if(reviewLoad&&!manual)return reviewLoad;
+    const requestId=++reviewLoadSeq;
+    const button=document.querySelector("[data-refresh-reviews]");
+    const setButtonBusy=busy=>{
+      const b=document.querySelector("[data-refresh-reviews]");if(!b)return;
+      b.disabled=busy;b.setAttribute("aria-busy",busy?"true":"false");
+      b.classList.toggle("is-refreshing",busy);
+      b.innerHTML=busy
+        ?`<span class="review-refresh-icon" aria-hidden="true">↻</span> <span data-refresh-label>Refreshing…</span>`
+        :`<span class="review-refresh-icon" aria-hidden="true">↻</span> <span data-refresh-label>Refresh</span>`;
+    };
+    reviewLoading=true;
+    if(manual){reviewFetchError="";setButtonBusy(true)}
+    if(!reviewHasLoaded)drawScoreReviews();
+    const job=(async()=>{
+      let succeeded=false,error=null;
       try{
-        const api=window.reviewCloudApi;
-        if(api&&api.isEnabled()){
-          await Promise.allSettled([api.pull(),fetchGlobalReviews()]);
-          await retryPendingReviews();
-          await retryPendingDeletes();
-          if(isAccount()&&api.syncSelf)await api.syncSelf().catch(()=>{});
-        }
-      }finally{
-        reviewHasLoaded=true;
+        await fetchGlobalReviews(manual);
+        succeeded=true;
+      }catch(err){error=err}
+      if(requestId===reviewLoadSeq){
+        reviewHasLoaded=true;reviewLoading=false;
+        if(error)reviewFetchError=error.message||"The public review feed could not be reached";
+        else reviewFetchError="";
         drawScoreReviews();
+        if(manual){
+          setButtonBusy(false);
+          if(succeeded){say("✅ Public reviews refreshed");animateReviewRefresh()}
+          else say("⚠️ Could not refresh reviews. Tap Refresh to try again.");
+        }
       }
-    })().finally(()=>{reviewLoad=null});
-    return reviewLoad;
+      /* Account sync and queued changes are useful, but must never hold the public
+         review spinner open. Run them after the public feed has rendered. */
+      const api=window.reviewCloudApi;
+      if(api&&api.isEnabled()){
+        (async()=>{
+          await api.pull().catch(()=>{});
+          await retryPendingReviews().catch(()=>{});
+          await retryPendingDeletes().catch(()=>{});
+          if(isAccount()&&api.syncSelf)await api.syncSelf().catch(()=>{});
+          if(requestId===reviewLoadSeq){drawScoreReviews();}
+        })().catch(()=>{});
+      }
+      return succeeded;
+    })();
+    reviewLoad=job;
+    try{return await job}
+    finally{if(reviewLoad===job)reviewLoad=null;}
+  }
+  function animateReviewRefresh(){
+    const list=document.querySelector("[data-review-cards]");if(!list)return;
+    list.classList.remove("review-refreshing-cards");
+    void list.offsetWidth;
+    list.classList.add("review-refreshing-cards");
+    clearTimeout(list._reviewRefreshTimer);
+    list._reviewRefreshTimer=setTimeout(()=>list.classList.remove("review-refreshing-cards"),1000);
   }
 
   reviewForm.addEventListener("submit",async e=>{
@@ -3973,7 +4066,7 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
     const edit=e.target.closest("[data-edit-review]");if(edit){openEditReview(edit.dataset.editReview);return;}
     const del=e.target.closest("[data-delete-review]");if(del){deleteOwnReview(del.dataset.deleteReview);return;}
     if(e.target.closest("[data-write-review]"))openScoreReview();
-    if(e.target.closest("[data-refresh-reviews]"))loadPublicReviews();
+    if(e.target.closest("[data-refresh-reviews]")){loadPublicReviews({manual:true});return;}
     if(e.target.closest("[data-review-signin]")){
       if(db.current===GUEST){db.current=null;save()}
       if(typeof setMode==="function")setMode(false);show("login");
@@ -4109,8 +4202,10 @@ img,iframe,video,canvas,svg{max-width:100%}
 
 <style id="review-submit-footer-fix">
 /* The form content scrolls independently; Publish/Save is always visible. */
-#scoreReviewDialog{height:min(92vh,780px);height:min(92dvh,780px);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
-#scoreReviewDialog[open]{display:flex;flex-direction:column}
+#scoreReviewDialog{height:min(92vh,780px);height:min(92dvh,780px);max-height:92vh;max-height:92dvh;flex-direction:column}
+/* A closed dialog must not become ordinary page content. */
+#scoreReviewDialog:not([open]){display:none!important}
+#scoreReviewDialog[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto}
 #scoreReviewDialog .review-modal-head{flex:0 0 auto}
 #scoreReviewForm.review-modal-body{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px}
 #scoreReviewDialog .review-modal-footer{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--panel);box-shadow:0 -8px 22px rgba(0,0,0,.07);z-index:5}
@@ -4130,6 +4225,76 @@ img,iframe,video,canvas,svg{max-width:100%}
   #scoreReviewDialog .review-modal-footer button{font-size:13px;padding:8px 6px}
 }
 @media(prefers-reduced-motion:reduce){#scoreReviewDialog[open]{animation:none!important}}
+</style>
+
+
+<style id="mobile-polish-v5">
+/* Consistent mobile navigation and layouts. */
+@media(max-width:820px){
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-left:10px;padding-right:10px}
+  #menuButton{order:0;flex:0 0 auto;margin:0;min-width:42px;padding:8px 11px}
+  .brand{order:1;flex:1 1 120px;min-width:0;max-width:none;margin:0;font-size:clamp(14px,3.7vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #muteButton{order:2;flex:0 0 auto;margin:0;padding:8px 10px}
+  #themeSelect{order:3;flex:0 1 132px;min-width:0;max-width:132px;margin:0;padding:8px 7px;font-size:13px}
+  .topnav{order:4;flex:1 1 100%;width:100%;min-width:0;max-width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav .text-link{flex:0 0 auto;min-height:42px;padding:8px 10px;margin:0;font-size:13px}
+  aside{width:min(300px,86vw);padding:16px 12px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  main{width:100%;max-width:100%;min-width:0}
+  .panel,.tile-grid,.tile,.kpi,.review-public-hero,.review-entry{min-width:0;max-width:100%}
+  .actionbar{bottom:env(safe-area-inset-bottom);gap:8px}
+  .actionbar .right{gap:6px;flex-wrap:wrap}
+  #padButton{bottom:calc(88px + env(safe-area-inset-bottom))}
+  /* Keep native dialogs centered in the visible viewport, not at their DOM position. */
+  #scoreReviewDialog[open],#siteFeedbackDialog[open],#reviewDeleteDialog[open]{position:fixed;inset:0;margin:auto}
+  #scoreReviewDialog[open]{height:min(92dvh,780px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
+}
+@media(max-width:560px){
+  h2{font-size:24px}
+  h3{font-size:18px}
+  input,select,textarea{font-size:16px}
+  .stats{gap:6px;font-size:12px}
+  .stats>span{padding:4px 9px}
+  .sentence{overflow-wrap:anywhere;word-break:normal}
+  .review-public-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .review-public-stat{padding:10px}
+  .review-public-stat b{font-size:21px}
+  .review-entry{overflow-wrap:anywhere}
+  .review-modal-body{padding:13px!important}
+  #scoreReviewDialog .review-modal-head h2{font-size:18px;line-height:1.3}
+  #scoreReviewDialog .review-modal-footer{gap:7px}
+  #scoreReviewDialog .review-modal-footer button{font-size:14px}
+  .review-public-note{line-height:1.5}
+  .tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+}
+@media(max-width:380px){
+  .brand{font-size:13px}
+  #themeSelect{max-width:112px;flex-basis:112px;font-size:12px}
+  #muteButton{padding-left:8px;padding-right:8px}
+  .topnav .text-link{font-size:12px;padding-left:8px;padding-right:8px}
+  #scoreReviewDialog .review-modal-head{gap:7px;padding-left:11px;padding-right:11px}
+  #scoreReviewDialog .review-modal-footer{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+}
+</style>
+
+
+<style id="public-review-refresh-polish">
+@keyframes reviewRefreshSpin{to{transform:rotate(360deg)}}
+@keyframes reviewRefreshCard{from{opacity:.25;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.review-refresh-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:105px;transition:background .2s,border-color .2s,opacity .2s}
+.review-refresh-icon{display:inline-block;font-size:17px;line-height:1}
+.review-refresh-button.is-refreshing .review-refresh-icon,[data-refresh-reviews][aria-busy="true"] .review-refresh-icon{animation:reviewRefreshSpin .75s linear infinite}
+.review-refresh-button:disabled{opacity:.8;cursor:wait}
+.review-refreshing-cards>.review-entry{animation:reviewRefreshCard .42s cubic-bezier(.2,.75,.25,1) both!important;animation-delay:calc(var(--review-order,0)*45ms)!important}
+.review-error{border-color:color-mix(in srgb,#d97706 42%,var(--border));background:color-mix(in srgb,#d97706 7%,var(--tile))}
+.review-error button{margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.review-refresh-icon,.review-refreshing-cards>.review-entry{animation:none!important}}
+</style>
+
+
+<style id="expanded-shop-catalog-polish">
+.shop-catalog-note{margin:10px 0 12px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:var(--tile);color:var(--muted);font-size:13px;font-weight:700}
+@media(max-width:560px){.shopgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px}.scard{min-width:0}.shophead p{min-width:0}}
 </style>
 
 </body>
