@@ -2817,7 +2817,7 @@ function siteMinutesOf(k){const secs=siteSecondsOf(k);return secs>0?Math.max(1,M
 window.getSiteTimeMinutesForAccount=(k)=>siteMinutesOf(k||db.current);
 function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k),timeMinutes=siteMinutesOf(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),timeMinutes,mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
-const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
+const stOf=p=>!p.off&&Date.now()-p.seen<45000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
 const who=p=>`<span class="whoL" data-prof="${esc(p.k||"")}" title="View profile" role="link" tabindex="0">${avw(p)}<span class="wh">${nameTag(p.u).outerHTML}<br><small class="muted">Section ${esc(p.sec||"?")} · ${esc(p.email)}<br>${stOf(p)==="online"?"● Online":"○ Offline · last seen "+ago(p.seen)}</small></span></span>`;
 /* ---------- drawer + dialog ---------- */
@@ -3031,7 +3031,7 @@ function leaveLive(){const d=D;if(!d||d.mode!=="live")return;
   if(d.phase==="lobby"&&d.side==="a"){cj("PUT","invites/"+enc(d.k),null,true).catch(()=>{});cj("PUT","duels/"+d.id,null,true).catch(()=>{})}
   else if(d.phase==="play")cj("PUT","duels/"+d.id+"/p/"+enc(db.current),{m:JSON.stringify(d.mr.map(r=>[r.ok?1:0,+r.t.toFixed(2)])),x:1},true).catch(()=>{})}
 addEventListener("pagehide",()=>{try{leaveLive()}catch(_){}});
-function beginLive(){const d=D;d.msg=d.p.n+" is in! Get ready…";drawDuel();countdown();d.tm.push(setTimeout(()=>{d.pv=setInterval(livePoll,900)},2400))}
+function beginLive(){const d=D;d.msg=d.p.n+" is in! Get ready…";drawDuel();countdown();d.tm.push(setTimeout(()=>{d.pv=setInterval(livePoll,1500)},2400))}
 const livePut=()=>{const d=D;cj("PUT","duels/"+d.id+"/p/"+enc(db.current),{m:JSON.stringify(d.mr.map(r=>[r.ok?1:0,+r.t.toFixed(2)]))}).catch(()=>{})};
 async function livePoll(){const d=D;if(!d||d.mode!=="live"||d.phase!=="play")return;
   try{const o=await cj("GET","duels/"+d.id+"/p/"+enc(d.k));if(D!==d||d.phase!=="play")return;
@@ -3078,7 +3078,7 @@ $("xduel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   else if(b.dataset.rematch)D.mode==="bot"?startBot(D.lv):startDuel(D.k);else if(b.dataset.next)startBot(D.lv+1);else if(b.id==="xof")openFR()});
 /* --- invites: your friend challenges you --- */
 const inv=el("div");inv.id="xinv";inv.hidden=true;document.body.appendChild(inv);let invSeen="";
-async function invPoll(){if(me()&&cfg().duelInv===false){inv.hidden=true;return}if(!CLOUD_ON||!me()||db.current===GUEST||(D&&D.phase!=="end"))return;
+async function invPoll(){if(document.hidden)return;if(me()&&cfg().duelInv===false){inv.hidden=true;return}if(!CLOUD_ON||!me()||db.current===GUEST||(D&&D.phase!=="end"))return;
   try{const r=await cj("GET","invites/"+enc(db.current));if(!r||!r.j){inv.hidden=true;inv.dataset.id="";return}const v=JSON.parse(r.j);
     if(v.id===invSeen||Math.abs(Date.now()-v.t)>300000||!U().fr.list.includes(v.from)||!db.users[v.from]){inv.hidden=true;return}
     if(inv.dataset.id===v.id&&!inv.hidden){if(Date.now()-(+inv.dataset.t0||0)>65000){inv.hidden=true;invSeen=v.id}return}
@@ -3091,7 +3091,7 @@ async function invPoll(){if(me()&&cfg().duelInv===false){inv.hidden=true;return}
       try{const m=await cj("GET","duels/"+v.id+"/meta");if(!m)throw 0;clearT();
         D=newD({mode:"live",id:v.id,k:v.from,side:"b",p:P2(v.from),qs:JSON.parse(m.j).qs});show("xduel");await cj("PUT","duels/"+v.id+"/acc",{ok:true});waitGo()}catch(_){D=null;toast("That duel expired")}}
   }catch(e){}}
-setInterval(invPoll,2500);
+setInterval(invPoll,10000);
 
 
 /* ---------- rules & terms ---------- */
@@ -3172,7 +3172,7 @@ setInterval(()=>{
 },5000);
 addEventListener("pagehide",flushSiteTime);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSiteTime()});
-setInterval(()=>{if(!me())return;const p=U();p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},2000);
+setInterval(()=>{if(!me()||document.hidden)return;const p=U();p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},10000);
 
 /* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
 var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
@@ -3192,11 +3192,13 @@ const usnap=u=>{const{upd,page,viewing,blk,...r}=u;return JSON.stringify(r)};
 const stripP=p=>{const{fr,seen,off,blk,rd,...r}=p;return r};
 const frOf=k=>JSON.stringify((P[k]&&P[k].fr)||{list:[],out:[],inc:[]});
 var epochP=null;
+const DIRECTORY_PULL_COOLDOWN_MS=300000;
+let lastDirectoryPullAt=0;
 function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","meta/epoch");
   if(c===null||c<RESET_EPOCH){await Promise.all(["users","plus","fr","presence","chat","inbox"].map(p=>cj("PUT",p,null)));await cj("PUT","meta/epoch",RESET_EPOCH);return true}
   if(c>RESET_EPOCH){chip.textContent="⚠ Old version – refresh the page";chip.dataset.s="err";return false}
   return true}catch(e){epochP=null;return false}})();return epochP}
-function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},1200)}
+function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST)return;ctimer=setTimeout(()=>{ctimer=0;cloudPush()},4000)}
 async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
   try{
     if(!await epochCheck())return false;
@@ -3235,7 +3237,7 @@ async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return
     lastCloudError="";setChip("ok");return true;
   }catch(e){lastCloudError=e&&e.message?String(e.message):"Cloud sync failed";setChip("err");return false}}
 function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board")drawBoard();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
-function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;
+function cloudPull(force=false){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cpulling;if(!force&&lastDirectoryPullAt&&Date.now()-lastDirectoryPullAt<DIRECTORY_PULL_COOLDOWN_MS)return Promise.resolve();
   cpulling=(async()=>{try{if(!await epochCheck())return;const[us,pl,deleted]=await Promise.all([cj("GET","users"),cj("GET","plus"),cj("GET","deletedAccounts")]);
     const map={};let activeAccountDeleted=false;
     for(const k of Object.keys(db.users||{}))if(deleted&&deleted[enc(k)]){delete db.users[k];delete P[k];if(db.current===k){db.current=null;activeAccountDeleted=true}}
@@ -3246,8 +3248,8 @@ function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cp
     Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
       const o=P[k]||{};cleanLegacyPlusProfile(o);cleanLegacyPlusProfile(r);P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
-    save();if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S();setChip("ok");if(activeAccountDeleted){try{setMode(false);show("login")}catch(_){}}}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
-async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
+    lastDirectoryPullAt=Date.now();save();if(!Object.keys(db.users||{}).length){try{localStorage.removeItem(KEY+".bak")}catch(_){}}S();setChip("ok");if(activeAccountDeleted){try{setMode(false);show("login")}catch(_){}}}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
+async function cloudTick(){if(!CLOUD_ON||!me()||document.hidden)return;const m=db.current;
   try{if(!await epochCheck())return;if(m!==GUEST&&await cj("GET","deletedAccounts/"+enc(m)))return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
     const[pr,fr]=await Promise.all([cj("GET","presence"),cj("GET","fr")]);const map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k);p.seen=pr[key].seen;p.off=!!pr[key].off}
@@ -3329,7 +3331,7 @@ function drawThr(){const t=$("cthr");if(!t||!CH)return;const M=db.current;
   t.innerHTML=CH.msgs.length?CH.msgs.map(m=>`<div class="cm ${m.f===M?"me":"ot"}">${esc(cTxt(m))}<small>${new Date(m.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</small></div>`).join(""):`<p class="muted center">No messages yet. Tap a quick reply below.</p>`;t.scrollTop=t.scrollHeight}
 function rChat(b){b.innerHTML=`<div class="chead"><button class="gray" data-cb="1">← Friends</button><button data-cduel="${esc(CH.k)}">⚔️ Duel</button></div><div id="cthr" aria-live="polite"></div><div class="cq">${QC.map((t,i)=>`<button class="gray chip2" data-cq="${i}">${esc(t)}</button>`).join("")}</div><div class="cnum"><input id="cnum" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Type a number, like a test score"><button data-cnum="1">Send</button></div>`;drawThr();pollChat()}
 function openChat(k){CH={k,msgs:[]};openDr("💬 "+P2(k).n,rChat)}
-async function pollChat(){const c=CH;if(!c||fn!==rChat||!CLOUD_ON)return;
+async function pollChat(){const c=CH;if(!c||fn!==rChat||!CLOUD_ON||document.hidden)return;
   try{const r=await cj("GET","chat/"+pid(c.k)+"?orderBy=%22%24key%22&limitToLast=40");if(CH!==c||fn!==rChat)return;const M=db.current;
     const pend=c.msgs.filter(m=>m.tmp&&Date.now()-m.t<8000);
     c.msgs=Object.keys(r||{}).sort().map(i=>r[i]).filter(m=>m&&(m.f===M||m.f===c.k)&&typeof m.t==="number"&&cTxt(m));
@@ -3433,13 +3435,13 @@ window.cloudEraseAccount=async(k,u)=>{
 };
 window.cloudDelUser=async k=>{if(!CLOUD_ON)return;await Promise.all(["users","plus","presence"].map(n=>cj("PUT",n+"/"+enc(k),null)))};
 window.cloudPutUser=async k=>{const u=db.users[k];if(!CLOUD_ON||!u)return;u.upd=Date.now();await cj("PUT","users/"+enc(k),{j:JSON.stringify(u)})};
-async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST)return;
+async function chatTick(){if(!CLOUD_ON||!me()||db.current===GUEST||document.hidden)return;
   try{const r=await cj("GET","inbox/"+enc(db.current)),map={};Object.keys(db.users).forEach(k=>map[enc(k)]=k);inbox={};
     for(const key in r||{}){const k=map[key],m=r[key];if(!k||!cTxt(m)||typeof m.t!=="number"||!U().fr.list.includes(k))continue;inbox[k]=m;
       if(toasted[k]!==m.t){const unseen=m.t>(csOf()[k]||0),open=CH&&fn===rChat&&CH.k===k;if(tFirst&&unseen&&!open&&cfg().chatToasts!==false)toast("💬 "+P2(k).n+": "+cTxt(m));toasted[k]=m.t;if(open)pollChat()}}
     tFirst=true;badge();if(fn===rFR)redraw()}catch(e){}}
 const _lf=$("loginForm").onsubmit;
-$("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull();
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="Checking for your account…";await cloudPull(true);
   if(signingUp&&CLOUD_ON){const email=$("emailInput").value.trim().toLowerCase();if(email){try{if(await cj("GET","deletedAccounts/"+enc(email))){$("authError").textContent="This email has a deleted account. Contact the site admin if you need help.";return}}catch(_){$("authError").textContent="Could not check account status. Check your connection and try again.";return}}}
   $("authError").textContent="";return _lf(e)};
 const _sv=save;save=function(){_sv();cloudDirty()};
@@ -3449,11 +3451,11 @@ const _sg=show;show=function(p){const g=db.current===GUEST;
   _sg(p);document.body.classList.toggle("guest",g);$("logout").textContent=g?"Exit Guest Mode":"Sign Out"};
 const offNow=()=>{try{if(CLOUD_ON&&db.current&&db.current!==GUEST)cj("PUT","presence/"+enc(db.current),{seen:Date.now(),off:true},true).catch(()=>{})}catch(_){}};
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
-if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,5000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},30000)}
+if(CLOUD_ON){cloudPull().then(()=>{refresh();cloudDirty();if(me()&&me().page)tosCheck()});setInterval(cloudTick,30000);setInterval(()=>{if(me()&&!document.hidden)cloudPull().then(refresh)},300000)}
 if(CLOUD_ON){const st=()=>{if(me()&&db.current!==GUEST&&!document.hidden)syncSelf().catch(()=>{})};
-  setInterval(st,7000);setInterval(chatTick,3000);setInterval(pollChat,2500);addEventListener("focus",st);
+  setInterval(st,30000);setInterval(chatTick,10000);setInterval(pollChat,6000);addEventListener("focus",st);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ctimer){clearTimeout(ctimer);ctimer=0}cloudPush()}else{st();cloudTick();chatTick()}});
-  chip.onclick=async()=>{chip.textContent="☁ Syncing…";await cloudPush();await syncSelf().catch(()=>{});await cloudPull();await cloudTick();if(chip.textContent.includes("Syncing"))setChip("ok")}}
+  chip.onclick=async()=>{chip.textContent="☁ Syncing…";await cloudPush();await syncSelf().catch(()=>{});await cloudPull(true);await cloudTick();if(chip.textContent.includes("Syncing"))setChip("ok")}}
 $("guestPeople").onclick=()=>show("xpeople");
 if(me()){show(me().page||"home");tosCheck()}
 })();
