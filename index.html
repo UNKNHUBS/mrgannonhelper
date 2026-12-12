@@ -808,6 +808,36 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 #profileView.profile-with-plate .pchip{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.35);color:#fff}
 .whoL{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}.whoL .avw{margin:0;flex:none}.whoL .wh{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}.frow.plate .whoL{min-width:0;flex:0 1 auto}
 </style>
+
+<style>
+/* ===== clearer highlight and note controls ===== */
+#xtb{max-width:calc(100vw - 16px);flex-wrap:wrap;align-items:center;gap:5px;padding:7px 9px;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px rgba(0,0,0,.32)}
+#xtb .xtb-caption{color:#F4F1E2;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:0 5px}
+#xtb button:not(.dot){min-height:36px;padding:5px 10px;border-radius:9px;white-space:nowrap}
+#xtb .dot{width:25px;height:25px;min-width:25px!important;min-height:25px!important}
+#xdlg{width:min(520px,94vw);max-width:94vw;padding:20px}
+#xnoteform h3{margin:0 0 7px}#xnoteform blockquote{margin:10px 0;padding:10px 13px;border-radius:10px;background:var(--tile);max-height:110px;overflow:auto;white-space:pre-wrap}
+#xnoteform textarea{min-height:150px;margin:4px 0 0;display:block;width:100%;resize:vertical}
+.xnote-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:4px 0 12px}
+.xnote-actions{display:flex;justify-content:flex-end;gap:8px}.xnote-actions button{margin:0}
+.hl-help{display:grid;gap:3px;padding:11px 13px;background:var(--tile);border:1px solid var(--border);border-left:4px solid var(--button);border-radius:11px;margin:0 0 12px;font-size:13px}
+#xdb #hq{width:100%;margin:3px 0 8px}
+#xdb .hl-card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#xdb .hl-card-actions button{margin:0}
+#xdb .hcard blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+#xdb .hcard{scroll-margin:14px}
+#notes{user-select:text;-webkit-user-select:text}
+@media(max-width:560px){#xtb{justify-content:center;gap:4px}#xtb .xtb-caption{width:100%;text-align:center}#xtb button:not(.dot){padding:5px 8px;font-size:12px}.xnote-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){#xtb,#xdlg{animation:none!important;transition:none!important}}
+</style>
+
+
+<style>
+.review-pending-box{margin:14px 0;padding:14px 16px;border:1px dashed var(--button);border-radius:15px;background:color-mix(in srgb,var(--button) 6%,var(--panel));animation:reviewLiftIn .4s ease both}
+.review-pending-box>p{font-size:13px;margin:3px 0 8px}
+.review-pending-box .review-entry{margin-bottom:0}
+</style>
+
 </head>
 <body>
 
@@ -2155,11 +2185,19 @@ else show(me()?.page==="round"?"home":me()?.page||"home");
 "use strict";
 const PK="gannonPlus.v1",HASKEY=false;
 let P={};try{P=JSON.parse(localStorage.getItem(PK)||"{}")}catch(e){}
-/* Discard legacy block lists and reading analytics from old saved profiles. */
-let migratedPlus=false;Object.values(P).forEach(v=>{if(v&&typeof v==="object"){if("blk" in v){delete v.blk;migratedPlus=true}if("rd" in v){delete v.rd;migratedPlus=true}}});if(migratedPlus){try{localStorage.setItem(PK,JSON.stringify(P))}catch(_){}}
-const cleanLegacyPlus=()=>Object.values(P).forEach(v=>{if(v&&typeof v==="object"){delete v.blk;delete v.rd}});
+/* Keep only total site time from the old reader metrics; chapter-reading analytics and block lists stay removed. */
+function cleanLegacyPlusProfile(v){
+  if(!v||typeof v!=="object")return;
+  const oldSecs=Number(v.rd&&v.rd.secs),newSecs=Number(v.siteTimeSecs);
+  v.siteTimeSecs=Math.max(0,Math.floor(Number.isFinite(newSecs)?newSecs:(Number.isFinite(oldSecs)?oldSecs:0)));
+  delete v.blk;
+  delete v.rd;
+}
+let migratedPlus=false;Object.values(P).forEach(v=>{if(v&&typeof v==="object"){const before=JSON.stringify(v);cleanLegacyPlusProfile(v);if(before!==JSON.stringify(v))migratedPlus=true}});
+if(migratedPlus){try{localStorage.setItem(PK,JSON.stringify(P))}catch(_){}}
+const cleanLegacyPlus=()=>Object.values(P).forEach(cleanLegacyPlusProfile);
 const S=()=>{cleanLegacyPlus();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}cloudDirty()};
-const U=(k=db.current||"guest")=>{return P[k]=P[k]||{hl:[],fr:{list:[],out:[],inc:[]},act:{},duel:[],xp:0}};
+const U=(k=db.current||"guest")=>{const p=P[k]=P[k]||{hl:[],fr:{list:[],out:[],inc:[]},act:{},duel:[],xp:0,siteTimeSecs:0};cleanLegacyPlusProfile(p);if(!Array.isArray(p.hl))p.hl=[];if(!p.fr||typeof p.fr!=="object")p.fr={list:[],out:[],inc:[]};if(!p.act||typeof p.act!=="object")p.act={};if(!Array.isArray(p.duel))p.duel=[];return p};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q=(s,r=document)=>r.querySelector(s);
 const bump=n=>{const a=U().act,d=dayString();a[d]=(a[d]||0)+(n||1);S()};
@@ -2182,7 +2220,7 @@ const BOOKS=[{t:"Things Fall Apart: Study Companion",ch:[
 /* ---------- people (real accounts on this browser) ---------- */
 const mastOf=u=>Math.round(Object.values(u.skills||{}).reduce((a,b)=>a+b,0)/((vocabulary.length+15)*4)*100);
 const accOf=u=>{const h=u.history||[],t=h.reduce((a,x)=>a+x.total,0);return t?h.reduce((a,x)=>a+x.score,0)/t:0};
-function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
+function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k),timeMinutes=Math.floor(Math.max(0,Number(p.siteTimeSecs)||0)/60);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),timeMinutes,mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
 const stOf=p=>!p.off&&Date.now()-p.seen<20000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
@@ -2191,7 +2229,7 @@ const who=p=>`<span class="whoL" data-prof="${esc(p.k||"")}" title="View profile
 const sc=el("div");sc.id="xsc";const dr=el("div");dr.id="xdr";dr.setAttribute("role","dialog");
 dr.innerHTML=`<div class="xdh"><h3 id="xdt"></h3><button class="gray" id="xdx" aria-label="Close">✕</button></div><div id="xdb"></div>`;
 const dlg=el("dialog");dlg.id="xdlg";
-dlg.innerHTML=`<form method="dialog"><h3>Note</h3><blockquote id="xqt"></blockquote><textarea id="xn" maxlength="500" placeholder="Write your note…"></textarea><div><button value="ok">Save</button><button class="gray" value="x">Cancel</button></div></form>`;
+dlg.innerHTML=`<form id="xnoteform"><h3>Highlight note</h3><blockquote id="xqt"></blockquote><textarea id="xn" maxlength="500" placeholder="Add a note about why this part matters…"></textarea><div class="xnote-meta"><span id="xnoteCount">0 / 500</span><span>Tip: Ctrl + Enter to save</span></div><div class="xnote-actions"><button id="xnoteSave" type="submit">Save note</button><button class="gray" id="xnoteCancel" type="button">Cancel</button></div></form>`;
 document.body.append(sc,dr,dlg);
 let fn=null;
 const openDr=(t,f)=>{fn=f;$("xdb").__h=null;$("xdt").textContent=t;dr.dataset.open=sc.dataset.open="1";f($("xdb"))};
@@ -2200,7 +2238,7 @@ const privOK=k=>{const u=db.users[k];if(!u||k===db.current)return true;const m0=
 const PRIV=[["everyone","🌍","Everyone","Anyone on the site can see it"],["friends","👥","Friends only","Only your friends can see it"],["me","🔒","Only me","Private. Nobody else can see it"]];
 const _dpS=drawProfile;drawProfile=function(){_dpS();const k=db.users[me().viewing]?me().viewing:db.current,u=db.users[k],box=$("profileView");if(!u)return;box.classList.remove("plate","profile-with-plate",...PLATES.map(x=>"plate-"+x.id));const plate=plateCls(u).trim().split(/\s+/).filter(Boolean);if(plate.length){box.classList.add(...plate,"profile-with-plate")}
   if(!privOK(k)){box.innerHTML="";const c=document.createElement("div");c.className="center plock";const av=avatar(u,true);av.style.marginTop="0";const h=document.createElement("h2");h.appendChild(nameTag(u));const p=document.createElement("p");p.className="muted";p.textContent=(u.privacy==="friends"?"👥 This profile is only visible to friends.":"🔒 This profile is private.");c.append(av,h,p);box.appendChild(c)}
-  else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;g.appendChild(d)});box.appendChild(g)}
+  else{const m=P2(k),g=document.createElement("div");g.className="pstats";[["🔥",dailyStreak(u),"Day streak"],["⚡",u.bestRun||0,"Best run"],["✅",Object.values(u.totals||{}).reduce((a,b)=>a+b,0),"Total correct"],["🪙",u.tk||0,"Coins earned"],["⏱",m.timeMinutes+" min","Total time on site"],["🎓",m.mast+"%","Mastery"]].forEach(x=>{const d=document.createElement("div");d.className="pstat";d.innerHTML=`<span class="pi">${x[0]}</span><b>${x[1]}</b><span class="pl">${x[2]}</span>`;if(x[2]==="Total time on site")d.dataset.siteTime="1";g.appendChild(d)});box.appendChild(g)}
   if(k===db.current){const o=$("privOpts");if(o){const cur=u.privacy||"everyone";o.innerHTML=PRIV.map(x=>`<button class="gray ${cur===x[0]?"on":""}" data-priv="${x[0]}" aria-pressed="${cur===x[0]}"><span class="pi">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("");if(!o._w){o._w=1;o.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.priv)return;me().privacy=b.dataset.priv;save();drawProfile();toast("Profile is now: "+PRIV.find(x=>x[0]===b.dataset.priv)[2])})}}}
 };
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!me()||me().page!=="round")return;const t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,dialog"))return;
@@ -2214,44 +2252,56 @@ sc.onclick=$("xdx").onclick=closeDr;
 
 /* ---------- highlighter ---------- */
 const tb=el("div");tb.id="xtb";tb.hidden=true;
-tb.innerHTML=`<button class="dot y" data-c="y" aria-label="Yellow"></button><button class="dot g" data-c="g" aria-label="Green"></button><button class="dot b" data-c="b" aria-label="Blue"></button><button class="dot p" data-c="p" aria-label="Pink"></button><button data-u="1" aria-label="Underline"><u>U</u></button><button data-note="1">✎ Note</button><button data-del="1" aria-label="Remove highlight">🗑</button>`;
+tb.innerHTML=`<span class="xtb-caption">Highlight</span><button class="dot y" data-c="y" title="Yellow highlight" aria-label="Yellow highlight"></button><button class="dot g" data-c="g" title="Green highlight" aria-label="Green highlight"></button><button class="dot b" data-c="b" title="Blue highlight" aria-label="Blue highlight"></button><button class="dot p" data-c="p" title="Pink highlight" aria-label="Pink highlight"></button><button data-u="1" title="Toggle underline" aria-label="Toggle underline"><u>U</u></button><button data-note="1" title="Highlight and add a note">✎ Add note</button><button data-del="1" aria-label="Remove highlight" title="Remove highlight">🗑</button>`;
 document.body.appendChild(tb);
 let cur=null;
-const label=k=>k==="notes"?"Study Notes":(([,b,c])=>`${BOOKS[b].t} · ch. ${+c+1}`)(k.split(":"));
-function place(r){tb.hidden=false;const w=tb.offsetWidth;tb.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";tb.style.top=Math.max(8,r.top-tb.offsetHeight-8)+"px"}
+const label=k=>{if(k==="notes")return"Study Notes";const bits=String(k||"").split(":");const b=Number(bits[1]),c=Number(bits[2]);return BOOKS[b]?`${BOOKS[b].t}${Number.isFinite(c)?` · ch. ${c+1}`:""}`:"Study material"};
+function place(r){tb.hidden=false;const w=tb.offsetWidth,h=tb.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));let top=r.top-h-9;if(top<8)top=Math.min(innerHeight-h-8,r.bottom+9);tb.style.left=left+"px";tb.style.top=Math.max(8,top)+"px"}
 function wrap(c,h){const w=document.createTreeWalker(c,4);let pos=0,n,ns=[];while((n=w.nextNode())){const l=n.length;if(pos+l>h.a&&pos<h.b)ns.push([n,Math.max(h.a-pos,0),Math.min(h.b-pos,l)]);pos+=l}
   ns.forEach(([n,s,e])=>{const r=document.createRange();r.setStart(n,s);r.setEnd(n,e);const m=el("span","hl "+h.c+(h.u?" u":""));m.dataset.id=h.id;if(h.note)m.dataset.note="1";r.surroundContents(m)})}
 function paint(c){if(!c||!me())return;c.querySelectorAll("span.hl").forEach(m=>m.replaceWith(...m.childNodes));c.normalize();U().hl.filter(h=>h.key===c.dataset.hl).sort((x,y)=>x.a-y.a).forEach(h=>wrap(c,h))}
 const repaint=()=>{document.querySelectorAll("[data-hl]").forEach(paint);redraw()};
-function onSel(e){if(!me()||(e&&e.target.closest&&e.target.closest("#xtb")))return;
-  setTimeout(()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed){return}const r=s.getRangeAt(0);
-    const n=r.commonAncestorContainer,c=(n.nodeType===1?n:n.parentElement).closest("[data-hl]");if(!c){tb.hidden=true;return}
-    const pre=document.createRange();pre.selectNodeContents(c);pre.setEnd(r.startContainer,r.startOffset);
-    const t=r.toString(),a=pre.toString().length;if(!t.trim())return;
-    cur={key:c.dataset.hl,a,b:a+t.length,t};tb.querySelector("[data-del]").hidden=true;place(r.getBoundingClientRect())},10)}
+function onSel(e){if(!me()||(e&&e.target&&e.target.closest&&e.target.closest("#xtb")))return;
+  setTimeout(()=>{const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed){if(!document.activeElement?.closest?.("#xtb"))tb.hidden=true;return}const r=s.getRangeAt(0);
+    const n=r.commonAncestorContainer,host=n.nodeType===1?n:n.parentElement,c=host&&host.closest?host.closest("[data-hl]"):null;if(!c){tb.hidden=true;return}
+    if(!c.contains(r.startContainer)||!c.contains(r.endContainer)){tb.hidden=true;return}
+    try{const pre=document.createRange();pre.selectNodeContents(c);pre.setEnd(r.startContainer,r.startOffset);
+      const t=r.toString(),a=pre.toString().length;if(!t.trim())return;
+      cur={key:c.dataset.hl,a,b:a+t.length,t};tb.querySelector("[data-del]").hidden=true;place(r.getBoundingClientRect())
+    }catch(err){tb.hidden=true}},30)}
 document.addEventListener("mouseup",onSel);document.addEventListener("touchend",onSel);
 document.addEventListener("mousedown",e=>{if(!e.target.closest("#xtb"))tb.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")tb.hidden=true});
 addEventListener("scroll",()=>{tb.hidden=true},{passive:true});
 document.addEventListener("click",e=>{const m=e.target.closest(".hl");if(m&&getSelection().isCollapsed){cur={id:m.dataset.id};tb.querySelector("[data-del]").hidden=false;place(m.getBoundingClientRect())}});
-tb.onmousedown=e=>e.preventDefault();
+tb.addEventListener("mousedown",e=>e.preventDefault());
 tb.onclick=e=>{const b=e.target.closest("button");if(!b||!cur)return;const p=U();
   if(cur.id){const h=p.hl.find(x=>x.id===cur.id);if(!h)return;
     if(b.dataset.del)p.hl=p.hl.filter(x=>x!==h);else if(b.dataset.c)h.c=b.dataset.c;else if(b.dataset.u)h.u=!h.u;else if(b.dataset.note){tb.hidden=true;return note(h)}
     S();repaint();tb.hidden=true;return}
   const h={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),key:cur.key,a:cur.a,b:cur.b,t:cur.t,c:b.dataset.c||"y",u:!!b.dataset.u,note:"",ts:Date.now()};
   p.hl.push(h);S();bump();getSelection().removeAllRanges();tb.hidden=true;repaint();toast("Highlight saved");if(b.dataset.note)note(h)};
-function note(h){$("xqt").textContent=h.t;$("xn").value=h.note;dlg.returnValue="";dlg.onclose=()=>{if(dlg.returnValue==="ok"){h.note=$("xn").value.trim();S();repaint();toast("Note saved")}};dlg.showModal();$("xn").focus()}
-function jump(h){closeDr();if(h.key==="notes")show("notes");
-  setTimeout(()=>{const m=q(`[data-id="${h.id}"]`);if(m){m.scrollIntoView({block:"center",behavior:"smooth"});m.classList.add("flash")}},160)}
+let editingHighlight=null;
+function saveHighlightNote(){if(!editingHighlight)return;editingHighlight.note=$("xn").value.trim();S();dlg.close();repaint();toast("Note saved")}
+function note(h){if(!h)return;editingHighlight=h;$("xqt").textContent=h.t;$("xn").value=h.note||"";$("xnoteCount").textContent=$("xn").value.length+" / 500";if(!dlg.open)dlg.showModal();setTimeout(()=>$("xn").focus(),30)}
+$("xnoteform").addEventListener("submit",e=>{e.preventDefault();saveHighlightNote()});
+$("xnoteCancel").addEventListener("click",()=>dlg.close());
+$("xn").addEventListener("input",()=>{$("xnoteCount").textContent=$("xn").value.length+" / 500"});
+$("xn").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();saveHighlightNote()}});
+dlg.addEventListener("close",()=>{editingHighlight=null});
+function jump(h){if(!h)return;closeDr();if(h.key==="notes")show("notes");
+  setTimeout(()=>{const m=document.querySelector(`[data-id="${h.id}"]`);if(m){m.scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});m.classList.remove("flash");void m.offsetWidth;m.classList.add("flash")}},180)}
 let hf={c:"all",q:""};
-function rHL(b){const L=U().hl.slice().reverse().filter(h=>h.key==="notes"&&(hf.c==="all"||(hf.c==="note"?h.note:h.c===hf.c))&&(!hf.q||(h.t+h.note).toLowerCase().includes(hf.q)));
-  b.innerHTML=`<input id="hq" placeholder="Search highlights &amp; notes" value="${esc(hf.q)}"><div class="chips">${["all","y","g","b","p","note"].map(c=>`<button class="gray chip2 ${hf.c===c?"on":""}" data-fc="${c}">${c==="all"?"All":c==="note"?"Notes":`<i class="dot ${c}"></i>`}</button>`).join("")}</div>`+
-  (L.length?L.map(h=>`<div class="hcard ${h.c}"><p class="hsrc">${esc(label(h.key))}</p><blockquote class="${h.u?"u":""}">${esc(h.t)}</blockquote>${h.note?`<p class="hnote">${esc(h.note)}</p>`:""}<button class="text-link" data-j="${h.id}">Jump to source</button><button class="text-link" data-n="${h.id}">${h.note?"Edit note":"Add note"}</button><button class="text-link" data-d="${h.id}">Delete</button></div>`).join(""):`<p class="muted">Nothing here yet. Select text in Study Notes or the Reader to highlight it.</p>`)}
+function paintHLDrawer(b,html){const top=b.scrollTop,a=document.activeElement,id=a&&b.contains(a)?a.id:"",start=id&&typeof a.selectionStart==="number"?a.selectionStart:null,end=id&&typeof a.selectionEnd==="number"?a.selectionEnd:null;b.innerHTML=html;b.scrollTop=top;if(id){const n=$(id);if(n){n.focus();if(start!==null)try{n.setSelectionRange(start,end)}catch(_){}}}}
+function rHL(b){const all=U().hl.slice().reverse(),L=all.filter(h=>(hf.c==="all"||(hf.c==="note"?!!h.note:h.c===hf.c))&&(!hf.q||(String(h.t)+" "+String(h.note||"")+" "+label(h.key)).toLowerCase().includes(hf.q)));
+  const html=`<div class="hl-help"><b>Quick tip</b><span>Select text in Study Notes or a reading page. Use the floating color buttons to highlight, or choose <b>Add note</b> to attach an explanation.</span></div><input id="hq" aria-label="Search highlights and notes" placeholder="Search saved highlights and notes…" value="${esc(hf.q)}"><div class="chips">${["all","y","g","b","p","note"].map(c=>`<button type="button" class="gray chip2 ${hf.c===c?"on":""}" data-fc="${c}" aria-pressed="${hf.c===c}">${c==="all"?"All":c==="note"?"With notes":`<i class="dot ${c}"></i> ${c.toUpperCase()}`}</button>`).join("")}</div><p class="muted">${L.length} ${L.length===1?"saved item":"saved items"}</p>`+
+  (L.length?L.map(h=>`<div class="hcard ${["y","g","b","p"].includes(h.c)?h.c:""}"><p class="hsrc">${esc(label(h.key))}</p><blockquote class="${h.u?"u":""}">${esc(h.t)}</blockquote>${h.note?`<p class="hnote">${esc(h.note)}</p>`:""}<div class="hl-card-actions"><button class="gray chip2" data-j="${esc(h.id)}">↗ Jump</button><button class="gray chip2" data-n="${esc(h.id)}">✎ ${h.note?"Edit note":"Add note"}</button><button class="gray chip2" data-d="${esc(h.id)}">Delete</button></div></div>`).join(""):`<div class="fempty"><b>${all.length?"No matching highlights":"No highlights yet"}</b><p class="muted">${all.length?"Try another search or filter.":"Select a sentence or phrase in your study notes to save your first highlight."}</p></div>`);
+  paintHLDrawer(b,html)}
 const openHL=()=>openDr("Highlights & Notes",rHL);
 $("xdb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=U(),f=id=>p.hl.find(h=>h.id===id);
   if(b.dataset.fc){hf.c=b.dataset.fc;rHL($("xdb"))}else if(b.dataset.j)jump(f(b.dataset.j));else if(b.dataset.n)note(f(b.dataset.n));
   else if(b.dataset.d){p.hl=p.hl.filter(h=>h.id!==b.dataset.d);S();repaint()}});
-$("xdb").addEventListener("input",e=>{if(e.target.id==="hq"){hf.q=e.target.value.toLowerCase();const v=e.target.value;rHL($("xdb"));const i=$("hq");i.focus();i.setSelectionRange(v.length,v.length)}});
+$("xdb").addEventListener("input",e=>{if(e.target.id==="hq"){hf.q=e.target.value.toLowerCase();rHL($("xdb"))}});
 
 /* ---------- reader ---------- */
 const pg=n=>{const s=document.createElement("section");s.id=n;s.className="panel hidden";q("main").appendChild(s);PAGES.push(n)};
@@ -2307,11 +2357,11 @@ function radar(a,b){const c=110,R=80,pt=(i,v)=>{const t=-Math.PI/2+i*2*Math.PI/A
 function drawDash(){clean();const m=meS(),p=U(),lvl=Math.floor(Math.sqrt(m.xp/40))+1,base=40*(lvl-1)**2,nx=40*lvl**2,pct=(m.xp-base)/(nx-base),f=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,cnt={...p.act};
   (me().history||[]).forEach(x=>{const k=f(new Date(x.date));cnt[k]=(cnt[k]||0)+1});
   const cells=[];for(let o=-83;o<=0;o++){const v=cnt[dayString(o)]||0;cells.push(`<i class="${v?"l"+Math.min(4,v):""}" title="${dayString(o)}: ${v} activities"></i>`)}
-  const k=[["🔥",m.streak,"Day streak"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["🖍",m.hl,"Highlights"]];
+  const k=[["🔥",m.streak,"Day streak"],["⏱",m.timeMinutes+" min","Total time on site"],["🎯",Math.round(m.acc*100)+"%","Mastery accuracy"],["★",m.mast+"%","Course mastery"],["🖍",m.hl,"Highlights"]];
   const fl=p.fr.list;if(cmp&&fl.includes(cmp)&&!privOK(cmp)){toast(P2(cmp).n+" made their profile private.");cmp=null}const o=cmp&&fl.includes(cmp)&&P2(cmp);
   const rows=o?[["Streak",m.streak,o.streak,14],["Mastery %",m.mast,o.mast,100],["Accuracy %",Math.round(m.acc*100),Math.round(o.acc*100),100],["Highlights",m.hl,o.hl,50],["XP",m.xp,o.xp,Math.max(m.xp,o.xp,1)]]:[];
   $("xdash").innerHTML=`<p class="eyebrow">My learning journey</p><h2>Stats dashboard</h2><div class="kpi"><b>Level ${lvl}</b><span>${m.xp} XP · ${nx-m.xp} to level ${lvl+1}</span><div class="xpbar" style="margin-top:8px"><i style="--p:${Math.max(.02,pct).toFixed(2)}"></i></div></div>
-  <div class="kpis">${k.map(([i,v,t])=>`<div class="kpi"><b>${i} ${v}</b><span>${t}</span></div>`).join("")}</div>
+  <div class="kpis">${k.map(([i,v,t])=>`<div class="kpi" ${t==="Total time on site"?'data-site-time="1"':""}><b>${i} ${v}</b><span>${t}</span></div>`).join("")}</div>
   <h3>Activity · last 12 weeks</h3><div class="heat" role="img" aria-label="Activity heatmap">${cells.join("")}</div>
   <h3 style="margin-top:22px">Head to head</h3><select id="cmpSel" aria-label="Friend"><option value="">Choose a friend…</option>${fl.map(x=>`<option value="${x}" ${x===cmp?"selected":""}>${esc(P2(x).n)}</option>`).join("")}</select>
   ${o?radar(m,o)+`<p class="center"><b style="color:var(--button)">■ ${esc(m.n)}</b> &nbsp; <b style="color:#B38F00">■ ${esc(o.n)}</b></p>`+rows.map(([l,a,b,mx])=>`<div class="cmpr"><b>${l}</b><div class="bars"><i style="--w:${Math.min(1,a/mx)}"></i><i class="o" style="--w:${Math.min(1,b/mx)}"></i></div><span>${a} vs ${b}</span></div>`).join(""):`<p class="muted">Pick a friend to see a side-by-side breakdown.</p>`}
@@ -2495,9 +2545,17 @@ addEventListener("keydown",e=>{if(!me()||(db.current===GUEST&&"fd".includes(e.ke
   if(pg==="round"&&round&&roundKey(e))return;
   if(!HASKEY&&pg==="cards"){if(k==="ArrowRight")return $("nextCard").click();if(k==="ArrowLeft")return $("prevCard").click();if(k===" "){e.preventDefault();return $("card").click()}}
   const m={n:()=>window.padToggle&&padToggle(),",":()=>show("settings"),h:openHL,f:openFR,s:()=>show("xdash"),p:()=>show("xpeople"),d:()=>show("xduel"),"?":()=>toast("S stats · D duels · H highlights · F friends · P people · N scratchpad · , settings · 1–9 pick an answer · Enter check/next · ←/→ cards",7000)}[k];if(m)m()});
-let _la=Date.now();["mousemove","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,()=>_la=Date.now(),{passive:true}));
-setInterval(()=>{if(!me())return;const p=U(),fr=p.fr;
-  p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},2000);
+let _la=Date.now(),_siteTimeUnsaved=0;
+const markActive=()=>{_la=Date.now()};
+["mousemove","pointerdown","keydown","click","touchstart","scroll"].forEach(ev=>addEventListener(ev,markActive,{passive:true}));
+function flushSiteTime(){if(!_siteTimeUnsaved)return;_siteTimeUnsaved=0;S();}
+function updateSiteTimeUI(){const mins=Math.floor(Math.max(0,Number(U().siteTimeSecs)||0)/60),profileKey=db.users[me()?.viewing]?me().viewing:db.current,profileMins=Math.floor(Math.max(0,Number(U(profileKey).siteTimeSecs)||0)/60);document.querySelectorAll("#xdash [data-site-time]").forEach(n=>{const b=n.querySelector("b");if(b)b.textContent="⏱ "+mins+" min"});document.querySelectorAll("#profileView [data-site-time]").forEach(n=>{const b=n.querySelector("b");if(b)b.textContent="⏱ "+profileMins+" min"})}
+setInterval(()=>{
+  if(me()&&!document.hidden&&Date.now()-_la<=120000){const p=U();p.siteTimeSecs=(Number(p.siteTimeSecs)||0)+5;_siteTimeUnsaved+=5;updateSiteTimeUI();if(_siteTimeUnsaved>=30)flushSiteTime();}
+},5000);
+addEventListener("pagehide",flushSiteTime);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSiteTime()});
+setInterval(()=>{if(!me())return;const p=U();p.seen=Date.now();p.off=false;S();badge();if(me().page==="xpeople")plist()},2000);
 
 /* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
 var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
@@ -2534,7 +2592,7 @@ function cloudPull(){if(!CLOUD_ON)return Promise.resolve();if(cpulling)return cp
       if(!l||(r.upd||0)>(l.upd||0)){db.users[k]=r;sent.u[k]=usnap(r)}map[enc(k)]=k}
     Object.keys(db.users).forEach(k=>map[enc(k)]=k);
     for(const key in pl||{}){const k=map[key];if(!k||k===db.current)continue;let r;try{r=JSON.parse(pl[key].j)}catch(_){continue}
-      const o=P[k]||{};delete o.blk;delete o.rd;delete r.blk;delete r.rd;P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
+      const o=P[k]||{};cleanLegacyPlusProfile(o);cleanLegacyPlusProfile(r);P[k]={...U(k),...r,fr:o.fr||U(k).fr,seen:o.seen,off:o.off};sent.p[k]=JSON.stringify(stripP(P[k]))}
     save();S();setChip("ok")}catch(e){setChip("err")}finally{cpulling=null}})();return cpulling}
 async function cloudTick(){if(!CLOUD_ON||!me())return;const m=db.current;
   try{if(!await epochCheck())return;if(m!==GUEST)await cj("PUT","presence/"+enc(m),{seen:Date.now(),off:false});
@@ -2565,6 +2623,9 @@ async function syncSelf(m){m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.c
       if(J(mg)!==J(sl)){P[m]={...mg,fr:p.fr,seen:p.seen,off:p.off};ch=true}
       sent.p[m]=staleLegacy?"__legacy_cleanup__":J(stripP(r));sent.rp[m]=rp.j}}
   if(ch){save();S();try{drawCourse();showStats()}catch(_){}refresh()}}
+
+/* Narrow bridge for the public review module; Firebase access remains in this closure. */
+window.reviewCloudApi={isEnabled:()=>CLOUD_ON,request:(method,path,data)=>cj(method,path,data),pull:()=>cloudPull(),push:()=>cloudPush(),syncSelf:()=>syncSelf()};
 
 /* ---------- quick chat (preset phrases + a number only, no free text) ---------- */
 const QC=["You wanna duel?","GG","What did you get on the test?","sure","nope","Good luck!","Rematch?","Nice one!","lol","Thanks!","Let's study","Ready?","Not right now","Be right back","I don't know","I'm not sure","Can you help me?","Yes","No","Maybe","That was a hard one","So close!","Good game!","Sorry!","Haha","Wait for me","Let's duel again","I'm studying right now","Can you explain it?","Thanks for the help!","See you in class","Almost had it!","Nice try!","Hold on a sec"],NUMRE=/^\d{1,3}(\.\d)?$/;
@@ -3331,6 +3392,8 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   const getReviews=u=>Array.isArray(u?.scoreReviews)?u.scoreReviews:[];
   const isAccount=()=>!!(db.current&&db.current!==GUEST&&db.users&&db.users[db.current]);
   const accountName=u=>{try{return nameOf(u)||"Student"}catch(_){return "Student"}};
+  const cloud=()=>window.reviewCloudApi&&window.reviewCloudApi.isEnabled();
+  let remoteReviewRows=[],reviewPull=null,reviewLoad=null,reviewPostBusy=false,reviewRenderHtml="";
 
   /* Accept a fraction such as 8/10 or a percentage such as 80 or 80%. */
   function parseTestScore(raw){
@@ -3390,26 +3453,15 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   const reviewForm=$("scoreReviewForm");
 
   function openScoreReview(){
-    if(!isAccount()){
-      if(window.xtoast)xtoast("Sign in or create an account to post a public review.");
-      return false;
-    }
-    $("scoreReviewScore").value="";
-    $("scoreReviewFeedback").value="";
-    $("reviewCharCount").textContent="0";
-    $("reviewFormError").textContent="";
-    updateScorePreview();
-    if(!reviewDialog.open)reviewDialog.showModal();
-    setTimeout(()=>$("scoreReviewScore").focus(),30);
-    return true;
+    if(!isAccount()){if(window.xtoast)xtoast("Sign in or create an account to post a public review.");return false;}
+    $("scoreReviewScore").value="";$("scoreReviewFeedback").value="";$("reviewCharCount").textContent="0";$("reviewFormError").textContent="";$("postReviewButton").disabled=false;$("postReviewButton").textContent="✨ Post public review";updateScorePreview();
+    if(!reviewDialog.open)reviewDialog.showModal();setTimeout(()=>$("scoreReviewScore").focus(),30);return true;
   }
   window.openScoreReview=openScoreReview;
   function updateScorePreview(){
-    const out=parseTestScore($("scoreReviewScore").value),live=$("reviewScoreLive");
-    live.classList.remove("good","bad");
-    if(!String($("scoreReviewScore").value).trim()){
-      live.textContent="Only scores of 80% or higher can be posted.";
-    }else if(!out.ok){live.textContent=out.message;live.classList.add("bad")}
+    const out=parseTestScore($("scoreReviewScore").value),live=$("reviewScoreLive");live.classList.remove("good","bad");
+    if(!String($("scoreReviewScore").value).trim())live.textContent="Only scores of 80% or higher can be posted.";
+    else if(!out.ok){live.textContent=out.message;live.classList.add("bad")}
     else if(out.qualifies){live.textContent=`${out.label} = ${fmtPct(out.percent)} · This score qualifies!`;live.classList.add("good")}
     else{live.textContent=`${out.label} = ${fmtPct(out.percent)} · You need at least 80% to post.`;live.classList.add("bad")}
   }
@@ -3421,98 +3473,124 @@ const _sn=show;show=function(p){_sn(p);mark()};mark();setInterval(mark,1000)})()
   function reviewValues(r){
     const score=Number(r?.score),total=Number(r?.total);
     if(!Number.isFinite(score)||!Number.isFinite(total)||total<=0||score<0||score>total)return null;
-    const percent=score/total*100;
-    if(percent<80||typeof r.feedback!=="string"||r.feedback.trim().length<5)return null;
+    const percent=score/total*100;if(percent<80||typeof r.feedback!=="string"||r.feedback.trim().length<5)return null;
     return {score,total,percent};
   }
   function isVisibleReview(author,r){
     const vals=reviewValues(r);if(!vals)return false;
+    if(r.version>=3||r.type==="site-score-review-v3")return r.publicPosted===true&&r.pendingPublic!==true;
     if(r.version===2||r.type==="site-score-review-v2")return true;
-    /* Keep valid reviews posted by the previous version of the site. */
-    if(r.roundId){
-      const history=Array.isArray(author?.history)?author.history:[];
-      const h=history.find(x=>String(x?.id)===String(r.roundId));
-      return !!h&&Number(h.score)===vals.score&&Number(h.total)===vals.total&&Number(h.total)>0&&Number(h.score)/Number(h.total)>=.8;
-    }
+    if(r.roundId){const history=Array.isArray(author?.history)?author.history:[];const h=history.find(x=>String(x?.id)===String(r.roundId));return !!h&&Number(h.score)===vals.score&&Number(h.total)===vals.total&&Number(h.total)>0&&Number(h.score)/Number(h.total)>=.8;}
     return r.public===true;
   }
   function scoreLabel(r,vals){
     const raw=typeof r.scoreLabel==="string"&&r.scoreLabel.trim()?r.scoreLabel.trim():`${numText(vals.score)}/${numText(vals.total)}`;
     return `${safe(raw)} <span class="muted">· ${fmtPct(vals.percent)}</span>`;
   }
+  const rowId=(r,fallback)=>String(r.id||fallback||`${r.date||0}:${r.score}/${r.total}:${r.feedback||""}`);
+  function collectReviews(){
+    const map=new Map();
+    for(const r of remoteReviewRows){if(!reviewValues(r))continue;map.set(rowId(r),{id:rowId(r),authorName:String(r.authorName||"Student"),review:r,values:reviewValues(r)});}
+    Object.entries(db.users||{}).forEach(([key,author])=>getReviews(author).forEach((r,i)=>{
+      if(!isVisibleReview(author,r))return;const id=rowId(r,key+":"+i);
+      if(!map.has(id))map.set(id,{id,authorName:accountName(author),review:r,values:reviewValues(r)});
+    }));
+    return [...map.values()].sort((a,b)=>(Number(b.review.date)||0)-(Number(a.review.date)||0));
+  }
+  function drawScoreReviews(){
+    const box=$("reviews");if(!box)return;
+    const all=collectReviews(),average=all.length?all.reduce((sum,x)=>sum+x.values.percent,0)/all.length:0;
+    const pending=isAccount()?getReviews(me()).filter(r=>r&&r.pendingPublic===true&&reviewValues(r)):[];
+    const pendingHtml=pending.length?`<div class="review-pending-box"><b>Saved on this device · waiting to publish</b><p class="muted">These reviews are not public yet. The site will retry when your connection is available.</p>${pending.map(r=>`<article class="review-entry"><div class="review-entry-head"><strong>${safe(accountName(me()))}</strong><span class="review-score-pill">${scoreLabel(r,reviewValues(r))}</span></div><p>${safe(r.feedback)}</p></article>`).join("")}</div>`:"";
+    const cta=isAccount()?`<button type="button" data-write-review="1">✨ Write a review</button>`:`<div style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Want to share your result? Sign in or create an account to post a review.</p><button type="button" class="gray" data-review-signin="1">Sign in / create account</button></div>`;
+    const stats=all.length?`<div class="review-public-stats"><div class="review-public-stat"><b>${all.length}</b><span>Public reviews</span></div><div class="review-public-stat"><b>${fmtPct(average)}</b><span>Average score reported</span></div></div>`:"";
+    const cards=all.length?all.map(({authorName,review,values},i)=>`<article class="review-entry" style="--review-order:${Math.min(i,8)}"><div class="review-entry-head"><strong>${safe(authorName)}</strong><span class="review-score-pill">${scoreLabel(review,values)}</span><time class="review-date">${Number.isFinite(Number(review.date))?new Date(Number(review.date)).toLocaleDateString():""}</time></div><p>${safe(review.feedback)}</p></article>`).join(""):`<div class="review-empty"><span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how the website helped you prepare for a test.</p></div>`;
+    const html=`<div class="review-public-hero"><p class="eyebrow">Student experiences · Public</p><h2>⭐ Test Reviews</h2><p class="muted" style="margin:0">See how students did on their tests and how Mr. Gannon Test Helper helped them prepare. Every review here is public.</p>${cta}</div>${pendingHtml}${stats}<div class="review-public-list-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0"><h3 style="margin:0">Student reviews</h3><div style="display:flex;align-items:center;gap:10px"><span class="muted">${all.length} shared ${all.length===1?"experience":"experiences"}</span><button type="button" class="gray chip2" data-refresh-reviews>↻ Refresh</button></div></div>${cards}`;
+    /* Avoid remounting the review cards on every poll; this prevents animation flicker and lost scroll. */
+    if(html===reviewRenderHtml&&box.dataset.reviewRendered==="1")return;
+    const top=box.scrollTop;box.innerHTML=html;box.scrollTop=top;reviewRenderHtml=html;box.dataset.reviewRendered="1";
+  }
+  window.drawScoreReviews=drawScoreReviews;
+
+  async function fetchGlobalReviews(){
+    const api=window.reviewCloudApi;if(!api||!api.isEnabled())return remoteReviewRows;
+    if(reviewPull)return reviewPull;
+    reviewPull=(async()=>{
+      const data=await api.request("GET","publicReviews");
+      remoteReviewRows=Object.entries(data||{}).map(([key,r])=>({...r,id:r?.id||key})).filter(r=>reviewValues(r));
+      const known=new Set(remoteReviewRows.map(r=>rowId(r)));let changed=false;
+      if(isAccount())getReviews(me()).forEach(r=>{if(r&&r.pendingPublic===true&&known.has(rowId(r))){r.pendingPublic=false;r.publicPosted=true;changed=true}});
+      if(changed)save();
+      return remoteReviewRows;
+    })().catch(()=>remoteReviewRows).finally(()=>{reviewPull=null});
+    return reviewPull;
+  }
+  async function retryPendingReviews(){
+    const api=window.reviewCloudApi,u=me();if(!api||!api.isEnabled()||!isAccount()||!u)return;
+    const known=new Set(remoteReviewRows.map(r=>rowId(r)));
+    const pending=getReviews(u).filter(r=>r&&r.pendingPublic===true&&!known.has(rowId(r)));
+    for(const r of pending){
+      try{
+        const payload={id:r.id,type:"site-score-review-v3",version:3,authorName:accountName(u),score:r.score,total:r.total,scoreLabel:r.scoreLabel,feedback:r.feedback,date:r.date};
+        await api.request("PUT","publicReviews/"+encodeURIComponent(r.id),payload);
+        r.pendingPublic=false;r.publicPosted=true;remoteReviewRows.push(payload);save();
+      }catch(_){break}
+    }
+  }
+  async function loadPublicReviews(){
+    if(reviewLoad)return reviewLoad;
+    reviewLoad=(async()=>{
+      const api=window.reviewCloudApi;
+      if(api&&api.isEnabled()){
+        await Promise.allSettled([api.pull(),fetchGlobalReviews()]);
+        await retryPendingReviews();
+        if(isAccount()&&api.syncSelf)await api.syncSelf().catch(()=>{});
+      }
+      drawScoreReviews();
+    })().finally(()=>{reviewLoad=null});
+    return reviewLoad;
+  }
 
   reviewForm.addEventListener("submit",async e=>{
-    e.preventDefault();
+    e.preventDefault();if(reviewPostBusy)return;
     const u=me(),score=parseTestScore($("scoreReviewScore").value),feedback=$("scoreReviewFeedback").value.trim();
     if(!isAccount()||!u){$("reviewFormError").textContent="Sign in with an account before posting a review.";return}
     if(!score.ok){$("reviewFormError").textContent=score.message;return}
     if(!score.qualifies){$("reviewFormError").textContent=`Your score is ${fmtPct(score.percent)}. You need 80% or higher to post a review.`;return}
     if(feedback.length<10){$("reviewFormError").textContent="Please write at least 10 characters about how the website helped you.";return}
-    const button=$("postReviewButton");button.disabled=true;button.textContent="Posting…";
+    reviewPostBusy=true;const button=$("postReviewButton");button.disabled=true;button.textContent="Posting…";reviewForm.classList.add("review-posting");
+    const id="public-review-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+    const record={id,version:3,type:"site-score-review-v3",score:score.earned,total:score.total,percent:score.percent,scoreLabel:score.label,feedback:feedback.slice(0,600),date:Date.now(),pendingPublic:false,publicPosted:false};
     try{
-      u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];
-      u.scoreReviews.push({
-        id:"public-review-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
-        version:2,type:"site-score-review-v2",score:score.earned,total:score.total,
-        percent:score.percent,scoreLabel:score.label,feedback:feedback.slice(0,600),date:Date.now()
-      });
-      save();
-      /* Push the account record through the site's existing Firebase sync immediately. */
-      let synced=!CLOUD_ON;
-      if(CLOUD_ON&&typeof cloudPush==="function")synced=await cloudPush()!==false;
-      reviewDialog.close();
-      drawScoreReviews();
-      if(window.xtoast)xtoast(synced?"🎉 Your review is posted for everyone to see!":"Your review is saved on this device. It could not reach the public server right now.");
+      u.scoreReviews=Array.isArray(u.scoreReviews)?u.scoreReviews:[];u.scoreReviews.push(record);save();
+      const api=window.reviewCloudApi;
+      if(api&&api.isEnabled()){
+        const payload={id,type:record.type,version:3,authorName:accountName(u),score:record.score,total:record.total,scoreLabel:record.scoreLabel,feedback:record.feedback,date:record.date};
+        try{await api.request("PUT","publicReviews/"+encodeURIComponent(id),payload);record.publicPosted=true;remoteReviewRows=remoteReviewRows.filter(x=>rowId(x)!==id);remoteReviewRows.push(payload);save();}
+        catch(err){record.pendingPublic=true;save();}
+      }else record.pendingPublic=true;
+      reviewDialog.close();drawScoreReviews();
+      if(record.publicPosted){if(window.xtoast)xtoast("🎉 Your review is posted publicly for everyone to see!");}
+      else if(window.xtoast)xtoast("Saved on this device. It is not public yet; the site will retry when it can connect.");
     }catch(err){
-      $("reviewFormError").textContent="The review could not be synced right now. Please try again.";
-    }finally{button.disabled=false;button.textContent="✨ Post public review"}
+      u.scoreReviews=(u.scoreReviews||[]).filter(r=>r.id!==id);save();$("reviewFormError").textContent="The review could not be saved. Please try again.";
+    }finally{
+      reviewPostBusy=false;button.disabled=false;button.textContent="✨ Post public review";reviewForm.classList.remove("review-posting");
+    }
   });
-
-  function drawScoreReviews(){
-    const box=$("reviews");if(!box)return;
-    const all=[];
-    Object.entries(db.users||{}).forEach(([key,author])=>getReviews(author).forEach(r=>{
-      if(isVisibleReview(author,r))all.push({key,author,review:r,values:reviewValues(r)});
-    }));
-    all.sort((a,b)=>(Number(b.review.date)||0)-(Number(a.review.date)||0));
-    const average=all.length?all.reduce((sum,x)=>sum+x.values.percent,0)/all.length:0;
-    const cta=isAccount()
-      ? `<button type="button" data-write-review="1">✨ Write a review</button>`
-      : `<div style="margin-top:12px"><p class="muted" style="margin:0 0 8px">Want to share your result? Sign in or create an account to post a review.</p><button type="button" class="gray" data-review-signin="1">Sign in / create account</button></div>`;
-    const stats=all.length?`<div class="review-public-stats"><div class="review-public-stat"><b>${all.length}</b><span>Public reviews</span></div><div class="review-public-stat"><b>${fmtPct(average)}</b><span>Average score reported</span></div></div>`:"";
-    const cards=all.length?all.map(({author,review,values},i)=>`<article class="review-entry" style="--review-order:${Math.min(i,8)}"><div class="review-entry-head"><strong>${safe(accountName(author))}</strong><span class="review-score-pill">${scoreLabel(review,values)}</span><time class="review-date">${Number.isFinite(Number(review.date))?new Date(Number(review.date)).toLocaleDateString():""}</time></div><p>${safe(review.feedback)}</p></article>`).join("")
-      : `<div class="review-empty"><span class="emoji">⭐</span><b>No public reviews yet</b><p class="muted" style="margin:4px 0 0">Be the first to share how the website helped you prepare for a test.</p></div>`;
-    box.innerHTML=`
-      <div class="review-public-hero"><p class="eyebrow">Student experiences · Public</p><h2>⭐ Test Reviews</h2><p class="muted" style="margin:0">See how students did on their tests and how Mr. Gannon Test Helper helped them prepare. Every review here is public.</p>${cta}</div>
-      ${stats}
-      <div class="review-public-list-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0"><h3 style="margin:0">Student reviews</h3><span class="muted">${all.length} shared ${all.length===1?"experience":"experiences"}</span></div>
-      ${cards}`;
-  }
-  window.drawScoreReviews=drawScoreReviews;
 
   document.addEventListener("click",e=>{
     if(e.target.closest("[data-write-review]"))openScoreReview();
+    if(e.target.closest("[data-refresh-reviews]"))loadPublicReviews();
     if(e.target.closest("[data-review-signin]")){
       if(db.current===GUEST){db.current=null;save()}
-      if(typeof setMode==="function")setMode(false);
-      show("login");
+      if(typeof setMode==="function")setMode(false);show("login");
     }
   });
   const previousShow=show;
-  show=function(page){
-    previousShow(page);
-    if(page==="reviews"){
-      drawScoreReviews();
-      if(typeof cloudPull==="function"&&CLOUD_ON)cloudPull().then(()=>{
-        if(isAccount()&&typeof syncSelf==="function")return syncSelf().catch(()=>{});
-      }).then(drawScoreReviews).catch(()=>{});
-    }
-  };
-  /* Keep the public wall fresh for visitors who are not signed in too. */
-  setInterval(()=>{
-    if(!document.hidden&&!$("reviews").classList.contains("hidden")&&typeof cloudPull==="function"&&CLOUD_ON)
-      cloudPull().then(drawScoreReviews).catch(()=>{});
-  },30000);
+  show=function(page){previousShow(page);if(page==="reviews"){drawScoreReviews();loadPublicReviews()}};
+  setInterval(()=>{if(!document.hidden&&!$("reviews").classList.contains("hidden"))loadPublicReviews()},60000);
+  drawScoreReviews();
 })();
 </script>
 
