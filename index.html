@@ -1607,7 +1607,7 @@ const dailyStreak=u=>(u.lastDay===dayString()||u.lastDay===dayString(-1))?u.days
    to each coin payout. All bonuses stack, whether or not a badge is equipped. */
 const BADGE_COIN_BOOSTS={
   fire:1,star:1,book:1,owl:2,clover:2,rocket:2,brain:3,dragon:3,
-  gem:4,crown:5,medal:2,comet:3,panda:1,trophy:4,lightning:3,planet:5,elachampion:15,pitybreaker:0
+  gem:4,crown:5,medal:2,comet:3,panda:1,trophy:4,lightning:3,planet:5,elachampion:15,pitybreaker:0,elalegend:10
 };
 const ACHIEVEMENT_COIN_BOOSTS={
   "first-answer":1,"practice-25":1,"practice-100":1,"practice-500":2,
@@ -2229,7 +2229,27 @@ const BADGES=[{id:"fire",e:"🔥",n:"On Fire",p:30},{id:"star",e:"⭐",n:"Star",
 {id:"medal",e:"🏅",n:"Honor Roll",p:65},{id:"comet",e:"☄️",n:"Comet",p:75},{id:"panda",e:"🐼",n:"Panda Pal",p:55},
 {id:"trophy",e:"🏆",n:"Champion",p:115},{id:"lightning",e:"⚡",n:"Lightning Mind",p:95},{id:"planet",e:"🪐",n:"Space Explorer",p:125},
 {id:"elachampion",e:"📜",n:"ELA Champion",p:0,eventOnly:true},
-{id:"pitybreaker",e:"🛡️",n:"Pity Breaker",p:1000,fixedPrice:true}];
+{id:"pitybreaker",e:"🛡️",n:"Pity Breaker",p:1000,fixedPrice:true},
+{id:"elalegend",e:"🌟",n:"ELA Legend",p:3205,fixedPrice:true}];
+function equippedBadgeIds(u){
+  if(!u)return [];
+  const own=u.own||{};
+  const source=Array.isArray(u.badges)?u.badges:(u.badge?[u.badge]:[]);
+  return [...new Set(source.filter(id=>typeof id==="string"&&own["b_"+id]&&BADGES.some(x=>x.id===id)))].slice(0,3);
+}
+function setEquippedBadgeIds(u,ids){
+  if(!u)return;
+  const own=u.own||{};
+  const clean=[...new Set((Array.isArray(ids)?ids:[]).filter(id=>typeof id==="string"&&own["b_"+id]&&BADGES.some(x=>x.id===id)))].slice(0,3);
+  u.badges=clean;
+  u.badge=clean[0]||""; // legacy compatibility for older site code and saved accounts
+}
+function toggleEquippedBadge(u,id){
+  const current=equippedBadgeIds(u);
+  if(current.includes(id)){setEquippedBadgeIds(u,current.filter(x=>x!==id));return true;}
+  if(current.length>=3)return false;
+  current.push(id);setEquippedBadgeIds(u,current);return true;
+}
 (()=>{const st=document.createElement("style");st.textContent=NFX.map(x=>x.g?`.nfx-${x.id}{background:${x.g};background-size:${x.a?"300% 100%":"100% 100%"};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:700${x.a?`;animation:nfxs ${x.a} linear infinite`:""}}`:`.nfx-${x.id}{${x.s};font-weight:700}`).join("\n")+"\n@keyframes nfxs{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.nfx{animation:none!important}}.nbadge{margin-right:4px;font-style:normal}";document.head.appendChild(st)})();
 (()=>{const st=document.createElement("style");st.textContent=".nfx-elatoken{filter:drop-shadow(0 0 5px #facc15aa);text-shadow:0 0 10px #c084fc88;font-weight:900!important}";document.head.appendChild(st)})();
 function nameTag(u){
@@ -2237,8 +2257,8 @@ function nameTag(u){
   if(NAME_FONTS[u.nameFont])e.style.fontFamily=`'${u.nameFont}',${NAME_FONTS[u.nameFont]}`;
   const o=u.own||{};
   if(u.nameFx&&o["n_"+u.nameFx]&&NFX.some(x=>x.id===u.nameFx))e.classList.add("nfx","nfx-"+u.nameFx);
-  const bd=u.badge&&o["b_"+u.badge]&&BADGES.find(x=>x.id===u.badge);
-  if(bd){const w=el("span","");const i=el("i","nbadge",bd.e);i.title=bd.n;w.append(i,e);return w}
+  const badgeIds=equippedBadgeIds(u);
+  if(badgeIds.length){const w=el("span","");badgeIds.forEach(id=>{const bd=BADGES.find(x=>x.id===id);if(bd){const i=el("i","nbadge",bd.e);i.title=bd.n;w.append(i)}});w.append(e);return w}
   return e;
 }
 Object.keys(NAME_FONTS).forEach(n=>{const o=el("option","",n);o.style.fontFamily=n;$("fontSelect").appendChild(o);});
@@ -5229,15 +5249,18 @@ function drawCustomPick(){const u=me(),edit=$("profileEdit");if(!u||!edit||db.cu
       if(d.shop)return show("shop");
       if(d.nx!==undefined&&(d.nx===""||(u.own&&u.own["n_"+d.nx])))u.nameFx=d.nx;
       else if(d.pl!==undefined&&(d.pl===""||(u.own&&u.own["p_"+d.pl])))u.plate=d.pl;
-      else if(d.bd!==undefined&&(d.bd===""||(u.own&&u.own["b_"+d.bd])))u.badge=d.bd;
+      else if(d.bd!==undefined){
+        if(d.bd==="")setEquippedBadgeIds(u,[]);
+        else if(!(u.own&&u.own["b_"+d.bd])||!toggleEquippedBadge(u,d.bd))return say("You can equip up to 3 badges. Unequip one first.");
+      }
       else return;
       save();try{showStats()}catch(_){}drawProfile();scrollTo(0,y);say("Saved")});
     box.addEventListener("change",e=>{if(e.target.id==="cuTheme"){const u=me(),v=e.target.value;db.theme=v;u.theme=v;save();applyTheme();say("Theme changed")}})}
   const o=u.own||{},nm=esc(nameOf(u)),rk=coinRankOf(u),ownP=PLATES.filter(x=>o["p_"+x.id]),cpl=u.plate&&o["p_"+u.plate]?u.plate:"";
-  const ownN=NFX.filter(x=>o["n_"+x.id]),ownB=BADGES.filter(x=>o["b_"+x.id]),cn=u.nameFx&&o["n_"+u.nameFx]?u.nameFx:"",cb=u.badge&&o["b_"+u.badge]?u.badge:"";
+  const ownN=NFX.filter(x=>o["n_"+x.id]),ownB=BADGES.filter(x=>o["b_"+x.id]),cn=u.nameFx&&o["n_"+u.nameFx]?u.nameFx:"",selectedBadges=equippedBadgeIds(u);
   const th=[...$("themeSelect").options].map(x=>`<option value="${x.value}" ${x.value===(u.theme||db.theme)?"selected":""}>${esc(x.textContent)}</option>`).join("");
   box.innerHTML=`<p><b>✨ Name effect</b> <span class="muted">· everyone can see it</span></p><div class="fpick"><button class="gray ${cn===""?"on":""}" data-nx="" aria-pressed="${cn===""}"><span>${nm}</span><span>None</span></button>${ownN.map(x=>`<button class="gray ${cn===x.id?"on":""}" data-nx="${x.id}" aria-pressed="${cn===x.id}"><span class="nfx nfx-${x.id}">${nm}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownN.length?"":`<p class="muted">You don't own any name effects yet.</p>`}
-  <p><b>🏅 Badge</b></p><div class="fpick"><button class="gray ${cb===""?"on":""}" data-bd="" aria-pressed="${cb===""}"><span style="font-size:22px">∅</span><span>None</span></button>${ownB.map(x=>`<button class="gray ${cb===x.id?"on":""}" data-bd="${x.id}" aria-pressed="${cb===x.id}"><span style="font-size:24px">${x.e}</span><span>${esc(x.n)}</span></button>`).join("")}</div>${ownB.length?"":`<p class="muted">You don't own any badges yet.</p>`}
+  <p><b>🏅 Badges · ${selectedBadges.length}/3 equipped</b> <span class="muted">· Select up to three; click an equipped badge to remove it.</span></p><div class="fpick"><button class="gray ${selectedBadges.length===0?"on":""}" data-bd="" aria-pressed="${selectedBadges.length===0}"><span style="font-size:22px">∅</span><span>None</span></button>${ownB.map(x=>{const on=selectedBadges.includes(x.id);return `<button class="gray ${on?"on":""}" data-bd="${x.id}" aria-pressed="${on}"><span style="font-size:24px">${x.e}</span><span>${esc(x.n)}</span>${on?`<small>Equipped</small>`:""}</button>`}).join("")}</div>${ownB.length?"":`<p class="muted">You don't own any badges yet.</p>`}
   <p><b>🪪 Name plate</b> <span class="muted">· shows on People, Friends and your profile</span></p><div class="fpick"><button class="gray ${cpl===""?"on":""}" data-pl=""><span>None</span></button>${ownP.map(x=>`<button class="gray plbtn ${cpl===x.id?"on":""}" data-pl="${x.id}" aria-pressed="${cpl===x.id}">${platePv(u,x)}<span>${esc(x.n)}</span></button>`).join("")}</div>${ownP.length?"":`<p class="muted">You don't own any name plates yet.</p>`}
   <p><b>🎨 Theme</b></p><p><select id="cuTheme" aria-label="Theme">${th}</select> <button class="gray" data-shop="1">🛍 Get more in the Shop</button></p>`}
 const _dp=drawProfile;drawProfile=function(){_dp();drawFramePick();drawProfileFramePick();drawCustomPick()};
@@ -5257,11 +5280,16 @@ function swatch(t){const c=t.c;return `<div class="sw" style="background:${c.pag
 let shopTab="themes";
 const NFXby=id=>NFX.find(x=>x.id===id),BDby=id=>BADGES.find(x=>x.id===id);
 NFX.forEach(x=>x.p=Math.round(x.p*1.5/5)*5);BADGES.forEach(x=>{if(!x.fixedPrice)x.p=Math.round(x.p*1.5/5)*5});
+const ELA_LEGEND_BADGE=BADGES.find(x=>x.id==="elalegend");if(ELA_LEGEND_BADGE)ELA_LEGEND_BADGE.p=10000;
 const pbtn=(attr,id,p,b)=>`<button data-${attr}="${id}" ${b>=p?"":"disabled"}>${b>=p?"Buy":"Need "+(p-b)+" more"} · ${p} 🪙</button>`;
 function nameCards(u,b){const nm=esc(nameOf(u));return `<p class="muted">Name effects change how your name looks <b>everywhere</b>: leaderboards, People, Friends and your profile.</p>${u.nameFx&&u.own&&u.own["n_"+u.nameFx]?`<p><button class="gray" data-nnone="1">Remove my name effect</button></p>`:""}<div class="shopgrid">${NFX.map(x=>{const own=u.own&&u.own["n_"+x.id],on=u.nameFx===x.id&&own;
   return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ${x.id==="elatoken"?"ELA Token exclusive":"ELA Chest reward · 1.5%"}</span>`:pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
-function badgeCards(u,b){return `<p class="muted">Badges appear next to your name. Most owned badges add coin bonuses to every payout. <b>Bonuses stack, even when a badge is not equipped.</b> Your current stacked bonus: <b>+${badgeCoinBoost(u)} 🪙 per payout.</b> The <b>Lucky 🍀 badge gives +5% chest luck</b>, the <b>Champion 🏆 and ELA Champion 📜 badges each add +45% ELA Token-only luck</b>, and <b>Pity Breaker 🛡️ reduces only your ELA Token hard-pity limit by 30%</b>. These effects work while owned, even when unequipped; the two Champion bonuses do not stack.</p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own,boost=BADGE_COIN_BOOSTS[x.id]??0;
-  return `<div class="scard"><div class="npv big ${x.eventOnly?"ela-badge-preview":""}">${x.e}</div><h3>${esc(x.n)}</h3>${boost?`<p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p>`:`<p class="badge-boost">Special effect · no coin payout bonus</p>`}${x.id==="clover"?`<p class="badge-boost ela-lucky-badge-note">🍀 +5% rare-reward chest luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="trophy"?`<p class="badge-boost ela-lucky-badge-note">🏆 +45% ELA Token-only luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="elachampion"?`<p class="badge-boost ela-lucky-badge-note">📜 +45% ELA Token-only luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="pitybreaker"?`<p class="badge-boost ela-lucky-badge-note">🛡️ −30% ELA Token pity ${own?"· active":"· when owned"}</p>`:""}<div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 0.49%</span>`:pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+function badgeCards(u,b){
+  const equipped=equippedBadgeIds(u);
+  return `<p class="muted">Badges appear next to your name. You can equip up to <b>3 badges total</b> (${equipped.length}/3 equipped). Most owned badges add coin bonuses to every payout. <b>Bonuses stack, even when a badge is not equipped.</b> Your current stacked bonus: <b>+${badgeCoinBoost(u)} 🪙 per payout.</b> The <b>Lucky 🍀 badge gives +5% chest luck</b>; <b>ELA Champion 📜 gives +45% ELA Token luck only</b>; <b>Pity Breaker 🛡️ reduces ELA Token pity by 30%</b>; and <b>ELA Legend 🌟 gives +30% rare-reward luck and reduces every rare-reward pity limit by 35%</b>. These perks work while owned, even when unequipped.</p>${equipped.length?`<p><button class="gray" data-bnone="1">Unequip all badges</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=equipped.includes(x.id),boost=BADGE_COIN_BOOSTS[x.id]??0;
+    const equipButton=on?`<button data-buse="${x.id}">Unequip</button>`:equipped.length>=3?`<button disabled>Slots full · 3/3</button>`:`<button data-buse="${x.id}">Equip</button>`;
+    return `<div class="scard"><div class="npv big ${x.eventOnly?"ela-badge-preview":""}">${x.e}</div><h3>${esc(x.n)}</h3>${boost?`<p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p>`:`<p class="badge-boost">Special effect · no coin payout bonus</p>`}${x.id==="clover"?`<p class="badge-boost ela-lucky-badge-note">🍀 +5% rare-reward chest luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="elachampion"?`<p class="badge-boost ela-lucky-badge-note">📜 +45% ELA Token luck only ${own?"· active":"· when owned"}</p>`:""}${x.id==="pitybreaker"?`<p class="badge-boost ela-lucky-badge-note">🛡️ −30% ELA Token hard pity ${own?"· active":"· when owned"}</p>`:""}${x.id==="elalegend"?`<p class="badge-boost ela-lucky-badge-note">🌟 +30% rare-reward luck · −35% pity for all four rare rewards ${own?"· active":"· when owned"}</p>`:""}<div class="row">${own?equipButton:x.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 0.49%</span>`:pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">${on?"Owned · Equipped":"Owned"}</p>`:""}</div>`}).join("")}</div>`;
+}
 const PLby=id=>PLATES.find(x=>x.id===id);
 const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<b>${esc(nameOf(u))}</b></div>`;
 function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
@@ -5290,13 +5318,15 @@ function elaIsWeekendLuck(now=Date.now()){
 function elaLuckProfile(u=me(),chestNumber=(Number(u&&u.elaChestsOpened)||0)+1){
   const luckyChest=Number(chestNumber)>0&&Number(chestNumber)%10===0;
   const weekend=elaIsWeekendLuck();
-  const luckyBadge=!!(u&&u.own&&u.own["b_clover"]);
-  const championBadge=!!(u&&u.own&&(u.own["b_trophy"]||u.own["b_elachampion"]));
+  const own=u&&u.own||{};
+  const luckyBadge=!!own["b_clover"];
+  const legendBadge=!!own["b_elalegend"];
+  const elaChampionBadge=!!own["b_elachampion"];
   const luckyChestMultiplier=luckyChest?5:1;
   const weekendMultiplier=weekend?1.2:1;
-  const badgeMultiplier=luckyBadge?1.05:1;
-  const championTokenMultiplier=championBadge?1.45:1;
-  return {chestNumber:Number(chestNumber)||1,luckyChest,weekend,luckyBadge,championBadge,championTokenMultiplier,luckyChestMultiplier,weekendMultiplier,badgeMultiplier,weightMultiplier:luckyChestMultiplier*weekendMultiplier*badgeMultiplier};
+  const badgeMultiplier=(luckyBadge?1.05:1)*(legendBadge?1.30:1);
+  const championTokenMultiplier=elaChampionBadge?1.45:1;
+  return {chestNumber:Number(chestNumber)||1,luckyChest,weekend,luckyBadge,legendBadge,elaChampionBadge,championTokenMultiplier,luckyChestMultiplier,weekendMultiplier,badgeMultiplier,weightMultiplier:luckyChestMultiplier*weekendMultiplier*badgeMultiplier};
 }
 function elaAdjustedOdds(u=me(),chestNumber=(Number(u&&u.elaChestsOpened)||0)+1){
   const luck=elaLuckProfile(u,chestNumber);
@@ -5343,7 +5373,7 @@ const ELA_PITY_TRACKS=[
   {id:"token",label:"ELA Token",baseChance:.01}
  ].map(track=>{
   const calculated=elaPityThreshold(track.baseChance);
-  // The ELA Token starts at 15,000 consecutive misses; Pity Breaker reduces this personal cap by 30%.
+  // ELA Legend reduces every rare-reward pity limit by 35%; Pity Breaker further reduces the token limit by 30%.
   return {...track,...calculated,...(track.id==="token"?{pityMisses:15000,guarantee:15001}:{})};
 });
 
@@ -5351,13 +5381,20 @@ const ELA_PITY_TRACKS=[
 const ELA_TOKEN_BASE_PITY=15000;
 function elaSafeChestCount(value){const n=Number(value);return Number.isFinite(n)&&n>0?Math.floor(n):0;}
 function elaTokenPityLimit(u=me()){
-  return u&&u.own&&u.own["b_pitybreaker"]?Math.ceil(ELA_TOKEN_BASE_PITY*.7):ELA_TOKEN_BASE_PITY;
+  const own=u&&u.own||{};
+  const universalMultiplier=own["b_elalegend"]?.65:1;
+  const tokenMultiplier=own["b_pitybreaker"]?.7:1;
+  return Math.max(1,Math.ceil(ELA_TOKEN_BASE_PITY*universalMultiplier*tokenMultiplier));
 }
 function elaPityTracksFor(u=me()){
+  const own=u&&u.own||{};
+  const universalBadgeReduction=!!own["b_elalegend"];
+  const tokenBadgeReduction=!!own["b_pitybreaker"];
   return ELA_PITY_TRACKS.map(track=>{
-    if(track.id!=="token")return track;
-    const pityMisses=elaTokenPityLimit(u);
-    return {...track,pityMisses,guarantee:pityMisses+1,badgeReduction:!!(u&&u.own&&u.own["b_pitybreaker"])};
+    const pityMisses=track.id==="token"
+      ?elaTokenPityLimit(u)
+      :Math.max(1,Math.ceil(track.pityMisses*(universalBadgeReduction?.65:1)));
+    return {...track,pityMisses,guarantee:pityMisses+1,universalBadgeReduction,badgeReduction:track.id==="token"&&tokenBadgeReduction};
   });
 }
 function elaPityState(u=me()){
@@ -5440,11 +5477,12 @@ function elaPityHTML(u){
     const status=claimed?"CLAIMED · 100-coin backup":ready?(queuePosition===0?"GUARANTEED ON NEXT AVAILABLE CHEST":`GUARANTEED · QUEUE #${queuePosition+1}`):`Dry chests: ${misses.toLocaleString()} / ${limit.toLocaleString()}`;
     const footer=claimed?"One token per account":`Base: ${track.baseChance}% each · average wait ≈ ${Math.round(track.averageWait).toLocaleString()} chests`;
     const cumulativeChance=100*(1-Math.pow(1-track.baseChance/100,limit));
-    const pityDetail=claimed?"":track.id==="token"?`${track.badgeReduction?"Pity Breaker −30% · ":""}${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses · next eligible chest is guaranteed`:`${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses · next eligible chest is guaranteed`;
+    const reductions=[track.universalBadgeReduction?"ELA Legend −35% all pity":"",track.badgeReduction?"Pity Breaker −30% token":""].filter(Boolean).join(" · ");
+    const pityDetail=claimed?"":`${reductions?reductions+" · ":""}${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses · next eligible chest is guaranteed`;
     return `<div class="ela-pity-card ${ready?"is-ready":""} ${claimed?"is-claimed":""}"><div class="ela-pity-card-top"><b>${track.label}</b><span>${claimed?"✓":ready?(queuePosition===0?"NEXT":"QUEUED"):"PITY"}</span></div><div class="ela-pity-meter"><i style="width:${progress}%"></i></div><strong>${status}</strong><small>${footer}</small>${pityDetail?`<small>${pityDetail}</small>`:""}</div>`;
   }).join("");
   const tokenLimit=elaTokenPityLimit(u);
-  return `<section class="ela-pity-panel"><div class="ela-pity-heading"><div><h3>🛡️ RARE-REWARD PITY</h3><p>Each rare reward has its own dry-chest counter. Getting that reward resets only its counter.</p></div><span>4 RARE-REWARD TRACKS</span></div><div class="ela-pity-grid">${cards}</div><p class="ela-pity-footnote">The ELA Token starts at 15,000 consecutive misses. The Pity Breaker badge reduces its owner's token hard-pity limit by 30%. Current token hard pity: ${tokenLimit.toLocaleString()} misses. Other rare rewards keep their own 95%-cumulative hard-pity limits. Luck boosts can make rewards arrive sooner. Coin drops have no separate pity because their three tiers already make up 95% of the base odds. If several rewards reach pity together, they are delivered one per chest in queue order.</p></section>`;
+  return `<section class="ela-pity-panel"><div class="ela-pity-heading"><div><h3>🛡️ RARE-REWARD PITY</h3><p>Each rare reward has its own dry-chest counter. Getting that reward resets only its counter.</p></div><span>4 RARE-REWARD TRACKS</span></div><div class="ela-pity-grid">${cards}</div><p class="ela-pity-footnote">The ELA Token starts at 15,000 consecutive misses. ELA Legend reduces all four rare-reward hard-pity limits by 35%; Pity Breaker further reduces token pity by 30%. Current token hard pity: ${tokenLimit.toLocaleString()} misses. Other rare rewards start with their own 95%-cumulative hard-pity thresholds, which ELA Legend can reduce by 35%. Luck boosts can make rewards arrive sooner. Coin drops have no separate pity because their three tiers already make up 95% of the base odds. If several rewards reach pity together, they are delivered one per chest in queue order.</p></section>`;
 }
 const elaEventActive=()=>Date.now()>=ELA_START&&Date.now()<ELA_END;
 const elaDate=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(t));
@@ -5462,7 +5500,7 @@ function elaCleanupFreeWeek(u=me()){
   if(keys.includes("f_"+u.frame))u.frame="";
   if(keys.includes("pf_"+u.profileFrame))u.profileFrame="";
   if(keys.includes("n_"+u.nameFx))u.nameFx="";
-  if(keys.includes("b_"+u.badge))u.badge="";
+  setEquippedBadgeIds(u,equippedBadgeIds(u));
   if(keys.includes("p_"+u.plate))u.plate="";
   u.elaTempOwned={};u.elaFreeUntil=0;u.elaFreePassEnded=Date.now();
   return true;
@@ -5605,7 +5643,7 @@ async function grantELAChest(source,activityId,options={}){
     else{elaMakePermanent(u,key);u.nameFx="elaprism";message={title:"ELA Prism Surge unlocked!",icon:`<span class="ela-name-prize">ELA</span>`,body:"Your animated name effect has been added permanently and equipped."};}
   }else if(rewardId==="champion"){
     const key="b_elachampion";if(u.own[key]&&!elaIsTemporary(u,key)){coins=100;u.tk=(Number(u.tk)||0)+coins;message={title:"Duplicate converted!",icon:"🪙",body:"You already own ELA Champion, so you received 100 coins instead."};}
-    else{elaMakePermanent(u,key);u.badge="elachampion";message={title:"ELA Champion badge!",icon:`<span class="ela-badge-prize">📜</span>`,body:"A limited ELA Champion badge has been added permanently and equipped."};}
+    else{elaMakePermanent(u,key);const equipped=equippedBadgeIds(u);if(!equipped.includes("elachampion")&&equipped.length<3)equipped.push("elachampion");setEquippedBadgeIds(u,equipped);message={title:"ELA Champion badge!",icon:`<span class="ela-badge-prize">📜</span>`,body:"A limited ELA Champion badge has been added permanently. It was equipped if a badge slot was available."};}
   }else if(rewardId==="token"){
     const claim=await elaReserveAccountToken(u);
     if(claim.awarded){
@@ -5621,12 +5659,12 @@ async function grantELAChest(source,activityId,options={}){
       awardedId=null;if(forcedId==="token")failedForcedId="token";
     }
   }
-  if(luckProfile.luckyChest||luckProfile.weekend||luckProfile.luckyBadge||luckProfile.championBadge){
+  if(luckProfile.luckyChest||luckProfile.weekend||luckProfile.luckyBadge||luckProfile.elaChampionBadge){
     const luckNotes=[];
     if(luckProfile.luckyChest)luckNotes.push("5× Luck Chest #"+chestNumber);
     if(luckProfile.weekend)luckNotes.push("Weekend 1.2× luck");
     if(luckProfile.luckyBadge)luckNotes.push("Lucky badge +5% rare-reward luck");
-    if(luckProfile.championBadge)luckNotes.push("Champion / ELA Champion badge +45% ELA Token-only luck");
+    if(luckProfile.elaChampionBadge)luckNotes.push("ELA Champion +45% ELA Token luck only");
     message.body+=` Luck boosts applied: ${luckNotes.join(" · ")}.`;
   }
   if(forcedId)message.body+=" A pity guarantee took priority over the random roll.";
@@ -5641,7 +5679,7 @@ async function grantELAChest(source,activityId,options={}){
     else message.body+=" 🌐 Global announcement is pending sync; the reward is saved to your account.";
   }
   elaPityRecordChest(u,awardedId,failedForcedId,claimKey);
-  u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,championBadge:luckProfile.championBadge,championTokenMultiplier:luckProfile.championTokenMultiplier,weightMultiplier:luckProfile.weightMultiplier}};
+  u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,legendBadge:luckProfile.legendBadge,championTokenMultiplier:luckProfile.championTokenMultiplier,weightMultiplier:luckProfile.weightMultiplier}};
   save();
   if(u.page==="shop")drawShop();
   if(typeof showStats==="function")try{showStats()}catch(_){}
@@ -5736,7 +5774,8 @@ function elaEventHTML(u){
     `<span class="ela-luck-chip ${luck.luckyChest?"is-active":""}">${luck.luckyChest?"✦ 5× Luck Chest active":"5× Luck Chest every 10th chest"}</span>`,
     `<span class="ela-luck-chip ${luck.weekend?"is-active":""}">${luck.weekend?"✓ Weekend 1.2× luck active":"Weekend 1.2× luck · Sat–Sun ET"}</span>`,
     `<span class="ela-luck-chip ${luck.luckyBadge?"is-active":""}">${luck.luckyBadge?"✓ Lucky badge +5% active":"Lucky badge +5% · when owned"}</span>`,
-    `<span class="ela-luck-chip ${luck.championBadge?"is-active":""}">${luck.championBadge?"✓ Champion / ELA Champion +45% Token-only luck":"Champion / ELA Champion +45% Token-only · when owned"}</span>`
+    `<span class="ela-luck-chip ${luck.legendBadge?"is-active":""}">${luck.legendBadge?"✓ ELA Legend +30% luck active":"ELA Legend +30% luck · when owned"}</span>`,
+    `<span class="ela-luck-chip ${luck.elaChampionBadge?"is-active":""}">${luck.elaChampionBadge?"✓ ELA Champion +45% Token-only luck active":"ELA Champion +45% Token-only luck · when owned"}</span>`,
   ].join("");
   const rows=nextChestItems.map((item,i)=>{
     const label=i===6?(tokenAlreadyClaimed?"ELA Token slot (converts to 100 coins)":"ELA Token · one per account"):item.label;
@@ -5757,10 +5796,10 @@ function elaEventHTML(u){
   <section id="elaGlobalStatus" class="ela-global-status" aria-live="polite"><b>🌐 GLOBAL RARE REWARDS</b><p>Loading global totals…</p></section>
   <section class="ela-earn-rules" aria-label="How to earn ELA chests"><div><b>📚 Unit activities</b><strong>3 chests</strong><small>Score 80–100% to earn 5</small></div><div><b>⚔️ Study duels</b><strong>1 chest</strong><small>Per completed duel</small></div></section>
   <div class="ela-event-stats ela-event-stats-luck"><div><b>${totalChests.toLocaleString()}</b><span>Your chests opened</span></div><div><b>${luckCount.toLocaleString()}</b><span>5× Luck Chests opened</span></div><div><b>${nextLuckIn}</b><span>Chests until next 5×</span></div><div><b>${Number(u.elaTokenCount)||0}</b><span>ELA Tokens found</span></div><div><b>${(Number(u.tk)||0).toLocaleString()}</b><span>Current coins</span></div></div>
-  <section class="ela-luck-panel"><div class="ela-luck-head"><div><h3>🍀 CHEST LUCK & LIVE ODDS</h3><p>Odds below are calculated for your next chest, using your current bonuses.</p></div><strong>${luck.weightMultiplier.toFixed(2).replace(/0+$/," ").replace(/\.$/,"").trim()}× rare-reward weight</strong></div><div class="ela-next-luck">${nextLuckText}</div><div class="ela-luck-chips">${boostChips}</div><p>5× Luck Chests happen on every 10th chest. Weekend luck runs Saturday–Sunday, Eastern Time. The Lucky badge adds 5% rare-reward luck while owned. The Champion 🏆 badge and the ELA Champion 📜 badge each grant a 45% weight boost to the ELA Token only while owned, even if unequipped. Owning both does not stack the bonus. Luck boosts are normalized to 100% after weighting. ${queuedPityTrack?`A pity reward is queued, so your next-chest odds below show the guaranteed result.`:"No pity reward is currently queued, so the next-chest odds below show the luck-adjusted random roll."}</p></section>
+  <section class="ela-luck-panel"><div class="ela-luck-head"><div><h3>🍀 CHEST LUCK & LIVE ODDS</h3><p>Odds below are calculated for your next chest, using your current bonuses.</p></div><strong>${luck.weightMultiplier.toFixed(2).replace(/0+$/," ").replace(/\.$/,"").trim()}× rare-reward weight</strong></div><div class="ela-next-luck">${nextLuckText}</div><div class="ela-luck-chips">${boostChips}</div><p>5× Luck Chests happen on every 10th chest. Weekend luck runs Saturday–Sunday, Eastern Time. The Lucky badge adds 5% rare-reward luck, ELA Legend adds 30% rare-reward luck, and ELA Champion adds 45% ELA Token-only luck while owned. The regular Champion badge has no ELA Token luck bonus. Luck boosts are normalized to 100% after weighting. ${queuedPityTrack?`A pity reward is queued, so your next-chest odds below show the guaranteed result.`:"No pity reward is currently queued, so the next-chest odds below show the luck-adjusted random roll."}</p></section>
   ${passLeft?`<div class="ela-active-pass">${ELA_TOKEN_ICON}<div><b>All-shop free pass active</b><span>Expires ${elaDate(u.elaFreeUntil)} · ${Math.ceil(passLeft/86400000)} day(s) left</span></div></div>`:""}
   ${elaPityHTML(u)}
-  <div class="ela-odds-intro"><div><h3>🎁 CHEST DROP RATES</h3><p class="muted">The large percentages show the actual chance for your next chest, including active luck boosts and any queued pity guarantee. Base chances are shown underneath. The three coin rewards total 95%; only the four rare rewards have separate pity counters.</p></div><span class="ela-odds-total">LIVE ODDS · NORMALIZED TO 100%</span></div><div class="ela-odds-grid">${oddsCards}</div><div class="ela-token-limit-note"><b>ONE ELA TOKEN PER ACCOUNT — MAXIMUM.</b> ${tokenAlreadyClaimed?"Your account has already claimed its token. Any later token-slot roll becomes 100 bonus coins.":`The 0.01% base token chance equals 1 in 10,000 on each random chest. Current token hard pity is ${tokenPityLimit.toLocaleString()} consecutive misses${u.own&&u.own["b_pitybreaker"]?" after the Pity Breaker badge reduction":""}. The next eligible chest after reaching that limit guarantees the token, subject to any earlier queued guarantee.`}</div><details class="ela-odds-details"><summary>View exact base and boosted chances</summary><div class="table-wrap"><table class="ela-odds"><thead><tr><th>Reward</th><th>Base chance</th><th>Next chest chance</th></tr></thead><tbody>${rows}<tr class="ela-total"><td>Total</td><td>100%</td><td>100%</td></tr></tbody></table></div></details>
+  <div class="ela-odds-intro"><div><h3>🎁 CHEST DROP RATES</h3><p class="muted">The large percentages show the actual chance for your next chest, including active luck boosts and any queued pity guarantee. Base chances are shown underneath. The three coin rewards total 95%; only the four rare rewards have separate pity counters.</p></div><span class="ela-odds-total">LIVE ODDS · NORMALIZED TO 100%</span></div><div class="ela-odds-grid">${oddsCards}</div><div class="ela-token-limit-note"><b>ONE ELA TOKEN PER ACCOUNT — MAXIMUM.</b> ${tokenAlreadyClaimed?"Your account has already claimed its token. Any later token-slot roll becomes 100 bonus coins.":`The 0.01% base token chance equals 1 in 10,000 on each random chest. Current token hard pity is ${tokenPityLimit.toLocaleString()} consecutive misses${u.own&&u.own["b_elalegend"]?" after ELA Legend's 35% reduction":""}${u.own&&u.own["b_pitybreaker"]?" and Pity Breaker's additional 30% token reduction":""}. The next eligible chest after reaching that limit guarantees the token, subject to any earlier queued guarantee.`}</div><details class="ela-odds-details"><summary>View exact base and boosted chances</summary><div class="table-wrap"><table class="ela-odds"><thead><tr><th>Reward</th><th>Base chance</th><th>Next chest chance</th></tr></thead><tbody>${rows}<tr class="ela-total"><td>Total</td><td>100%</td><td>100%</td></tr></tbody></table></div></details>
   <h3>✨ Event-exclusive rewards</h3><div class="ela-exclusive-grid"><div class="ela-exclusive-card"><span class="ela-frame-prize">✧</span><b>ELA Crownlight</b><small>3% base · Animated avatar frame</small></div><div class="ela-exclusive-card"><span class="ela-name-prize">ELA</span><b>ELA Prism Surge</b><small>1.5% base · Animated name text</small></div><div class="ela-exclusive-card"><span class="ela-badge-prize">📜</span><b>ELA Champion</b><small>0.49% base · Profile badge</small></div><div class="ela-exclusive-card"><span class="ela-token-mini">${ELA_TOKEN_ICON}</span><b>ELA Token</b><small>0.01% base · 1 in 10,000 · 7-day shop pass + permanent Aura</small></div></div>
   <p class="muted">The ELA Token activates immediately when found and unlocks all themes, frames, profile frames, name effects, badges and name plates for seven days. Items you already own stay permanently yours; temporary unlocks are removed when the pass expires. The ELA Token Aura, Crownplate and ELA Token Ascendant site theme are permanent, even after the free pass expires. Duplicate event cosmetics convert to 100 coins.</p>`;
 }
@@ -5921,9 +5960,9 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
   if(b.dataset.puse){const x=PLby(b.dataset.puse);if(x&&u.own&&u.own["p_"+x.id])keep(()=>{u.plate=x.id;save()});return}
   if(b.dataset.pnone){keep(()=>{u.plate="";save()});return}
   if(b.dataset.nnone){keep(()=>{u.nameFx="";save()});return}
-  if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;u.badge=x.id;save()});say("🎉 You bought "+x.n+"!");return}
-  if(b.dataset.buse){const x=BDby(b.dataset.buse);if(x&&u.own&&u.own["b_"+x.id])keep(()=>{u.badge=x.id;save()});return}
-  if(b.dataset.bnone){keep(()=>{u.badge="";save()});return}
+  if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;const equipped=equippedBadgeIds(u);if(equipped.length<3)equipped.push(x.id);setEquippedBadgeIds(u,equipped);save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.buse){const x=BDby(b.dataset.buse);if(x&&u.own&&u.own["b_"+x.id]){if(!equippedBadgeIds(u).includes(x.id)&&equippedBadgeIds(u).length>=3)return say("You can equip up to 3 badges. Unequip one first.");keep(()=>{toggleEquippedBadge(u,x.id);save()});say(equippedBadgeIds(u).includes(x.id)?"Badge equipped":"Badge unequipped")}return}
+  if(b.dataset.bnone){keep(()=>{setEquippedBadgeIds(u,[]);save()});return}
   if(b.dataset.buy){const t=by(b.dataset.buy);if(!t||t.eventOnly||owns(u,t.id)||bal(u)<t.p)return;
     if(!confirm("Buy "+t.n+" for "+t.p+" tokens?"))return;
     u.sp=(u.sp||0)+t.p;u.own=u.own||{};u.own[t.id]=1;setTheme(t.id);chip();drawShop();syncShopAccountChange();say("🎉 You bought "+t.n+"!")}
