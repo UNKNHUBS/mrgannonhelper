@@ -5025,85 +5025,22 @@ const ELA_PITY_TRACKS=[
   {id:"token",label:"ELA Token",baseChance:.01}
  ].map(track=>{
   const calculated=elaPityThreshold(track.baseChance);
-  // The ELA Token starts at 15,000 consecutive misses before community reductions.
+  // The ELA Token starts at 15,000 consecutive misses; Pity Breaker reduces this personal cap by 30%.
   return {...track,...calculated,...(track.id==="token"?{pityMisses:15000,guarantee:15001}:{})};
 });
 
-/* Shared ELA chest counter. Firebase ETag compare-and-set prevents concurrent
-   players from overwriting one another's increments. Unsent opens stay queued
-   on the account and are retried the next time the event page is available. */
-let elaGlobalChestCount=0,elaGlobalChestLoaded=false,elaGlobalChestError=false,elaGlobalChestCheckedAt=0,elaGlobalChestSyncPromise=null;
-const ELA_TOKEN_BASE_PITY=15000,ELA_GLOBAL_PITY_STEP=1000;
-function elaGlobalPityReduction(count=elaGlobalChestCount){return Math.floor(Math.max(0,Number(count)||0)/ELA_GLOBAL_PITY_STEP)*ELA_GLOBAL_PITY_STEP;}
-function elaTokenPityLimit(u=me(),count=elaGlobalChestCount){
-  const communityLimit=Math.max(0,ELA_TOKEN_BASE_PITY-elaGlobalPityReduction(count));
-  return u&&u.own&&u.own["b_pitybreaker"]?Math.ceil(communityLimit*.7):communityLimit;
+/* Personal ELA chest and pity tracking. No global counter or community pity. */
+const ELA_TOKEN_BASE_PITY=15000;
+function elaSafeChestCount(value){const n=Number(value);return Number.isFinite(n)&&n>0?Math.floor(n):0;}
+function elaTokenPityLimit(u=me()){
+  return u&&u.own&&u.own["b_pitybreaker"]?Math.ceil(ELA_TOKEN_BASE_PITY*.7):ELA_TOKEN_BASE_PITY;
 }
 function elaPityTracksFor(u=me()){
-  const reduction=elaGlobalPityReduction();
   return ELA_PITY_TRACKS.map(track=>{
     if(track.id!=="token")return track;
     const pityMisses=elaTokenPityLimit(u);
-    return {...track,pityMisses,guarantee:pityMisses+1,communityReduction:reduction,badgeReduction:!!(u&&u.own&&u.own["b_pitybreaker"])};
+    return {...track,pityMisses,guarantee:pityMisses+1,badgeReduction:!!(u&&u.own&&u.own["b_pitybreaker"])};
   });
-}
-async function elaGlobalStatsUrl(){
-  const auth=await getTok();
-  return CLOUD_URL.replace(/\/$/,"")+"/elaGlobalChestStats.json"+(auth?"?auth="+encodeURIComponent(auth):"");
-}
-async function elaReadGlobalChestCount(){
-  const url=await elaGlobalStatsUrl();
-  const response=await fetch(url,{method:"GET",headers:{"X-Firebase-ETag":"true"},cache:"no-store"});
-  if(!response.ok)throw new Error("Global chest counter read failed ("+response.status+").");
-  const record=await response.json();
-  return Math.max(0,Number(record&&record.totalOpened)||0);
-}
-function elaGlobalReceiptKey(account,claimKey){return enc(account)+"__"+enc(claimKey);}
-async function elaAtomicRegisterGlobalReceipts(receiptIds){
-  const ids=[...new Set((Array.isArray(receiptIds)?receiptIds:[]).filter(x=>typeof x==="string"&&x))];
-  if(!ids.length)return await elaReadGlobalChestCount();
-  const url=await elaGlobalStatsUrl();
-  for(let attempt=0;attempt<10;attempt++){
-    const get=await fetch(url,{method:"GET",headers:{"X-Firebase-ETag":"true"},cache:"no-store"});
-    if(!get.ok)throw new Error("Global chest counter read failed ("+get.status+").");
-    const etag=get.headers.get("ETag");
-    if(!etag)throw new Error("Firebase did not return a counter version.");
-    const current=await get.json();
-    const receipts=current&&current.receipts&&typeof current.receipts==="object"&&!Array.isArray(current.receipts)?{...current.receipts}:{};
-    const fresh=ids.filter(id=>!receipts[id]);
-    const total=Math.max(0,Number(current&&current.totalOpened)||0);
-    if(!fresh.length)return total;
-    fresh.forEach(id=>{receipts[id]=true});
-    const next=total+fresh.length;
-    const put=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json","if-match":etag},body:JSON.stringify({totalOpened:next,receipts,updatedAt:Date.now(),version:1}),cache:"no-store"});
-    if(put.status===412)continue;
-    if(!put.ok)throw new Error("Global chest counter update failed ("+put.status+").");
-    return next;
-  }
-  throw new Error("Global chest counter was busy. It will retry automatically.");
-}
-async function elaSyncGlobalChestStats(u=me(),force=false){
-  if(elaGlobalChestSyncPromise)return elaGlobalChestSyncPromise;
-  if(!force&&elaGlobalChestLoaded&&Date.now()-elaGlobalChestCheckedAt<30000&&!(Array.isArray(u&&u.elaGlobalPendingReceipts)&&u.elaGlobalPendingReceipts.length))return elaGlobalChestCount;
-  elaGlobalChestSyncPromise=(async()=>{
-    try{
-      const pending=Array.isArray(u&&u.elaGlobalPendingReceipts)?[...new Set(u.elaGlobalPendingReceipts.filter(x=>typeof x==="string"&&x))]:[];
-      const count=pending.length?await elaAtomicRegisterGlobalReceipts(pending):await elaReadGlobalChestCount();
-      elaGlobalChestCount=count;elaGlobalChestLoaded=true;elaGlobalChestError=false;elaGlobalChestCheckedAt=Date.now();
-      if(pending.length&&u){u.elaGlobalPendingReceipts=(u.elaGlobalPendingReceipts||[]).filter(x=>!pending.includes(x));save();}
-      if(u){const before=JSON.stringify(u.elaPity||{});elaPityState(u);if(JSON.stringify(u.elaPity||{})!==before)save();}
-      const countEl=document.querySelector("[data-ela-global-count]");if(countEl)countEl.textContent=count.toLocaleString();
-      const reductionEl=document.querySelector("[data-ela-global-reduction]");if(reductionEl)reductionEl.textContent="−"+elaGlobalPityReduction().toLocaleString();
-      if(u&&u.page==="shop"&&typeof shopTab!=="undefined"&&shopTab==="ela"&&typeof drawShop==="function")drawShop();
-      return count;
-    }catch(error){
-      elaGlobalChestError=true;elaGlobalChestCheckedAt=Date.now();
-      const countEl=document.querySelector("[data-ela-global-count]");if(countEl)countEl.textContent="Offline";
-      console.warn("ELA global chest counter could not sync:",error);
-      return false;
-    }finally{elaGlobalChestSyncPromise=null;}
-  })();
-  return elaGlobalChestSyncPromise;
 }
 function elaPityState(u=me()){
   if(!u)return {dry:{},pending:[]};
@@ -5150,11 +5087,11 @@ function elaPityHTML(u){
     const status=claimed?"CLAIMED · 100-coin backup":ready?(queuePosition===0?"GUARANTEED ON NEXT AVAILABLE CHEST":`GUARANTEED · QUEUE #${queuePosition+1}`):`Dry chests: ${misses.toLocaleString()} / ${limit.toLocaleString()}`;
     const footer=claimed?"One token per account":`Base: ${track.baseChance}% each · average wait ≈ ${Math.round(track.averageWait).toLocaleString()} chests`;
     const cumulativeChance=100*(1-Math.pow(1-track.baseChance/100,limit));
-    const pityDetail=claimed?"":track.id==="token"?`${track.communityReduction.toLocaleString()} global pity reduction${track.badgeReduction?" · Pity Breaker −30%":""} · ${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses`:`${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses · next eligible chest is guaranteed`;
+    const pityDetail=claimed?"":track.id==="token"?`${track.badgeReduction?"Pity Breaker −30% · ":""}${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses · next eligible chest is guaranteed`:`${elaFormatChance(cumulativeChance)} cumulative natural chance by ${limit.toLocaleString()} misses · next eligible chest is guaranteed`;
     return `<div class="ela-pity-card ${ready?"is-ready":""} ${claimed?"is-claimed":""}"><div class="ela-pity-card-top"><b>${track.label}</b><span>${claimed?"✓":ready?(queuePosition===0?"NEXT":"QUEUED"):"PITY"}</span></div><div class="ela-pity-meter"><i style="width:${progress}%"></i></div><strong>${status}</strong><small>${footer}</small>${pityDetail?`<small>${pityDetail}</small>`:""}</div>`;
   }).join("");
-  const tokenLimit=elaTokenPityLimit(u),globalReduction=elaGlobalPityReduction();
-  return `<section class="ela-pity-panel"><div class="ela-pity-heading"><div><h3>🛡️ RARE-REWARD PITY</h3><p>Each rare reward has its own dry-chest counter. Getting that reward resets only its counter.</p></div><span>4 RARE-REWARD TRACKS</span></div><div class="ela-pity-grid">${cards}</div><p class="ela-pity-footnote">The ELA Token starts at 15,000 misses. Every 1,000 chests opened globally removes 1,000 misses from everyone's token pity. The Pity Breaker badge removes another 30% from its owner's remaining token-pity limit. Current token hard pity: ${tokenLimit.toLocaleString()} misses (community reduction: ${globalReduction.toLocaleString()}). Other rare rewards keep their own 95%-cumulative hard-pity limits. Luck boosts can make rewards arrive sooner. Coin drops have no separate pity because their three tiers already make up 95% of the base odds. If several rewards reach pity together, they are delivered one per chest in queue order.</p></section>`;
+  const tokenLimit=elaTokenPityLimit(u);
+  return `<section class="ela-pity-panel"><div class="ela-pity-heading"><div><h3>🛡️ RARE-REWARD PITY</h3><p>Each rare reward has its own dry-chest counter. Getting that reward resets only its counter.</p></div><span>4 RARE-REWARD TRACKS</span></div><div class="ela-pity-grid">${cards}</div><p class="ela-pity-footnote">The ELA Token starts at 15,000 consecutive misses. The Pity Breaker badge reduces its owner's token hard-pity limit by 30%. Current token hard pity: ${tokenLimit.toLocaleString()} misses. Other rare rewards keep their own 95%-cumulative hard-pity limits. Luck boosts can make rewards arrive sooner. Coin drops have no separate pity because their three tiers already make up 95% of the base odds. If several rewards reach pity together, they are delivered one per chest in queue order.</p></section>`;
 }
 const elaEventActive=()=>Date.now()>=ELA_START&&Date.now()<ELA_END;
 const elaDate=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(t));
@@ -5255,12 +5192,8 @@ async function grantELAChest(source,activityId){
   u.elaChestClaims=u.elaChestClaims&&typeof u.elaChestClaims==="object"&&!Array.isArray(u.elaChestClaims)?u.elaChestClaims:{};
   if(u.elaChestClaims[claimKey])return false;
   u.elaChestClaims[claimKey]=Date.now();
-  u.elaGlobalPendingReceipts=Array.isArray(u.elaGlobalPendingReceipts)?u.elaGlobalPendingReceipts:[];
-  const globalReceipt=elaGlobalReceiptKey(db.current,claimKey);
-  if(!u.elaGlobalPendingReceipts.includes(globalReceipt))u.elaGlobalPendingReceipts.push(globalReceipt);
   save();
-  const globalSynced=await elaSyncGlobalChestStats(u,true);
-  u.elaChestsOpened=(Number(u.elaChestsOpened)||0)+1;
+  u.elaChestsOpened=elaSafeChestCount(u.elaChestsOpened)+1;
   const pity=elaPityState(u),forcedId=pity.pending[0]||null;
   const chestNumber=Number(u.elaChestsOpened)||1;
   const luckProfile=elaLuckProfile(u,chestNumber);
@@ -5307,11 +5240,9 @@ async function grantELAChest(source,activityId){
     message.body+=` Luck boosts applied: ${luckNotes.join(" · ")}.`;
   }
   if(forcedId)message.body+=" A pity guarantee took priority over the random roll.";
-  if(!globalSynced)message.body+=" Your chest opened, but global progress is waiting for a connection and will sync automatically.";
   elaPityRecordChest(u,awardedId,failedForcedId);
   u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,weightMultiplier:luckProfile.weightMultiplier}};
   save();
-  if(globalSynced&&u.page==="shop"&&typeof shopTab!=="undefined"&&shopTab==="ela")drawShop();
   if(typeof window.syncAccountNow==="function")window.syncAccountNow().catch(()=>{});
   if(u.page==="shop")drawShop();
   if(typeof showStats==="function")try{showStats()}catch(_){}
@@ -5319,13 +5250,12 @@ async function grantELAChest(source,activityId){
   return true;
 }
 window.grantELAChest=grantELAChest;
-// Keep the community count and token pity reduction fresh while the event page is open.
-setInterval(()=>{const u=me();if(u&&u.page==="shop"&&typeof shopTab!=="undefined"&&shopTab==="ela")elaSyncGlobalChestStats(u,true)},30000);
 function elaEventHTML(u){
-  if(!elaGlobalChestLoaded||Date.now()-elaGlobalChestCheckedAt>30000||(Array.isArray(u.elaGlobalPendingReceipts)&&u.elaGlobalPendingReceipts.length>0))setTimeout(()=>elaSyncGlobalChestStats(u,true),0);
   const remaining=Math.max(0,ELA_END-Date.now()),days=Math.ceil(remaining/86400000),passLeft=Math.max(0,(Number(u.elaFreeUntil)||0)-Date.now());
   const tokenAlreadyClaimed=elaHasToken(u);
-  const totalChests=Math.max(0,Number(u.elaChestsOpened)||0);
+  const totalChests=elaSafeChestCount(u.elaChestsOpened);
+  // Clean up an old negative local count once, rather than showing it again.
+  if(Number(u.elaChestsOpened)!==totalChests){u.elaChestsOpened=totalChests;save();}
   const nextChestNumber=totalChests+1;
   const nextLuck=elaAdjustedOdds(u,nextChestNumber);
   const pityState=elaPityState(u);
@@ -5359,16 +5289,13 @@ function elaEventHTML(u){
     return `<div class="ela-odds-card ${token?"is-token":""}"><div class="ela-odds-rate"><strong>${elaFormatChance(item.chance)}</strong>${token||item.chance<1?`<span>${elaOneIn(item.chance)}</span>`:""}</div><b>${label}</b><small>${detail}</small></div>`;
   }).join("");
   const luckCount=Math.floor(totalChests/10);
-  const globalReduction=elaGlobalPityReduction(),tokenPityLimit=elaTokenPityLimit(u);
-  const globalCountText=elaGlobalChestLoaded?elaGlobalChestCount.toLocaleString():elaGlobalChestError?"Offline":"Loading…";
-  const nextGlobalMilestone=ELA_GLOBAL_PITY_STEP-(elaGlobalChestCount%ELA_GLOBAL_PITY_STEP);
+  const tokenPityLimit=elaTokenPityLimit(u);
   return `<section class="ela-event-hero"><div class="ela-hero-icon">${ELA_TOKEN_ICON}</div><div><p class="eyebrow">LIMITED-TIME COLLECTION EVENT</p><h2>ELA Token Hunt</h2><p>Complete any practice round, lesson, or study duel to open one ELA chest. Rewards are added automatically.</p><p class="ela-event-dates"><b>${elaDate(ELA_START)}</b> — <b>${elaDate(ELA_END)}</b> · 45 days / 1.5 months</p><p class="ela-event-countdown">${elaEventActive()?`<b>${days}</b> day${days===1?"":"s"} remaining`:`<b>Event ended</b>`}</p></div></section>
-  <div class="ela-event-stats ela-event-stats-luck"><div><b>${totalChests.toLocaleString()}</b><span>Your chests opened</span></div><div><b>${luckCount.toLocaleString()}</b><span>5× Luck Chests opened</span></div><div><b>${nextLuckIn}</b><span>Chests until next 5×</span></div><div><b>${Number(u.elaTokenCount)||0}</b><span>ELA Tokens found</span></div><div><b>${(Number(u.tk)||0).toLocaleString()}</b><span>Current coins</span></div><div><b data-ela-global-count>${globalCountText}</b><span>Global chests opened</span></div></div>
-  <section class="ela-global-pity-note"><b>🌎 COMMUNITY TOKEN PITY</b><span>Every 1,000 global chest opens removes 1,000 misses from ELA Token pity. Current community reduction: <strong data-ela-global-reduction>−${globalReduction.toLocaleString()}</strong>. Next reduction in <strong>${nextGlobalMilestone.toLocaleString()}</strong> global chest opens. Your current Token hard-pity cap: <strong>${tokenPityLimit.toLocaleString()} misses</strong>${u.own&&u.own["b_pitybreaker"]?" (includes Pity Breaker −30%)":""}.</span></section>
+  <div class="ela-event-stats ela-event-stats-luck"><div><b>${totalChests.toLocaleString()}</b><span>Your chests opened</span></div><div><b>${luckCount.toLocaleString()}</b><span>5× Luck Chests opened</span></div><div><b>${nextLuckIn}</b><span>Chests until next 5×</span></div><div><b>${Number(u.elaTokenCount)||0}</b><span>ELA Tokens found</span></div><div><b>${(Number(u.tk)||0).toLocaleString()}</b><span>Current coins</span></div></div>
   <section class="ela-luck-panel"><div class="ela-luck-head"><div><h3>🍀 CHEST LUCK & LIVE ODDS</h3><p>Odds below are calculated for your next chest, using your current bonuses.</p></div><strong>${luck.weightMultiplier.toFixed(2).replace(/0+$/," ").replace(/\.$/,"").trim()}× rare-reward weight</strong></div><div class="ela-next-luck">${nextLuckText}</div><div class="ela-luck-chips">${boostChips}</div><p>5× Luck Chests happen on every 10th chest. Weekend luck runs Saturday–Sunday, Eastern Time. The Lucky badge adds 5% luck while owned, even if unequipped. Luck boosts multiply non-coin reward weights; all chances are then normalized to 100%. ${queuedPityTrack?`A pity reward is queued, so your next-chest odds below show the guaranteed result.`:"No pity reward is currently queued, so the next-chest odds below show the luck-adjusted random roll."}</p></section>
   ${passLeft?`<div class="ela-active-pass">${ELA_TOKEN_ICON}<div><b>All-shop free pass active</b><span>Expires ${elaDate(u.elaFreeUntil)} · ${Math.ceil(passLeft/86400000)} day(s) left</span></div></div>`:""}
   ${elaPityHTML(u)}
-  <div class="ela-odds-intro"><div><h3>🎁 CHEST DROP RATES</h3><p class="muted">The large percentages show the actual chance for your next chest, including active luck boosts and any queued pity guarantee. Base chances are shown underneath. The three coin rewards total 95%; only the four rare rewards have separate pity counters.</p></div><span class="ela-odds-total">LIVE ODDS · NORMALIZED TO 100%</span></div><div class="ela-odds-grid">${oddsCards}</div><div class="ela-token-limit-note"><b>ONE ELA TOKEN PER ACCOUNT — MAXIMUM.</b> ${tokenAlreadyClaimed?"Your account has already claimed its token. Any later token-slot roll becomes 100 bonus coins.":`The 0.01% base token chance equals 1 in 10,000 on each random chest. Current token hard pity is ${tokenPityLimit.toLocaleString()} consecutive misses after the global community reduction${u.own&&u.own["b_pitybreaker"]?" and Pity Breaker badge reduction":""}. The next eligible chest after reaching that limit guarantees the token, subject to any earlier queued guarantee.`}</div><details class="ela-odds-details"><summary>View exact base and boosted chances</summary><div class="table-wrap"><table class="ela-odds"><thead><tr><th>Reward</th><th>Base chance</th><th>Next chest chance</th></tr></thead><tbody>${rows}<tr class="ela-total"><td>Total</td><td>100%</td><td>100%</td></tr></tbody></table></div></details>
+  <div class="ela-odds-intro"><div><h3>🎁 CHEST DROP RATES</h3><p class="muted">The large percentages show the actual chance for your next chest, including active luck boosts and any queued pity guarantee. Base chances are shown underneath. The three coin rewards total 95%; only the four rare rewards have separate pity counters.</p></div><span class="ela-odds-total">LIVE ODDS · NORMALIZED TO 100%</span></div><div class="ela-odds-grid">${oddsCards}</div><div class="ela-token-limit-note"><b>ONE ELA TOKEN PER ACCOUNT — MAXIMUM.</b> ${tokenAlreadyClaimed?"Your account has already claimed its token. Any later token-slot roll becomes 100 bonus coins.":`The 0.01% base token chance equals 1 in 10,000 on each random chest. Current token hard pity is ${tokenPityLimit.toLocaleString()} consecutive misses${u.own&&u.own["b_pitybreaker"]?" after the Pity Breaker badge reduction":""}. The next eligible chest after reaching that limit guarantees the token, subject to any earlier queued guarantee.`}</div><details class="ela-odds-details"><summary>View exact base and boosted chances</summary><div class="table-wrap"><table class="ela-odds"><thead><tr><th>Reward</th><th>Base chance</th><th>Next chest chance</th></tr></thead><tbody>${rows}<tr class="ela-total"><td>Total</td><td>100%</td><td>100%</td></tr></tbody></table></div></details>
   <h3>✨ Event-exclusive rewards</h3><div class="ela-exclusive-grid"><div class="ela-exclusive-card"><span class="ela-frame-prize">✧</span><b>ELA Crownlight</b><small>3% base · Animated avatar frame</small></div><div class="ela-exclusive-card"><span class="ela-name-prize">ELA</span><b>ELA Prism Surge</b><small>1.5% base · Animated name text</small></div><div class="ela-exclusive-card"><span class="ela-badge-prize">📜</span><b>ELA Champion</b><small>0.49% base · Profile badge</small></div><div class="ela-exclusive-card"><span class="ela-token-mini">${ELA_TOKEN_ICON}</span><b>ELA Token</b><small>0.01% base · 1 in 10,000 · 7-day shop pass + permanent Aura</small></div></div>
   <p class="muted">The ELA Token activates immediately when found and unlocks all themes, frames, profile frames, name effects, badges and name plates for seven days. Items you already own stay permanently yours; temporary unlocks are removed when the pass expires. The exclusive ELA Token Aura name effect is permanent, even after the free pass expires. Duplicate event cosmetics convert to 100 coins.</p>`;
 }
@@ -5383,7 +5310,6 @@ elaStyle.textContent=`
 .ela-luck-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.ela-luck-head h3{margin:0 0 3px;color:#2b1b4e}.ela-luck-head p{margin:0;color:#625878;font-size:12px}.ela-luck-head>strong{flex:none;padding:8px 11px;border-radius:10px;background:#21153e;color:#fde68a;font-size:17px;font-variant-numeric:tabular-nums}
 .ela-next-luck{margin:10px 0 8px;color:#2b1b4e;font-size:14px}.ela-luck-chips{display:flex;flex-wrap:wrap;gap:7px}.ela-luck-chip{padding:6px 9px;border-radius:999px;border:1px solid #c7bedc;background:#fff9;color:#514568;font-size:11px;font-weight:800}.ela-luck-chip.is-active{background:#fef3c7;border-color:#eab308;color:#854d0e}.ela-luck-panel>p{margin:9px 0 0;color:#625878;font-size:11px;line-height:1.45}.ela-odds-rate>span{display:block;font-size:11px;font-weight:800;color:var(--muted)}.ela-lucky-badge-note{color:#7c4a00!important}
 
-.ela-global-pity-note{display:flex;gap:10px;align-items:flex-start;margin:10px 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,#8b5cf6 35%,var(--border));border-radius:13px;background:color-mix(in srgb,#8b5cf6 8%,var(--tile));font-size:12px;line-height:1.5}.ela-global-pity-note>b{flex:none;color:var(--heading);font-size:11px;letter-spacing:.04em}.ela-global-pity-note span{color:var(--muted)}.ela-global-pity-note strong{color:var(--heading)}
 .ela-pity-panel{margin:14px 0 20px;padding:14px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,var(--tile),color-mix(in srgb,var(--tile) 82%,#a78bfa 18%));}
 .ela-pity-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}.ela-pity-heading h3{margin:0 0 4px}.ela-pity-heading p{margin:0;color:var(--muted);font-size:12px}.ela-pity-heading>span{flex:none;border:1px solid var(--border);border-radius:999px;padding:5px 8px;font-size:10px;font-weight:900;letter-spacing:.06em;color:var(--muted)}
 .ela-pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}.ela-pity-card{min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:12px;background:var(--card,rgba(255,255,255,.55))}.ela-pity-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}.ela-pity-card-top b{font-size:12px;line-height:1.25;color:var(--heading)}.ela-pity-card-top span{flex:none;font-size:9px;font-weight:900;letter-spacing:.06em;color:var(--muted)}.ela-pity-meter{height:6px;overflow:hidden;border-radius:999px;background:var(--border);margin:0 0 7px}.ela-pity-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b5cf6,#06b6d4);transition:width .25s ease}.ela-pity-card>strong{display:block;font-size:10px;line-height:1.35;color:var(--heading)}.ela-pity-card>small{display:block;margin-top:3px;color:var(--muted);font-size:10px}.ela-pity-card.is-ready{border-color:#d6a52e;background:linear-gradient(135deg,#fef3c7aa,#c4b5fd55)}.ela-pity-card.is-ready .ela-pity-card-top span,.ela-pity-card.is-ready>strong{color:#8a5700}.ela-pity-card.is-ready .ela-pity-meter i{background:linear-gradient(90deg,#f59e0b,#eab308)}.ela-pity-card.is-claimed{opacity:.78}.ela-pity-footnote{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
