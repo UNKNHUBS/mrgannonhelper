@@ -5014,7 +5014,8 @@ const SHOP=[
 {id:"slate",e:"🪨",n:"Slate Minimal",p:95,d:"A clean graphite look with quiet silver accents.",dark:1,c:{page:"#171B22",header:"#202631",panel:"#252D39",tile:"#303A49",border:"#465366",text:"#F0F4F8",muted:"#ADB8C6",heading:"#DCE6F1",button:"#647B96",hover:"#7E94AE",option:"#293342",correct:"#235A46",incorrect:"#68551F",head:"'Inter',sans-serif",font:"'Inter',sans-serif"}},
 {id:"citrus",e:"🍋",n:"Citrus Pop",p:130,d:"Bright lemon and lime colors for an energetic workspace.",c:{page:"#F8F8E6",header:"#ECEFC6",panel:"#FFFFF5",tile:"#F0F2D7",border:"#D5DCA2",text:"#303A22",muted:"#69734A",heading:"#55751E",button:"#7E9F25",hover:"#617D1D",option:"#FCFDEB",correct:"#D1EAC8",incorrect:"#F7E6A9",head:"'Nunito',sans-serif",font:"'Nunito',sans-serif"}},
 {id:"icecream",e:"🍦",n:"Ice Cream",p:145,d:"Pastel vanilla, strawberry, and blueberry shades.",c:{page:"#F4F0FF",header:"#E7E0F8",panel:"#FFFCFF",tile:"#FCEAF2",border:"#DDCBEA",text:"#3E3550",muted:"#796B8C",heading:"#7655A8",button:"#9B6CC7",hover:"#8053AA",option:"#FFF9FD",correct:"#D1EEDB",incorrect:"#F8E5B5",head:"'Quicksand',sans-serif",font:"'Quicksand',sans-serif"}},
-{id:"ember",e:"🔥",n:"Ember Glow",p:190,d:"Charcoal panels with warm ember-orange highlights.",dark:1,c:{page:"#17100E",header:"#251714",panel:"#2C1B16",tile:"#3B241C",border:"#70402B",text:"#FFF0E7",muted:"#D1A28C",heading:"#FFB06A",button:"#D45B27",hover:"#F0783E",option:"#352018",correct:"#24583C",incorrect:"#71501A",head:"'Bangers',cursive",font:"'Poppins',sans-serif"},x:"body[data-theme=ember] h1,body[data-theme=ember] h2,body[data-theme=ember] h3{font-weight:400;letter-spacing:.7px}"}
+{id:"ember",e:"🔥",n:"Ember Glow",p:190,d:"Charcoal panels with warm ember-orange highlights.",dark:1,c:{page:"#17100E",header:"#251714",panel:"#2C1B16",tile:"#3B241C",border:"#70402B",text:"#FFF0E7",muted:"#D1A28C",heading:"#FFB06A",button:"#D45B27",hover:"#F0783E",option:"#352018",correct:"#24583C",incorrect:"#71501A",head:"'Bangers',cursive",font:"'Poppins',sans-serif"},x:"body[data-theme=ember] h1,body[data-theme=ember] h2,body[data-theme=ember] h3{font-weight:400;letter-spacing:.7px}"},
+{id:"elatoken",e:"🪙",n:"ELA Token Ascendant",p:0,eventOnly:true,d:"An exclusive midnight-violet, royal-gold and cyan theme. Anyone can preview it in the Coin Shop; it is permanently unlocked only by finding the ELA Token.",dark:1,c:{page:"#090817",header:"#17102D",panel:"#1D1740",tile:"#292052",border:"#6D55A5",text:"#F5F1FF",muted:"#B9AEDB",heading:"#FDE68A",button:"#8B5CF6",hover:"#A78BFA",option:"#241B49",correct:"#145A4A",incorrect:"#71521B",head:"'Orbitron',monospace",font:"'Nunito',sans-serif"},x:"body[data-theme=elatoken]{background:radial-gradient(850px 480px at 10% 0,rgba(168,85,247,.24),transparent 58%),radial-gradient(750px 460px at 95% 18%,rgba(34,211,238,.18),transparent 56%),var(--page)}body[data-theme=elatoken] .topbar{box-shadow:0 3px 22px #a855f733}body[data-theme=elatoken] h1,body[data-theme=elatoken] h2{text-shadow:0 0 16px #a78bfa33}"}
 ];
 SHOP.forEach(t=>t.p=Math.round(t.p*1.5/5)*5);
 const IDS=new Set(SHOP.map(t=>t.id)),by=id=>SHOP.find(t=>t.id===id);
@@ -5142,6 +5143,7 @@ const PROFILE_FRAMES=[
   {id:"starlitrose",n:"Starlit Rose",p:235,icon:"🌠",desc:"A romantic-looking rose-pink shimmer with starlight accents."},
   {id:"monochrome",n:"Monochrome",p:140,icon:"◐",desc:"A clean black, white, and silver layered frame."}
 ];
+PLATES.push({id:"elatoken",n:"ELA Token Crownplate",p:0,bg:"linear-gradient(105deg,#24104f,#6d28d9 42%,#0e7490 72%,#facc15)",eventOnly:true});
 /* Raise every shop category by 30% above the current effective prices.
    The previous multiplier was 1.20, so 1.56 preserves the prior adjustments and adds 30%. */
 const SHOP_PRICE_INCREASE=1.56;
@@ -5258,12 +5260,12 @@ NFX.forEach(x=>x.p=Math.round(x.p*1.5/5)*5);BADGES.forEach(x=>{if(!x.fixedPrice)
 const pbtn=(attr,id,p,b)=>`<button data-${attr}="${id}" ${b>=p?"":"disabled"}>${b>=p?"Buy":"Need "+(p-b)+" more"} · ${p} 🪙</button>`;
 function nameCards(u,b){const nm=esc(nameOf(u));return `<p class="muted">Name effects change how your name looks <b>everywhere</b>: leaderboards, People, Friends and your profile.</p>${u.nameFx&&u.own&&u.own["n_"+u.nameFx]?`<p><button class="gray" data-nnone="1">Remove my name effect</button></p>`:""}<div class="shopgrid">${NFX.map(x=>{const own=u.own&&u.own["n_"+x.id],on=u.nameFx===x.id&&own;
   return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ${x.id==="elatoken"?"ELA Token exclusive":"ELA Chest reward · 1.5%"}</span>`:pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
-function badgeCards(u,b){return `<p class="muted">Badges appear next to your name. Most owned badges add coin bonuses to every payout. <b>Bonuses stack, even when a badge is not equipped.</b> Your current stacked bonus: <b>+${badgeCoinBoost(u)} 🪙 per payout.</b> The <b>Lucky 🍀 badge gives +5% chest luck</b>, while <b>Pity Breaker 🛡️ reduces only your ELA Token hard-pity limit by 30%</b>. Both effects work while owned, even when unequipped.</p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own,boost=BADGE_COIN_BOOSTS[x.id]??0;
-  return `<div class="scard"><div class="npv big ${x.eventOnly?"ela-badge-preview":""}">${x.e}</div><h3>${esc(x.n)}</h3>${boost?`<p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p>`:`<p class="badge-boost">Special effect · no coin payout bonus</p>`}${x.id==="clover"?`<p class="badge-boost ela-lucky-badge-note">🍀 +5% chest luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="pitybreaker"?`<p class="badge-boost ela-lucky-badge-note">🛡️ −30% ELA Token pity ${own?"· active":"· when owned"}</p>`:""}<div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 0.49%</span>`:pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+function badgeCards(u,b){return `<p class="muted">Badges appear next to your name. Most owned badges add coin bonuses to every payout. <b>Bonuses stack, even when a badge is not equipped.</b> Your current stacked bonus: <b>+${badgeCoinBoost(u)} 🪙 per payout.</b> The <b>Lucky 🍀 badge gives +5% chest luck</b>, the <b>Champion 🏆 and ELA Champion 📜 badges each add +45% ELA Token-only luck</b>, and <b>Pity Breaker 🛡️ reduces only your ELA Token hard-pity limit by 30%</b>. These effects work while owned, even when unequipped; the two Champion bonuses do not stack.</p>${u.badge&&u.own&&u.own["b_"+u.badge]?`<p><button class="gray" data-bnone="1">Remove my badge</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=u.badge===x.id&&own,boost=BADGE_COIN_BOOSTS[x.id]??0;
+  return `<div class="scard"><div class="npv big ${x.eventOnly?"ela-badge-preview":""}">${x.e}</div><h3>${esc(x.n)}</h3>${boost?`<p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p>`:`<p class="badge-boost">Special effect · no coin payout bonus</p>`}${x.id==="clover"?`<p class="badge-boost ela-lucky-badge-note">🍀 +5% rare-reward chest luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="trophy"?`<p class="badge-boost ela-lucky-badge-note">🏆 +45% ELA Token-only luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="elachampion"?`<p class="badge-boost ela-lucky-badge-note">📜 +45% ELA Token-only luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="pitybreaker"?`<p class="badge-boost ela-lucky-badge-note">🛡️ −30% ELA Token pity ${own?"· active":"· when owned"}</p>`:""}<div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-buse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 0.49%</span>`:pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 const PLby=id=>PLATES.find(x=>x.id===id);
 const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<b>${esc(nameOf(u))}</b></div>`;
 function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
-  return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+  return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ELA Token exclusive</span>`:pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 /* ---------- ELA TOKEN EVENT: 45 days, chest rewards, cosmetics, and one-week shop pass ---------- */
 const ELA_START=Date.parse("2026-12-12T00:00:00-05:00");
 const ELA_END=ELA_START+45*24*60*60*1000;
@@ -5289,14 +5291,20 @@ function elaLuckProfile(u=me(),chestNumber=(Number(u&&u.elaChestsOpened)||0)+1){
   const luckyChest=Number(chestNumber)>0&&Number(chestNumber)%10===0;
   const weekend=elaIsWeekendLuck();
   const luckyBadge=!!(u&&u.own&&u.own["b_clover"]);
+  const championBadge=!!(u&&u.own&&(u.own["b_trophy"]||u.own["b_elachampion"]));
   const luckyChestMultiplier=luckyChest?5:1;
   const weekendMultiplier=weekend?1.2:1;
   const badgeMultiplier=luckyBadge?1.05:1;
-  return {chestNumber:Number(chestNumber)||1,luckyChest,weekend,luckyBadge,luckyChestMultiplier,weekendMultiplier,badgeMultiplier,weightMultiplier:luckyChestMultiplier*weekendMultiplier*badgeMultiplier};
+  const championTokenMultiplier=championBadge?1.45:1;
+  return {chestNumber:Number(chestNumber)||1,luckyChest,weekend,luckyBadge,championBadge,championTokenMultiplier,luckyChestMultiplier,weekendMultiplier,badgeMultiplier,weightMultiplier:luckyChestMultiplier*weekendMultiplier*badgeMultiplier};
 }
 function elaAdjustedOdds(u=me(),chestNumber=(Number(u&&u.elaChestsOpened)||0)+1){
   const luck=elaLuckProfile(u,chestNumber);
-  const weights=ELA_CHEST_ODDS.map((item,index)=>item.p*(index<3?1:luck.weightMultiplier));
+  const weights=ELA_CHEST_ODDS.map((item,index)=>{
+    if(index<3)return item.p;
+    const tokenOnlyMultiplier=ELA_REWARD_IDS[index]==="token"?luck.championTokenMultiplier:1;
+    return item.p*luck.weightMultiplier*tokenOnlyMultiplier;
+  });
   const total=weights.reduce((sum,value)=>sum+value,0)||100;
   return {luck,total,items:ELA_CHEST_ODDS.map((item,index)=>({id:ELA_REWARD_IDS[index],label:item.label,base:item.p,weight:weights[index],chance:weights[index]/total*100}))};
 }
@@ -5441,7 +5449,7 @@ function elaPityHTML(u){
 const elaEventActive=()=>Date.now()>=ELA_START&&Date.now()<ELA_END;
 const elaDate=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(t));
 const elaCatalogKeys=()=>[
-  ...SHOP.map(x=>x.id),...FR.map(x=>"f_"+x.id),...PROFILE_FRAMES.map(x=>"pf_"+x.id),
+  ...SHOP.filter(x=>!x.eventOnly).map(x=>x.id),...FR.map(x=>"f_"+x.id),...PROFILE_FRAMES.map(x=>"pf_"+x.id),
   ...NFX.map(x=>"n_"+x.id),...BADGES.map(x=>"b_"+x.id),...PLATES.map(x=>"p_"+x.id)
 ];
 function elaCleanupFreeWeek(u=me()){
@@ -5518,7 +5526,20 @@ async function elaReserveAccountToken(u=me()){
 }
 function elaIsTemporary(u,key){return Array.isArray(u.elaTempOwned)?u.elaTempOwned.includes(key):!!(u.elaTempOwned&&u.elaTempOwned[key]);}
 function elaMakePermanent(u,key){u.own=u.own||{};u.own[key]=1;if(Array.isArray(u.elaTempOwned))u.elaTempOwned=u.elaTempOwned.filter(x=>x!==key);else if(u.elaTempOwned)delete u.elaTempOwned[key];}
-function elaGrantTokenCosmetic(u,equip=false){if(!u)return;elaMakePermanent(u,"n_elatoken");if(equip&&!u.nameFx)u.nameFx="elatoken";}
+function elaGrantTokenCosmetic(u,equip=false){
+  if(!u)return;
+  elaMakePermanent(u,"n_elatoken");
+  elaMakePermanent(u,"p_elatoken");
+  elaMakePermanent(u,"elatoken");
+  if(equip){
+    u.nameFx="elatoken";
+    u.plate="elatoken";
+    u.theme="elatoken";
+    if(db.current&&db.users[db.current]===u)db.theme="elatoken";
+  }
+  if(typeof syncOpts==="function")syncOpts();
+  if(equip&&typeof applyTheme==="function")applyTheme();
+}
 const elaRewardQueue=[];
 let elaRewardShowing=false;
 function elaShowReward(reward){
@@ -5526,7 +5547,7 @@ function elaShowReward(reward){
   elaRewardShowing=true;
   const {title,icon,body,token=false}=reward;
   const overlay=document.createElement("div");overlay.id="elaRewardOverlay";overlay.className="ela-reward-overlay";
-  overlay.innerHTML=`<div class="ela-reward-card ${token?"is-token":""}" role="dialog" aria-modal="true" aria-labelledby="elaRewardTitle"><button class="ela-reward-x" type="button" aria-label="Close reward" data-ela-close>×</button><div class="ela-orbit ela-orbit-a"></div><div class="ela-orbit ela-orbit-b"></div><div class="ela-chest-scene"><div class="ela-chest-glow"></div><div class="ela-chest"><div class="ela-chest-lid"></div><div class="ela-chest-base"><span>✦</span></div><div class="ela-chest-lock">✧</div></div><div class="ela-burst">✦　✧　✦</div></div><p class="eyebrow">ELA EVENT REWARD</p><h2 id="elaRewardTitle">${title}</h2><div class="ela-reward-prize">${icon}</div><p>${body}</p>${token?`<div class="ela-token-spotlight">${ELA_TOKEN_ICON}<span>7-DAY SHOP PASS + PERMANENT TOKEN AURA</span></div>`:""}<button type="button" class="ela-reward-claim" data-ela-close>Awesome</button></div>`;
+  overlay.innerHTML=`<div class="ela-reward-card ${token?"is-token":""}" role="dialog" aria-modal="true" aria-labelledby="elaRewardTitle"><button class="ela-reward-x" type="button" aria-label="Close reward" data-ela-close>×</button><div class="ela-orbit ela-orbit-a"></div><div class="ela-orbit ela-orbit-b"></div><div class="ela-chest-scene"><div class="ela-chest-glow"></div><div class="ela-chest"><div class="ela-chest-lid"></div><div class="ela-chest-base"><span>✦</span></div><div class="ela-chest-lock">✧</div></div><div class="ela-burst">✦　✧　✦</div></div><p class="eyebrow">ELA EVENT REWARD</p><h2 id="elaRewardTitle">${title}</h2><div class="ela-reward-prize">${icon}</div><p>${body}</p>${token?`<div class="ela-token-spotlight">${ELA_TOKEN_ICON}<span>7-DAY SHOP PASS + PERMANENT TOKEN AURA + CROWNPLATE + EXCLUSIVE SITE THEME</span></div>`:""}<button type="button" class="ela-reward-claim" data-ela-close>Awesome</button></div>`;
   document.body.appendChild(overlay);
   let closing=false;
   const close=()=>{
@@ -5590,8 +5611,8 @@ async function grantELAChest(source,activityId,options={}){
     if(claim.awarded){
       u.elaTokenClaimed=true;u.elaTokenCount=1;u.elaTokenClaimedAt=claim.at;u.elaTokenFreeUntil=claim.freeUntil;
       const until=elaActivateFreeWeek(u,claim.freeUntil);
-      elaGrantTokenCosmetic(u,false);u.nameFx="elatoken";
-      message={title:"THE ELA TOKEN!",icon:ELA_TOKEN_ICON,token:true,body:`Ultra-rare drop! This is the one ELA Token allowed per account. Every shop item is unlocked until ${elaDate(until)}, and the exclusive ELA Token Aura name effect is yours permanently.`};
+      elaGrantTokenCosmetic(u,true);
+      message={title:"THE ELA TOKEN!",icon:ELA_TOKEN_ICON,token:true,body:`Ultra-rare drop! This is the one ELA Token allowed per account. Every shop item is unlocked until ${elaDate(until)}, and the ELA Token Aura, Crownplate, and exclusive ELA Token Ascendant site theme are yours permanently.`};
     }else if(elaHasToken(u)){
       coins=100;u.tk=(Number(u.tk)||0)+coins;
       message={title:"One ELA Token per account",icon:`<span class="ela-coin-prize">🪙</span>`,body:"Your account has already claimed its one ELA Token. This ultra-rare roll was converted into 100 bonus coins."};
@@ -5600,16 +5621,27 @@ async function grantELAChest(source,activityId,options={}){
       awardedId=null;if(forcedId==="token")failedForcedId="token";
     }
   }
-  if(luckProfile.luckyChest||luckProfile.weekend||luckProfile.luckyBadge){
+  if(luckProfile.luckyChest||luckProfile.weekend||luckProfile.luckyBadge||luckProfile.championBadge){
     const luckNotes=[];
     if(luckProfile.luckyChest)luckNotes.push("5× Luck Chest #"+chestNumber);
     if(luckProfile.weekend)luckNotes.push("Weekend 1.2× luck");
-    if(luckProfile.luckyBadge)luckNotes.push("Lucky badge +5% luck");
+    if(luckProfile.luckyBadge)luckNotes.push("Lucky badge +5% rare-reward luck");
+    if(luckProfile.championBadge)luckNotes.push("Champion / ELA Champion badge +45% ELA Token-only luck");
     message.body+=` Luck boosts applied: ${luckNotes.join(" · ")}.`;
   }
   if(forcedId)message.body+=" A pity guarantee took priority over the random roll.";
+  let globalRewardId="";
+  if(rewardId==="token"&&message.token)globalRewardId="token";
+  else if(rewardId==="crownlight"&&message.title.includes("unlocked"))globalRewardId="crownlight";
+  else if(rewardId==="prism"&&message.title.includes("unlocked"))globalRewardId="prism";
+  else if(rewardId==="champion"&&message.title.includes("badge"))globalRewardId="champion";
+  if(globalRewardId){
+    const globalResult=await elaRecordGlobalRareReward(u,claimKey,globalRewardId);
+    if(globalResult)message.body+=` 🌐 GLOBAL ANNOUNCEMENT: ${globalResult.count.toLocaleString()} ${ELA_GLOBAL_LABELS[globalRewardId]} reward${globalResult.count===1?" has":"s have"} been found worldwide!`;
+    else message.body+=" 🌐 Global announcement is pending sync; the reward is saved to your account.";
+  }
   elaPityRecordChest(u,awardedId,failedForcedId,claimKey);
-  u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,weightMultiplier:luckProfile.weightMultiplier}};
+  u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,championBadge:luckProfile.championBadge,championTokenMultiplier:luckProfile.championTokenMultiplier,weightMultiplier:luckProfile.weightMultiplier}};
   save();
   if(u.page==="shop")drawShop();
   if(typeof showStats==="function")try{showStats()}catch(_){}
@@ -5637,6 +5669,48 @@ async function grantELAChests(source,activityId,amount){
   return opened;
 }
 window.grantELAChests=grantELAChests;
+/* Global rare-reward totals use a Firebase compare-and-set ledger. Each
+   account/chest claim is recorded once, so retries and multiple devices do not
+   inflate the community totals. */
+const ELA_GLOBAL_LABELS={crownlight:"ELA Crownlight",prism:"ELA Prism Surge",champion:"ELA Champion",token:"ELA Token"};
+let elaGlobalStatsCache={counts:{},updatedAt:0};
+async function elaRecordGlobalRareReward(u,claimKey,rewardId){
+  if(!u||!db.current||db.current===GUEST||!CLOUD_ON||!ELA_GLOBAL_LABELS[rewardId])return null;
+  const account=db.current,entryKey=enc(String(account)+"_"+String(claimKey));
+  const path="elaGlobalRewards";
+  for(let attempt=0;attempt<6;attempt++){
+    try{
+      const current=await cjReadETag(path),value=current.value&&typeof current.value==="object"?current.value:{};
+      const claims=value.claims&&typeof value.claims==="object"?value.claims:{};
+      if(claims[entryKey]){
+        elaGlobalStatsCache={counts:value.counts||{},updatedAt:Number(value.updatedAt)||0};
+        return {count:Number((value.counts||{})[rewardId])||0,duplicate:true,counts:value.counts||{}};
+      }
+      const nextClaims={...claims,[entryKey]:{reward:rewardId,at:Date.now()}};
+      const counts={...(value.counts||{})};
+      counts[rewardId]=(Number(counts[rewardId])||0)+1;
+      const next={version:1,counts,claims:nextClaims,latest:{reward:rewardId,name:String(nameOf(u)||"A player").slice(0,40),at:Date.now()},updatedAt:Date.now()};
+      const put=await cjPutIfMatch(path,next,current.etag);
+      if(put.conflict)continue;
+      elaGlobalStatsCache={counts,updatedAt:next.updatedAt};
+      return {count:counts[rewardId],duplicate:false,counts};
+    }catch(_){return null;}
+  }
+  return null;
+}
+async function elaRefreshGlobalStats(){
+  const node=document.getElementById("elaGlobalStatus");
+  if(!node||!CLOUD_ON)return;
+  try{
+    const value=await cj("GET","elaGlobalRewards");
+    const counts=value&&value.counts&&typeof value.counts==="object"?value.counts:{};
+    elaGlobalStatsCache={counts,updatedAt:Number(value&&value.updatedAt)||0};
+    const total=Object.values(ELA_GLOBAL_LABELS).map((_,i)=>Number(counts[Object.keys(ELA_GLOBAL_LABELS)[i]])||0);
+    const sum=total.reduce((a,b)=>a+b,0);
+    const latest=value&&value.latest&&ELA_GLOBAL_LABELS[value.latest.reward]?`<p>📣 LATEST GLOBAL ANNOUNCEMENT: <b>${esc(value.latest.name||"A player")}</b> found <b>${ELA_GLOBAL_LABELS[value.latest.reward]}</b>!</p>`:"<p>No rare rewards have been found globally yet. Be the first!</p>";
+    node.innerHTML=`<div class="ela-global-head"><b>🌐 GLOBAL RARE REWARDS FOUND</b><span>${sum.toLocaleString()} total</span></div><div class="ela-global-grid">${Object.entries(ELA_GLOBAL_LABELS).map(([id,label])=>`<div><b>${(Number(counts[id])||0).toLocaleString()}</b><span>${label}</span></div>`).join("")}</div><p>🪙 ELA Tokens found globally: <b>${(Number(counts.token)||0).toLocaleString()}</b></p>${latest}`;
+  }catch(_){node.innerHTML='<b>🌐 GLOBAL RARE REWARDS</b><p>Global totals are temporarily unavailable. Try reopening the event page.</p>';}
+}
 function elaEventHTML(u){
   const remaining=Math.max(0,ELA_END-Date.now()),days=Math.ceil(remaining/86400000),passLeft=Math.max(0,(Number(u.elaFreeUntil)||0)-Date.now());
   const tokenAlreadyClaimed=elaHasToken(u);
@@ -5661,7 +5735,8 @@ function elaEventHTML(u){
   const boostChips=[
     `<span class="ela-luck-chip ${luck.luckyChest?"is-active":""}">${luck.luckyChest?"✦ 5× Luck Chest active":"5× Luck Chest every 10th chest"}</span>`,
     `<span class="ela-luck-chip ${luck.weekend?"is-active":""}">${luck.weekend?"✓ Weekend 1.2× luck active":"Weekend 1.2× luck · Sat–Sun ET"}</span>`,
-    `<span class="ela-luck-chip ${luck.luckyBadge?"is-active":""}">${luck.luckyBadge?"✓ Lucky badge +5% active":"Lucky badge +5% · when owned"}</span>`
+    `<span class="ela-luck-chip ${luck.luckyBadge?"is-active":""}">${luck.luckyBadge?"✓ Lucky badge +5% active":"Lucky badge +5% · when owned"}</span>`,
+    `<span class="ela-luck-chip ${luck.championBadge?"is-active":""}">${luck.championBadge?"✓ Champion / ELA Champion +45% Token-only luck":"Champion / ELA Champion +45% Token-only · when owned"}</span>`
   ].join("");
   const rows=nextChestItems.map((item,i)=>{
     const label=i===6?(tokenAlreadyClaimed?"ELA Token slot (converts to 100 coins)":"ELA Token · one per account"):item.label;
@@ -5672,24 +5747,37 @@ function elaEventHTML(u){
   const oddsCards=nextChestItems.map((item,i)=>{
     const token=i===6;
     const label=token?(tokenAlreadyClaimed?"ELA Token · already claimed":"ELA Token"):item.label;
-    const detail=token?(tokenAlreadyClaimed?"Token slot converts to 100 bonus coins":"7-day free shop pass + permanent ELA Token Aura · maximum 1 per account"):"Base chance: "+elaFormatChance(item.base);
+    const detail=token?(tokenAlreadyClaimed?"Token slot converts to 100 bonus coins":"7-day shop pass + permanent ELA Token Aura, Crownplate and exclusive site theme · maximum 1 per account"):"Base chance: "+elaFormatChance(item.base);
     return `<div class="ela-odds-card ${token?"is-token":""}"><div class="ela-odds-rate"><strong>${elaFormatChance(item.chance)}</strong>${token||item.chance<1?`<span>${elaOneIn(item.chance)}</span>`:""}</div><b>${label}</b><small>${detail}</small></div>`;
   }).join("");
   const luckCount=Math.floor(totalChests/10);
   const tokenPityLimit=elaTokenPityLimit(u);
+  setTimeout(elaRefreshGlobalStats,0);
   return `<section class="ela-event-hero"><div class="ela-hero-icon">${ELA_TOKEN_ICON}</div><div><p class="eyebrow">LIMITED-TIME COLLECTION EVENT</p><h2>ELA Token Hunt</h2><p>Earn chests by completing scored activities throughout the course units. Rewards are added automatically.</p><p class="ela-event-dates"><b>${elaDate(ELA_START)}</b> — <b>${elaDate(ELA_END)}</b> · 45 days / 1.5 months</p><p class="ela-event-countdown">${elaEventActive()?`<b>${days}</b> day${days===1?"":"s"} remaining`:`<b>Event ended</b>`}</p></div></section>
+  <section id="elaGlobalStatus" class="ela-global-status" aria-live="polite"><b>🌐 GLOBAL RARE REWARDS</b><p>Loading global totals…</p></section>
   <section class="ela-earn-rules" aria-label="How to earn ELA chests"><div><b>📚 Unit activities</b><strong>3 chests</strong><small>Score 80–100% to earn 5</small></div><div><b>⚔️ Study duels</b><strong>1 chest</strong><small>Per completed duel</small></div></section>
   <div class="ela-event-stats ela-event-stats-luck"><div><b>${totalChests.toLocaleString()}</b><span>Your chests opened</span></div><div><b>${luckCount.toLocaleString()}</b><span>5× Luck Chests opened</span></div><div><b>${nextLuckIn}</b><span>Chests until next 5×</span></div><div><b>${Number(u.elaTokenCount)||0}</b><span>ELA Tokens found</span></div><div><b>${(Number(u.tk)||0).toLocaleString()}</b><span>Current coins</span></div></div>
-  <section class="ela-luck-panel"><div class="ela-luck-head"><div><h3>🍀 CHEST LUCK & LIVE ODDS</h3><p>Odds below are calculated for your next chest, using your current bonuses.</p></div><strong>${luck.weightMultiplier.toFixed(2).replace(/0+$/," ").replace(/\.$/,"").trim()}× rare-reward weight</strong></div><div class="ela-next-luck">${nextLuckText}</div><div class="ela-luck-chips">${boostChips}</div><p>5× Luck Chests happen on every 10th chest. Weekend luck runs Saturday–Sunday, Eastern Time. The Lucky badge adds 5% luck while owned, even if unequipped. Luck boosts multiply non-coin reward weights; all chances are then normalized to 100%. ${queuedPityTrack?`A pity reward is queued, so your next-chest odds below show the guaranteed result.`:"No pity reward is currently queued, so the next-chest odds below show the luck-adjusted random roll."}</p></section>
+  <section class="ela-luck-panel"><div class="ela-luck-head"><div><h3>🍀 CHEST LUCK & LIVE ODDS</h3><p>Odds below are calculated for your next chest, using your current bonuses.</p></div><strong>${luck.weightMultiplier.toFixed(2).replace(/0+$/," ").replace(/\.$/,"").trim()}× rare-reward weight</strong></div><div class="ela-next-luck">${nextLuckText}</div><div class="ela-luck-chips">${boostChips}</div><p>5× Luck Chests happen on every 10th chest. Weekend luck runs Saturday–Sunday, Eastern Time. The Lucky badge adds 5% rare-reward luck while owned. The Champion 🏆 badge and the ELA Champion 📜 badge each grant a 45% weight boost to the ELA Token only while owned, even if unequipped. Owning both does not stack the bonus. Luck boosts are normalized to 100% after weighting. ${queuedPityTrack?`A pity reward is queued, so your next-chest odds below show the guaranteed result.`:"No pity reward is currently queued, so the next-chest odds below show the luck-adjusted random roll."}</p></section>
   ${passLeft?`<div class="ela-active-pass">${ELA_TOKEN_ICON}<div><b>All-shop free pass active</b><span>Expires ${elaDate(u.elaFreeUntil)} · ${Math.ceil(passLeft/86400000)} day(s) left</span></div></div>`:""}
   ${elaPityHTML(u)}
   <div class="ela-odds-intro"><div><h3>🎁 CHEST DROP RATES</h3><p class="muted">The large percentages show the actual chance for your next chest, including active luck boosts and any queued pity guarantee. Base chances are shown underneath. The three coin rewards total 95%; only the four rare rewards have separate pity counters.</p></div><span class="ela-odds-total">LIVE ODDS · NORMALIZED TO 100%</span></div><div class="ela-odds-grid">${oddsCards}</div><div class="ela-token-limit-note"><b>ONE ELA TOKEN PER ACCOUNT — MAXIMUM.</b> ${tokenAlreadyClaimed?"Your account has already claimed its token. Any later token-slot roll becomes 100 bonus coins.":`The 0.01% base token chance equals 1 in 10,000 on each random chest. Current token hard pity is ${tokenPityLimit.toLocaleString()} consecutive misses${u.own&&u.own["b_pitybreaker"]?" after the Pity Breaker badge reduction":""}. The next eligible chest after reaching that limit guarantees the token, subject to any earlier queued guarantee.`}</div><details class="ela-odds-details"><summary>View exact base and boosted chances</summary><div class="table-wrap"><table class="ela-odds"><thead><tr><th>Reward</th><th>Base chance</th><th>Next chest chance</th></tr></thead><tbody>${rows}<tr class="ela-total"><td>Total</td><td>100%</td><td>100%</td></tr></tbody></table></div></details>
   <h3>✨ Event-exclusive rewards</h3><div class="ela-exclusive-grid"><div class="ela-exclusive-card"><span class="ela-frame-prize">✧</span><b>ELA Crownlight</b><small>3% base · Animated avatar frame</small></div><div class="ela-exclusive-card"><span class="ela-name-prize">ELA</span><b>ELA Prism Surge</b><small>1.5% base · Animated name text</small></div><div class="ela-exclusive-card"><span class="ela-badge-prize">📜</span><b>ELA Champion</b><small>0.49% base · Profile badge</small></div><div class="ela-exclusive-card"><span class="ela-token-mini">${ELA_TOKEN_ICON}</span><b>ELA Token</b><small>0.01% base · 1 in 10,000 · 7-day shop pass + permanent Aura</small></div></div>
-  <p class="muted">The ELA Token activates immediately when found and unlocks all themes, frames, profile frames, name effects, badges and name plates for seven days. Items you already own stay permanently yours; temporary unlocks are removed when the pass expires. The exclusive ELA Token Aura name effect is permanent, even after the free pass expires. Duplicate event cosmetics convert to 100 coins.</p>`;
+  <p class="muted">The ELA Token activates immediately when found and unlocks all themes, frames, profile frames, name effects, badges and name plates for seven days. Items you already own stay permanently yours; temporary unlocks are removed when the pass expires. The ELA Token Aura, Crownplate and ELA Token Ascendant site theme are permanent, even after the free pass expires. Duplicate event cosmetics convert to 100 coins.</p>`;
 }
 const elaStyle=document.createElement("style");
 elaStyle.textContent=`
 .ela-token-icon{width:58px;height:58px;vertical-align:middle;filter:drop-shadow(0 4px 12px #facc1577)}
+.plate-elatoken{background:linear-gradient(105deg,#24104f,#6d28d9 42%,#0e7490 72%,#facc15)!important;border:2px solid #facc15!important;box-shadow:0 0 0 1px #a78bfa,0 0 18px #facc1577!important;color:#fff!important;position:relative;overflow:hidden}
+.plate-elatoken:after{content:"✦  ELA TOKEN  ✦";position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:9px;letter-spacing:.13em;font-weight:1000;color:#fff3b0;text-shadow:0 0 8px #facc15;pointer-events:none}
+.ela-global-status{margin:12px 0 18px;padding:14px;border:1px solid #b99aef88;border-radius:16px;background:linear-gradient(120deg,#17112f,#25204e 60%,#0c4654);color:#fff}
+.ela-global-status p{margin:8px 0 0;color:#fef3c7;font-size:13px}
+.ela-global-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:#fde68a}
+.ela-global-head span{font-size:12px;color:#e9d5ff}
+.ela-global-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.ela-global-grid>div{padding:9px;border:1px solid #ffffff33;border-radius:10px;background:#ffffff0c;text-align:center}
+.ela-global-grid b{display:block;font-size:22px;color:#fff}
+.ela-global-grid span{display:block;font-size:11px;color:#e9e2ff}
+
 .ela-shop-token{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:3px 9px;border:1px solid #d6a52e88;border-radius:999px;background:linear-gradient(90deg,#facc1522,#a78bfa22);font-size:12px}.ela-shop-token .ela-token-icon{width:26px;height:26px}.ela-shop-token b{color:var(--heading)}
 .ela-event-hero{display:flex;align-items:center;gap:18px;padding:20px;border-radius:18px;background:radial-gradient(circle at 10% 0,#8b5cf633,transparent 45%),linear-gradient(120deg,#16112e,#24204e 55%,#0c4654);color:#fff;border:1px solid #b99aef88;margin:8px 0 18px;box-shadow:0 12px 34px #11182722}.ela-event-hero h2{color:#fff;margin:0 0 6px}.ela-event-hero p{margin:5px 0;color:#e7e2ff}.ela-hero-icon{flex:none}.ela-event-dates{font-size:12px!important;color:#fef3c7!important}.ela-event-countdown{font-size:14px!important;color:#fde68a!important}
 .ela-event-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.ela-event-stats>div{background:var(--tile);border:1px solid var(--border);border-radius:13px;padding:12px;text-align:center}.ela-event-stats b{display:block;font-size:24px;color:var(--heading)}.ela-event-stats span{font-size:12px;color:var(--muted)}
@@ -5771,13 +5859,13 @@ elaStyle.textContent=`
 document.head.appendChild(elaStyle);
 
 let shopCardObserver=null;
-function drawShop(){const box=$("shop"),u=me();if(!u||db.current===GUEST){if(box){box.innerHTML="";box.classList.add("hidden");}return;}if(elaCleanupFreeWeek(u)){save();syncOpts();applyTheme()}if(elaHasToken(u)){u.elaTokenCount=1;if(!u.own||!u.own["n_elatoken"]){elaGrantTokenCosmetic(u,true);save()}}box.classList.remove("hidden");const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
+function drawShop(){const box=$("shop"),u=me();if(!u||db.current===GUEST){if(box){box.innerHTML="";box.classList.add("hidden");}return;}if(elaCleanupFreeWeek(u)){save();syncOpts();applyTheme()}if(elaHasToken(u)){u.elaTokenCount=1;if(!u.own||!u.own["n_elatoken"]||!u.own["p_elatoken"]||!u.own["elatoken"]){elaGrantTokenCosmetic(u,false);if(!u.nameFx)u.nameFx="elatoken";save()}}box.classList.remove("hidden");const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
   const cnt=(arr,pre)=>arr.filter(x=>o[pre+x.id]).length;
   const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["profileframes","✨","Profile Frames",cnt(PROFILE_FRAMES,"pf_"),PROFILE_FRAMES.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
   let body="";
   if(shopTab==="themes")body=`<div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
    return `<div class="scard">${swatch(t)}<h3>${t.e} ${esc(t.n)}</h3><p class="muted">${esc(t.d)}</p>
-   <div class="row">${own?(on?`<button disabled>✅ In use</button>`:`<button data-use="${t.id}">Use theme</button>`):
+   <div class="row">${own?(on?`<button disabled>✅ In use</button>`:`<button data-use="${t.id}">Use theme</button>`):t.eventOnly?`<span class="ela-event-only">🔒 Token-exclusive · unlock permanently by finding the ELA Token</span><button class="gray" data-try="${t.id}">👀 Try theme</button>`:
      `<button data-buy="${t.id}" ${b>=t.p?"":"disabled"}>${b>=t.p?"Buy":"Need "+(t.p-b)+" more"} · ${t.p} 🪙</button><button class="gray" data-try="${t.id}">👀 Try</button>`}</div>
    ${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div><p class="muted" style="margin-top:16px">Bought themes also show up in the theme menu and in Settings.</p>`;
   else if(shopTab==="frames")body=framesHTML(u,b);
@@ -5816,7 +5904,7 @@ function drawShop(){const box=$("shop"),u=me();if(!u||db.current===GUEST){if(box
     shopCards.forEach(card=>card.classList.remove("shop-card-pending"));
   }
 }
-function endPv(){pv=null;const p=$("shopPv");if(p)p.remove()}
+function endPv(){const wasPreviewing=!!pv;pv=null;const p=$("shopPv");if(p)p.remove();if(wasPreviewing)applyTheme()}
 function setTheme(id){const u=me();db.theme=id;u.theme=id;save();endPv();applyTheme()}
 function syncShopAccountChange(){if(typeof window.syncAccountNow!=="function")return;window.syncAccountNow().then(ok=>{if(!ok)say("Saved on this device. Cloud sync will retry when the connection is available.")}).catch(()=>say("Saved on this device. Cloud sync will retry when the connection is available."))}
 $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const u=me();if(!u)return;
@@ -5836,7 +5924,7 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
   if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;u.badge=x.id;save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.buse){const x=BDby(b.dataset.buse);if(x&&u.own&&u.own["b_"+x.id])keep(()=>{u.badge=x.id;save()});return}
   if(b.dataset.bnone){keep(()=>{u.badge="";save()});return}
-  if(b.dataset.buy){const t=by(b.dataset.buy);if(!t||owns(u,t.id)||bal(u)<t.p)return;
+  if(b.dataset.buy){const t=by(b.dataset.buy);if(!t||t.eventOnly||owns(u,t.id)||bal(u)<t.p)return;
     if(!confirm("Buy "+t.n+" for "+t.p+" tokens?"))return;
     u.sp=(u.sp||0)+t.p;u.own=u.own||{};u.own[t.id]=1;setTheme(t.id);chip();drawShop();syncShopAccountChange();say("🎉 You bought "+t.n+"!")}
   else if(b.dataset.use){if(owns(u,b.dataset.use)){setTheme(b.dataset.use);chip();drawShop()}}
@@ -5848,7 +5936,7 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
     const p=document.createElement("div");p.id="shopPv";p.innerHTML=`👀 Previewing <b>${esc(t.n)}</b> <button class="gray" id="pvStop">Stop</button>`;document.body.appendChild(p);
     $("pvStop").onclick=()=>{endPv();applyTheme()}}});
 const _sp=show;show=function(p){if(p==="xreader")p="home";endPv();_sp(p);chip();if(p==="shop"&&typeof window.__renderCoinShopForAccount==="function")window.__renderCoinShopForAccount()};
-syncOpts();applyTheme();chip();if(me()&&me().page==="profile")drawProfile();if(me()&&me().page==="xreader")show("home");
+if(me()&&elaHasToken(me())){const current=me();if(!current.own||!current.own["elatoken"]||!current.own["p_elatoken"]||!current.own["n_elatoken"]){elaGrantTokenCosmetic(current,false);if(!current.nameFx)current.nameFx="elatoken";save()}}syncOpts();applyTheme();chip();if(me()&&me().page==="profile")drawProfile();if(me()&&me().page==="xreader")show("home");
 /* Public, account-gated renderer used by the final navigation repair below. */
 window.__renderCoinShopForAccount=function(){
   const box=$("shop"),u=me();
