@@ -1253,7 +1253,7 @@ body.out .topnav-wrap{display:none!important}
   <button class="text-link" data-go="reviews">⭐ Reviews</button>
   <button class="text-link signedin noguest" id="myProfile">👤 My Profile</button>
   <button class="text-link hidden" id="adminLink" data-go="admin">🛠 Admin</button>
-  <button class="text-link" data-go="credits">ℹ️ Credits</button>
+  <button class="text-link" data-go="credits"ℹ️ Credits</button>
   <button class="text-link signedin" id="logout">Sign Out</button>
   </nav>
   <button class="nav-scroll-btn" type="button" data-nav-scroll="1" aria-label="Scroll navigation right" title="Scroll right">›</button>
@@ -3165,7 +3165,7 @@ function siteMinutesOf(k){const secs=siteSecondsOf(k);return secs>0?Math.max(1,M
 window.getSiteTimeMinutesForAccount=(k)=>siteMinutesOf(k||db.current);
 function P2(k){const u=(k===GUEST?db.guest:db.users[k])||{},p=U(k),timeMinutes=siteMinutesOf(k);return{k,u,n:nameOf(u)||"?",sec:u.section||"",email:u.email||k,acc:accOf(u),gacc:Math.min(.92,Math.max(.35,accOf(u)||.5)),gspd:Math.max(3.5,9-mastOf(u)/100*4.5),xp:p.xp+Object.values(u.skills||{}).reduce((a,b)=>a+b,0)*20+p.hl.length*5+0,streak:dailyStreak(u),timeMinutes,mast:mastOf(u),hl:p.hl.length,seen:p.seen||0,off:!!p.off}}
 const meS=()=>P2(db.current);
-const stOf=p=>!p.off&&Date.now()-p.seen<45000?"online":"offline";
+const stOf=p=>!p.off&&Number(p.seen)>0&&Date.now()-Number(p.seen)<90000?"online":"offline";
 const avw=p=>`<span class="avw">${avatar(p.u).outerHTML}<i class="st ${stOf(p)}"></i></span>`;
 const who=p=>`<span class="whoL" data-prof="${esc(p.k||"")}" title="View profile" role="link" tabindex="0">${avw(p)}<span class="wh">${nameTag(p.u).outerHTML}<br><small class="muted">Section ${esc(p.sec||"?")} · ${esc(p.email)}<br>${stOf(p)==="online"?"● Online":"○ Offline · last seen "+ago(p.seen)}</small></span></span>`;
 /* ---------- drawer + dialog ---------- */
@@ -4023,14 +4023,14 @@ async function cloudTick(){
       activeDeletedCached=!!(await cj("GET","deletedAccounts/"+enc(m)));lastDeletedCheckAt=now;lastDeletedCheckKey=m;
       if(activeDeletedCached)return;
     }
-    if(m!==GUEST&&now-lastPresenceWriteAt>=45000){
+    if(m!==GUEST&&now-lastPresenceWriteAt>=25000){
       const active=now-_la<=120000;
       await cj("PUT","presence/"+enc(m),{seen:now,off:!active});lastPresenceWriteAt=now;
       if(!active)return; /* idle tabs stop background directory/presence polling */
     }else if(m!==GUEST&&now-_la>120000){return}
     const onDirectoryPage=me().page==="xpeople"||fn===rFR;
     let changed=false;
-    if(onDirectoryPage&&now-lastPresencePullAt>=60000){
+    if(onDirectoryPage&&now-lastPresencePullAt>=15000){
       const pr=await cj("GET","presence"),map={};Object.keys(db.users||{}).forEach(k=>map[enc(k)]=k);
       for(const key in pr||{}){const k=map[key];if(!k||k===m)continue;const p=U(k),seen=Number(pr[key]?.seen)||0,off=!!pr[key]?.off;
         if(p.seen!==seen||p.off!==off){p.seen=seen;p.off=off;changed=true}}
@@ -4393,7 +4393,7 @@ window.addEventListener("sitepowerpause",offNow);
 window.addEventListener("sitepowerresume",()=>{markActive();if(CLOUD_ON&&me()&&db.current!==GUEST){cloudPull().then(refresh);syncSelf().catch(()=>{});cloudTick();chatTick();if(CH)pollChat();}});
 if(window.__sitePowerPaused)offNow();
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
-if(CLOUD_ON){cloudPull().then(async()=>{refresh();if(me()&&me().page)tosCheck();if(me()&&db.current!==GUEST)try{await syncSelf(db.current,true)}catch(_){}});setInterval(cloudTick,90000);setInterval(()=>{if(me()&&!document.hidden&&Date.now()-_la<=120000)cloudPull().then(refresh)},180000)}
+if(CLOUD_ON){cloudPull().then(async()=>{refresh();if(me()&&me().page)tosCheck();if(me()&&db.current!==GUEST)try{await syncSelf(db.current,true)}catch(_){}});setInterval(cloudTick,30000);setInterval(()=>{if(me()&&!document.hidden&&Date.now()-_la<=120000)cloudPull().then(refresh)},180000)}
 if(CLOUD_ON){const st=()=>{if(me()&&db.current!==GUEST&&!document.hidden)syncSelf().catch(()=>{})};
   setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)pollOwnAccountVersion()},60000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)st()},120000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)chatTick()},60000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)pollChat()},30000);addEventListener("focus",()=>{st();pollOwnAccountVersion(true);if(cloudHasPendingChanges())cloudPush()});
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ctimer){clearTimeout(ctimer);ctimer=0}offNow();cloudPush()}else{markActive();st();pollOwnAccountVersion(true);if(cloudHasPendingChanges())cloudPush();cloudTick();chatTick()}});
