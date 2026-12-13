@@ -1118,6 +1118,126 @@ body.out .topnav-wrap{display:none!important}
 </style>
 </head>
 <body>
+<script>
+/* DATA SAVER: suspend all recurring site timers and non-keepalive requests when
+   the tab is hidden, loses focus, or sits unused. A click is required to resume. */
+(()=>{
+  "use strict";
+  const nativeSetInterval=window.setInterval.bind(window);
+  const nativeClearInterval=window.clearInterval.bind(window);
+  const nativeSetTimeout=window.setTimeout.bind(window);
+  const nativeClearTimeout=window.clearTimeout.bind(window);
+  const nativeFetch=window.fetch.bind(window);
+  const intervals=new Map();
+  const requests=new Set();
+  let nextId=1;
+  let paused=!!document.hidden;
+  let exitPage=false;
+  let idleTimer=0;
+  let blurTimer=0;
+  let prompt=null;
+  let lastActivity=Date.now();
+
+  function scheduleInterval(id,record){
+    if(paused||!intervals.has(id))return;
+    record.nativeId=nativeSetInterval(record.handler,record.delay,...record.args);
+  }
+  window.setInterval=function(handler,delay,...args){
+    const id=nextId++;
+    const record={handler,delay:Math.max(0,Number(delay)||0),args,nativeId:null};
+    intervals.set(id,record);
+    scheduleInterval(id,record);
+    return id;
+  };
+  window.clearInterval=function(id){
+    const record=intervals.get(id);
+    if(record){if(record.nativeId!==null)nativeClearInterval(record.nativeId);intervals.delete(id);return;}
+    nativeClearInterval(id);
+  };
+
+  function ensurePrompt(){
+    if(prompt)return prompt;
+    const style=document.createElement('style');
+    style.textContent=`#sitePowerPause{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(8,16,30,.88);backdrop-filter:blur(8px);font-family:system-ui,-apple-system,Segoe UI,sans-serif}#sitePowerPause[aria-hidden="false"]{display:flex}#sitePowerPause .sp-card{width:min(480px,100%);padding:30px 26px;border-radius:22px;background:#fff;color:#172033;box-shadow:0 25px 80px rgba(0,0,0,.38);text-align:center}#sitePowerPause .sp-icon{font-size:42px;margin-bottom:8px}#sitePowerPause h2{margin:0 0 8px;font-size:25px;color:#172033}#sitePowerPause p{margin:8px 0;color:#536174;line-height:1.6}#sitePowerPause .sp-meta{font-size:12px;color:#778397;margin:14px 0}#sitePowerResume{min-height:48px;width:100%;border:0;border-radius:12px;background:#145b3a;color:#fff;font:700 15px system-ui;cursor:pointer;padding:12px 18px}#sitePowerResume:hover{background:#0d482d}#sitePowerResume:focus-visible{outline:3px solid #e0b84e;outline-offset:3px}`;
+    document.head.appendChild(style);
+    const layer=document.createElement('div');
+    layer.id='sitePowerPause';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-hidden','true');
+    layer.innerHTML='<div class="sp-card"><div class="sp-icon">🌿</div><h2>Study site paused</h2><p>To save Firebase Realtime Database usage, syncing, chat checks, duel invites, and background refreshes are paused.</p><p>Click below when you are ready to continue.</p><div class="sp-meta">Your saved progress stays on this device while paused.</div><button id="sitePowerResume" type="button">Resume website</button></div>';
+    document.body.appendChild(layer);
+    layer.querySelector('#sitePowerResume').addEventListener('click',resume);
+    prompt=layer;
+    return layer;
+  }
+  function showPrompt(){
+    if(document.hidden)return;
+    const layer=ensurePrompt();layer.setAttribute('aria-hidden','false');
+    const button=layer.querySelector('#sitePowerResume');
+    nativeSetTimeout(()=>{if(paused&&!document.hidden)button.focus();},0);
+  }
+  function hidePrompt(){if(prompt)prompt.setAttribute('aria-hidden','true');}
+  function pause(show){
+    if(!paused){
+      paused=true;window.__sitePowerPaused=true;
+      if(idleTimer){nativeClearTimeout(idleTimer);idleTimer=0;}
+      for(const [id,record] of intervals){if(record.nativeId!==null){nativeClearInterval(record.nativeId);record.nativeId=null;}}
+      for(const request of [...requests])if(!request.keepalive)request.controller.abort();
+      window.dispatchEvent(new Event('sitepowerpause'));
+    }
+    if(show&&!document.hidden)showPrompt();
+  }
+  function resume(){
+    if(!paused)return;
+    paused=false;window.__sitePowerPaused=false;lastActivity=Date.now();hidePrompt();
+    for(const [id,record] of intervals)scheduleInterval(id,record);
+    window.dispatchEvent(new Event('sitepowerresume'));
+    armIdle();
+  }
+  function armIdle(){
+    if(idleTimer)nativeClearTimeout(idleTimer);
+    if(paused||document.hidden)return;
+    idleTimer=nativeSetTimeout(()=>pause(true),180000); // 3 minutes without interaction
+  }
+  function activity(){if(paused)return;lastActivity=Date.now();armIdle();}
+
+  window.fetch=function(input,init){
+    const options=init||{};
+    const fromRequest=typeof Request!=='undefined'&&input instanceof Request?input:null;
+    const keepalive=!!options.keepalive||!!(fromRequest&&fromRequest.keepalive);
+    if(paused&&!keepalive&&!exitPage){const error=new Error('Study site paused to save data');error.name='AbortError';return Promise.reject(error);}
+    const sourceSignal=options.signal||(fromRequest&&fromRequest.signal)||null;
+    const controller=new AbortController();
+    const request={controller,keepalive};requests.add(request);
+    if(sourceSignal){if(sourceSignal.aborted)controller.abort(sourceSignal.reason);else sourceSignal.addEventListener('abort',()=>controller.abort(sourceSignal.reason),{once:true});}
+    let promise;
+    try{promise=nativeFetch(input,{...options,signal:controller.signal});}
+    catch(error){requests.delete(request);return Promise.reject(error);}
+    return promise.finally(()=>requests.delete(request));
+  };
+
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)pause(false);
+    else if(paused)showPrompt();
+  });
+  window.addEventListener('blur',()=>{
+    if(blurTimer)nativeClearTimeout(blurTimer);
+    blurTimer=nativeSetTimeout(()=>{blurTimer=0;if(!document.hidden&&!document.hasFocus())pause(true);},1500);
+  });
+  window.addEventListener('focus',()=>{if(blurTimer){nativeClearTimeout(blurTimer);blurTimer=0;}if(paused)showPrompt();});
+  window.addEventListener('pagehide',()=>{exitPage=true;pause(false);});
+  ['pointerdown','keydown','touchstart','wheel','scroll'].forEach(type=>window.addEventListener(type,activity,{passive:true,capture:true}));
+  document.addEventListener('keydown',event=>{
+    if(!paused)return;
+    if(!prompt||event.target!==prompt.querySelector('#sitePowerResume')){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(!document.hidden)prompt?.querySelector('#sitePowerResume')?.focus();
+    }
+  },true);
+  window.__sitePowerPaused=paused;
+  if(paused)window.addEventListener('load',()=>showPrompt(),{once:true});
+  else armIdle();
+})();
+</script>
+
 
 <header class="topbar">
   <button class="gray" id="menuButton" aria-label="Open course menu">☰</button>
@@ -1683,7 +1803,7 @@ setInterval(()=>{
   if(!me()||db.current===GUEST||me().page!=="home")return;
   if(me().dailyQuest?.day!==easternQuestDay().key)drawDailyQuestPanel();
   if(me().weeklyQuest?.week!==easternQuestWeek().key)drawWeeklyQuestPanel();
-},20000);
+},60000);
 
 function showStats(){
   const u=me();$("stats").classList.toggle("hidden",!u);$("stats").innerHTML="";
@@ -3493,7 +3613,7 @@ async function invPoll(){if(document.hidden)return;if(me()&&cfg().duelInv===fals
       try{const m=await cj("GET","duels/"+v.id+"/meta");if(!m)throw 0;clearT();
         D=newD({mode:"live",id:v.id,k:v.from,side:"b",p:P2(v.from),qs:JSON.parse(m.j).qs});show("xduel");await cj("PUT","duels/"+v.id+"/acc",{ok:true});waitGo()}catch(_){D=null;toast("That duel expired")}}
   }catch(e){}}
-setInterval(invPoll,10000);
+setInterval(invPoll,30000);
 
 
 /* ---------- rules & terms ---------- */
@@ -3588,7 +3708,7 @@ setInterval(()=>{
   const p=U(),now=Date.now(),active=now-_la<=120000;
   p.seen=now;p.off=!active;S(false);badge();
   if(active&&me().page==="xpeople")plist();
-},10000);
+},30000);
 
 /* ---------- cloud sync (Firebase Realtime Database, REST) ---------- */
 var CLOUD_ON=false,sent={u:{},p:{},f:{},ru:{},rp:{}},ctimer=0,cpulling=null;
@@ -3662,7 +3782,7 @@ function epochCheck(){if(!epochP)epochP=(async()=>{try{const c=await cj("GET","m
   if(c===null||c<RESET_EPOCH){await Promise.all(["users","plus","fr","presence","chat","inbox","siteTime","meta/versions"].map(p=>cj("PUT",p,null)));await cj("PUT","meta/epoch",RESET_EPOCH);return true}
   if(c>RESET_EPOCH){chip.textContent="⚠ Old version – refresh the page";chip.dataset.s="err";return false}
   return true}catch(e){epochP=null;return false}})();return epochP}
-function cloudDirty(){if(!CLOUD_ON||ctimer||!db.current||db.current===GUEST||!cloudHasPendingChanges())return;ctimer=setTimeout(()=>{ctimer=0;if(cloudHasPendingChanges())cloudPush()},6000)}
+function cloudDirty(){if(window.__sitePowerPaused||!CLOUD_ON||ctimer||!db.current||db.current===GUEST||!cloudHasPendingChanges())return;ctimer=setTimeout(()=>{ctimer=0;if(cloudHasPendingChanges()&&!window.__sitePowerPaused)cloudPush()},10000)}
 async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
   try{
     if(!await epochCheck())return false;
@@ -3727,6 +3847,7 @@ async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return
 /* Avoid overlapping PUTs from the debounce timer, visibility handler and Shop. */
 const cloudPushCore=cloudPush;let cloudPushInFlight=null,cloudRetryTimer=0,cloudRetryDelay=30000;
 cloudPush=async function(){
+  if(window.__sitePowerPaused)return false;
   if(cloudPushInFlight)return cloudPushInFlight;
   const task=cloudPushCore();cloudPushInFlight=task;let ok=false;
   try{ok=!!(await task);return ok}
@@ -3752,7 +3873,7 @@ window.syncAccountNow=async function(){
 };
 function refresh(){const pg=me()&&me().page;if(pg==="xpeople")plist();if(pg==="board"){drawBoard();renderDuelLeaderboardBoard()}if(pg==="xduel"&&!D)drawDuel();if(pg==="reviews"&&window.drawScoreReviews)window.drawScoreReviews();if(me())badge()}
 function cloudPull(force=false){
-  if(!CLOUD_ON)return Promise.resolve(false);if(cpulling)return cpulling;
+  if(window.__sitePowerPaused||!CLOUD_ON)return Promise.resolve(false);if(cpulling)return cpulling;
   cpulling=(async()=>{try{
     if(!await epochCheck())return false;
     let versions=null,versionsRead=true;try{versions=await cj("GET","meta/versions")}catch(_){versionsRead=false}
@@ -3793,7 +3914,7 @@ async function syncFriendDirectory(force=false){
   cloudVersions.friends=remote;storeCloudVersions();lastFriendsPullAt=now;lastFriendVersionCheckAt=now;return changed;
 }
 async function cloudTick(){
-  if(!CLOUD_ON||!me()||document.hidden)return;const m=db.current,now=Date.now();
+  if(window.__sitePowerPaused||!CLOUD_ON||!me()||document.hidden)return;const m=db.current,now=Date.now();
   try{
     if(!await epochCheck())return;
     if(m!==GUEST&&(lastDeletedCheckKey!==m||now-lastDeletedCheckAt>120000)){
@@ -3878,7 +3999,7 @@ async function syncSelf(m,force=false){
 let lastOwnVersionPollAt=0,ownVersionPollPromise=null;
 async function pollOwnAccountVersion(force=false){
   const m=db.current;if(!CLOUD_ON||!m||m===GUEST||document.hidden)return false;
-  const now=Date.now();if(!force&&now-lastOwnVersionPollAt<12000)return false;
+  const now=Date.now();if(!force&&now-lastOwnVersionPollAt<60000)return false;
   if(ownVersionPollPromise)return ownVersionPollPromise;
   lastOwnVersionPollAt=now;
   const task=(async()=>{
@@ -4074,10 +4195,13 @@ const offNow=()=>{try{
   if(CLOUD_ON&&key&&key!==GUEST)cj("PUT","presence/"+enc(key),{seen:now,off:true},true).catch(()=>{});
   if(CLOUD_ON&&key&&key!==GUEST)cloudPush().catch(()=>{});
 }catch(_){}};
+window.addEventListener("sitepowerpause",offNow);
+window.addEventListener("sitepowerresume",()=>{markActive();if(CLOUD_ON&&me()&&db.current!==GUEST){cloudPull().then(refresh);syncSelf().catch(()=>{});cloudTick();chatTick();if(CH)pollChat();}});
+if(window.__sitePowerPaused)offNow();
 addEventListener("pagehide",offNow);$("logout").addEventListener("click",offNow,true);
-if(CLOUD_ON){cloudPull().then(async()=>{refresh();if(me()&&me().page)tosCheck();if(me()&&db.current!==GUEST)try{await syncSelf(db.current,true)}catch(_){}});setInterval(cloudTick,45000);setInterval(()=>{if(me()&&!document.hidden&&Date.now()-_la<=120000)cloudPull().then(refresh)},60000)}
+if(CLOUD_ON){cloudPull().then(async()=>{refresh();if(me()&&me().page)tosCheck();if(me()&&db.current!==GUEST)try{await syncSelf(db.current,true)}catch(_){}});setInterval(cloudTick,90000);setInterval(()=>{if(me()&&!document.hidden&&Date.now()-_la<=120000)cloudPull().then(refresh)},180000)}
 if(CLOUD_ON){const st=()=>{if(me()&&db.current!==GUEST&&!document.hidden)syncSelf().catch(()=>{})};
-  setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)pollOwnAccountVersion()},12000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)st()},60000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)chatTick()},20000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)pollChat()},10000);addEventListener("focus",()=>{st();pollOwnAccountVersion(true);if(cloudHasPendingChanges())cloudPush()});
+  setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)pollOwnAccountVersion()},60000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)st()},120000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)chatTick()},60000);setInterval(()=>{if(!document.hidden&&Date.now()-_la<=120000)pollChat()},30000);addEventListener("focus",()=>{st();pollOwnAccountVersion(true);if(cloudHasPendingChanges())cloudPush()});
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ctimer){clearTimeout(ctimer);ctimer=0}offNow();cloudPush()}else{markActive();st();pollOwnAccountVersion(true);if(cloudHasPendingChanges())cloudPush();cloudTick();chatTick()}});
   chip.onclick=async()=>{chip.textContent="☁ Syncing…";await syncSelf(undefined,true).catch(()=>{});await cloudPush();await cloudPull(true);await cloudTick();if(chip.textContent.includes("Syncing"))setChip("ok")}}
 $("guestPeople").onclick=()=>show("xpeople");
@@ -5525,7 +5649,7 @@ window.__renderCoinShopForAccount=function(){
 if(me()&&me().page==="shop")window.__renderCoinShopForAccount();
 /* Expiration is enforced on every open page, not only when the Shop is visited. */
 if(me()&&elaCleanupFreeWeek(me())){save();syncOpts();applyTheme()}
-setInterval(()=>{const u=me();if(u&&elaCleanupFreeWeek(u)){save();syncOpts();applyTheme();if(u.page==="shop")drawShop();if(u.page==="profile")drawProfile()}},30000);
+setInterval(()=>{const u=me();if(u&&elaCleanupFreeWeek(u)){save();syncOpts();applyTheme();if(u.page==="shop")drawShop();if(u.page==="profile")drawProfile()}},60000);
 })();</script>
 <script>(()=>{
 const tb=document.querySelector(".topbar");if(!tb)return;
@@ -5551,7 +5675,7 @@ function syncShopNav(){
   b.setAttribute("aria-hidden",String(!allowed));
   b.tabIndex=allowed?0:-1;
 }
-const _sn=show;show=function(p){_sn(p);syncShopNav();mark()};syncShopNav();mark();setInterval(mark,1000)})();</script>
+const _sn=show;show=function(p){_sn(p);syncShopNav();mark()};syncShopNav();mark();setInterval(mark,5000)})();</script>
 <div class="credit">Made by Vakhob Egamov and Tyler Liao</div>
 
 <script>
@@ -6108,7 +6232,7 @@ const _sn=show;show=function(p){_sn(p);syncShopNav();mark()};syncShopNav();mark(
   });
   const previousShow=show;
   show=function(page){previousShow(page);if(page==="reviews"){drawScoreReviews();loadPublicReviews()}};
-  setInterval(()=>{if(!document.hidden&&!$("reviews").classList.contains("hidden"))loadPublicReviews()},60000);
+  setInterval(()=>{if(!document.hidden&&!$("reviews").classList.contains("hidden"))loadPublicReviews()},180000);
   drawScoreReviews();
 })();
 </script>
