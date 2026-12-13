@@ -1755,7 +1755,9 @@ function saveMultipleChoiceScore(source,score,total,timeSeconds){
   const resultId="mc-"+date.toString(36)+"-"+Math.random().toString(36).slice(2,7);
   u.history.push({id:resultId,cat:"multiplechoice",source:String(source||"Multiple Choice"),score:n,total:all,time:Math.max(0,Number(timeSeconds)||0),date});
   u.history=u.history.slice(-200);save();
-  if(window.grantELAChest)window.grantELAChest("lesson",resultId);
+  // Unit multiple-choice activities award 3 chests normally, or 5 for 80–100%.
+  if(window.grantELAChests)window.grantELAChests("unit",resultId,n/all>=0.8?5:3);
+  else if(window.grantELAChest)window.grantELAChest("unit",resultId);
 }
 
 /* ---------- MISTAKE LOCKER: saved on the account and included in cloud sync ---------- */
@@ -2731,7 +2733,13 @@ function finish(){
   clearInterval(timer);delete u.rounds[cat];
   u.history=Array.isArray(u.history)?u.history:[];
   u.history.push(result);
-  if(window.grantELAChest)window.grantELAChest("round",result.id);
+  // CATS contains the scored activities in Units 1 and 2. Award the same unit
+  // bundle used by the Unit 3 quizzes and Unit 4 poem activities.
+  if(Object.prototype.hasOwnProperty.call(CATS,cat)){
+    const unitChestCount=score/Math.max(1,total)>=0.8?5:3;
+    if(window.grantELAChests)window.grantELAChests("unit",result.id,unitChestCount);
+    else if(window.grantELAChest)window.grantELAChest("unit",result.id);
+  }else if(window.grantELAChest)window.grantELAChest("round",result.id);
   trackAchievement("rounds",1);if(score===total)trackAchievement("perfectRounds",1);
   u.totals[cat]=(u.totals[cat]||0)+score;
   recordDailyQuestEvent("rounds");
@@ -4512,7 +4520,9 @@ function fullCheck(){const T=$("pAll").value,typed=toLines(T);if(!typed.length)r
 
 function finish(){PS.done=true;const n=PS.order.length,avg=Math.round(PS.order.reduce((s,i)=>s+(PS.res[i]?PS.res[i].acc:0),0)/n);PS.avg=avg;
  const a=poems(),p=a.find(x=>x.id===PS.id);if(p){p.best=p.best||{};p.runs=(p.runs||0)+1;if(!PS.weak&&(p.best[PS.mode]||0)<avg)p.best[PS.mode]=avg;savePoems(a)}
- if(window.grantELAChest)window.grantELAChest("lesson","poem-"+PS.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6));
+ const lessonId="poem-"+PS.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);
+ if(window.grantELAChests)window.grantELAChests("unit",lessonId,PS.avg>=80?5:3);
+ else if(window.grantELAChest)window.grantELAChest("unit",lessonId);
  draw()}
 function doneView(){const n=PS.order.length,weak=PS.order.filter(i=>!PS.res[i]||PS.res[i].acc<90),perfect=n-weak.length;
  box.innerHTML=`<div class="gp-head"><button class="gray" data-act="back">← My poems</button><b>${E(PS.title)}</b></div><div class="gp-fb"><div class="gp-big">${PS.avg}%</div>${meter(PS.avg)}<h3>${PS.avg>=90?"🏆 You know this poem!":PS.avg>=70?"💪 Almost there":"📚 Keep practicing"}</h3><p>${perfect} of ${n} lines at 90% or better.${PS.weak?" (Practice round on tricky lines, so your best score was not changed.)":""}</p>
@@ -4597,7 +4607,20 @@ function drawRiddle(){if(!RS.cur)pick();const r=RS.cur,s=rst(),avg=s.att?Math.ro
  <p><button class="text-link" data-r="reset">Reset my riddle stats</button></p>`;
  if(!RS.done){mic($("rMic"),$("rIn"));$("rIn").focus()}}
 function syncR(s){try{const u=me();if(!u)return;const o=u.rstat||{};if(o.att===s.att&&o.solved===s.solved&&o.first===s.first&&o.sum===s.sum)return;u.rstat={att:s.att,solved:s.solved,first:s.first,sum:s.sum};save()}catch(_){}}
-function resolve(solved,sc){const s=rst();s.att++;s.sum+=sc;if(solved){s.solved++;if(window.trackAchievementEvent)window.trackAchievementEvent("riddlesSolved",1);if(RS.tries===1&&RS.hint===0)s.first++}RS.done=true;s.cur=RS.cur;s.tries=RS.tries;s.hint=RS.hint;s.msg=RS.msg;s.curId=RS.cur?RS.cur.id:s.curId;s.done=true;put(KR(),s);syncR(s)}
+function resolve(solved,sc){
+ const s=rst();s.att++;s.sum+=sc;
+ if(solved){s.solved++;if(window.trackAchievementEvent)window.trackAchievementEvent("riddlesSolved",1);if(RS.tries===1&&RS.hint===0)s.first++}
+ RS.done=true;s.cur=RS.cur;s.tries=RS.tries;s.hint=RS.hint;s.msg=RS.msg;s.curId=RS.cur?RS.cur.id:s.curId;s.done=true;put(KR(),s);syncR(s);
+ // Each completed Unit 4 riddle is one scored unit activity. A fresh ID per
+ // completed attempt prevents duplicate claims while allowing future replays.
+ if(!RS.elaChestsClaimed){
+   RS.elaChestsClaimed=true;
+   const activityId="riddle-"+(RS.cur?RS.cur.id:"poem")+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+   const chestCount=Number(sc)>=80?5:3;
+   if(window.grantELAChests)window.grantELAChests("unit",activityId,chestCount);
+   else if(window.grantELAChest)window.grantELAChest("unit",activityId);
+ }
+}
 rbox.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r,r=RS.cur;
  if(a==="guess"){const v=$("rIn").value;if(!v.trim())return;RS.tries++;const m=rmatch(v,r.a);
   if(m.ok){const sc=score();resolve(true,sc);RS.msg=`<div class="gp-fb"><div class="gp-big">${sc}%</div>${meter(sc)}<h3>🎉 Correct! It's ${E(r.a[0].replace(/^(a|an|the) /,""))}.</h3><p>${E(r.x)}</p><p class="muted">Solved in ${RS.tries} guess${RS.tries>1?"es":""} with ${RS.hint} hint${RS.hint===1?"":"s"}.</p></div>`}
@@ -5174,15 +5197,29 @@ async function elaReserveAccountToken(u=me()){
 function elaIsTemporary(u,key){return Array.isArray(u.elaTempOwned)?u.elaTempOwned.includes(key):!!(u.elaTempOwned&&u.elaTempOwned[key]);}
 function elaMakePermanent(u,key){u.own=u.own||{};u.own[key]=1;if(Array.isArray(u.elaTempOwned))u.elaTempOwned=u.elaTempOwned.filter(x=>x!==key);else if(u.elaTempOwned)delete u.elaTempOwned[key];}
 function elaGrantTokenCosmetic(u,equip=false){if(!u)return;elaMakePermanent(u,"n_elatoken");if(equip&&!u.nameFx)u.nameFx="elatoken";}
-function elaShowReward({title,icon,body,token=false,coins=0}){
-  document.getElementById("elaRewardOverlay")?.remove();
+const elaRewardQueue=[];
+let elaRewardShowing=false;
+function elaShowReward(reward){
+  if(elaRewardShowing){elaRewardQueue.push(reward);return;}
+  elaRewardShowing=true;
+  const {title,icon,body,token=false}=reward;
   const overlay=document.createElement("div");overlay.id="elaRewardOverlay";overlay.className="ela-reward-overlay";
   overlay.innerHTML=`<div class="ela-reward-card ${token?"is-token":""}" role="dialog" aria-modal="true" aria-labelledby="elaRewardTitle"><button class="ela-reward-x" type="button" aria-label="Close reward" data-ela-close>×</button><div class="ela-orbit ela-orbit-a"></div><div class="ela-orbit ela-orbit-b"></div><div class="ela-chest-scene"><div class="ela-chest-glow"></div><div class="ela-chest"><div class="ela-chest-lid"></div><div class="ela-chest-base"><span>✦</span></div><div class="ela-chest-lock">✧</div></div><div class="ela-burst">✦　✧　✦</div></div><p class="eyebrow">ELA EVENT REWARD</p><h2 id="elaRewardTitle">${title}</h2><div class="ela-reward-prize">${icon}</div><p>${body}</p>${token?`<div class="ela-token-spotlight">${ELA_TOKEN_ICON}<span>7-DAY SHOP PASS + PERMANENT TOKEN AURA</span></div>`:""}<button type="button" class="ela-reward-claim" data-ela-close>Awesome</button></div>`;
   document.body.appendChild(overlay);
-  const close=()=>{overlay.classList.add("ela-reward-leave");setTimeout(()=>overlay.remove(),220)};
+  let closing=false;
+  const close=()=>{
+    if(closing)return;closing=true;
+    overlay.classList.add("ela-reward-leave");
+    removeEventListener("keydown",escClose);
+    setTimeout(()=>{
+      overlay.remove();elaRewardShowing=false;
+      const next=elaRewardQueue.shift();if(next)elaShowReward(next);
+    },220);
+  };
   overlay.querySelectorAll("[data-ela-close]").forEach(b=>b.addEventListener("click",close));
   overlay.addEventListener("click",e=>{if(e.target===overlay)close()});
-  const escClose=e=>{if(e.key==="Escape"){close();removeEventListener("keydown",escClose)}};addEventListener("keydown",escClose);
+  const escClose=e=>{if(e.key==="Escape")close()};
+  addEventListener("keydown",escClose);
 }
 async function grantELAChest(source,activityId){
   const u=me();if(!u||db.current===GUEST||!elaEventActive())return false;
@@ -5250,6 +5287,17 @@ async function grantELAChest(source,activityId){
   return true;
 }
 window.grantELAChest=grantELAChest;
+// Award a lesson's chest bundle one at a time so every reward animation is shown.
+async function grantELAChests(source,activityId,amount){
+  const count=Math.max(1,Math.min(5,Math.floor(Number(amount)||1)));
+  let opened=0;
+  for(let i=1;i<=count;i++){
+    const ok=await grantELAChest(source,String(activityId||"lesson")+":chest:"+i);
+    if(ok)opened++;
+  }
+  return opened;
+}
+window.grantELAChests=grantELAChests;
 function elaEventHTML(u){
   const remaining=Math.max(0,ELA_END-Date.now()),days=Math.ceil(remaining/86400000),passLeft=Math.max(0,(Number(u.elaFreeUntil)||0)-Date.now());
   const tokenAlreadyClaimed=elaHasToken(u);
@@ -5290,7 +5338,8 @@ function elaEventHTML(u){
   }).join("");
   const luckCount=Math.floor(totalChests/10);
   const tokenPityLimit=elaTokenPityLimit(u);
-  return `<section class="ela-event-hero"><div class="ela-hero-icon">${ELA_TOKEN_ICON}</div><div><p class="eyebrow">LIMITED-TIME COLLECTION EVENT</p><h2>ELA Token Hunt</h2><p>Complete any practice round, lesson, or study duel to open one ELA chest. Rewards are added automatically.</p><p class="ela-event-dates"><b>${elaDate(ELA_START)}</b> — <b>${elaDate(ELA_END)}</b> · 45 days / 1.5 months</p><p class="ela-event-countdown">${elaEventActive()?`<b>${days}</b> day${days===1?"":"s"} remaining`:`<b>Event ended</b>`}</p></div></section>
+  return `<section class="ela-event-hero"><div class="ela-hero-icon">${ELA_TOKEN_ICON}</div><div><p class="eyebrow">LIMITED-TIME COLLECTION EVENT</p><h2>ELA Token Hunt</h2><p>Earn chests by completing scored activities throughout the course units. Rewards are added automatically.</p><p class="ela-event-dates"><b>${elaDate(ELA_START)}</b> — <b>${elaDate(ELA_END)}</b> · 45 days / 1.5 months</p><p class="ela-event-countdown">${elaEventActive()?`<b>${days}</b> day${days===1?"":"s"} remaining`:`<b>Event ended</b>`}</p></div></section>
+  <section class="ela-earn-rules" aria-label="How to earn ELA chests"><div><b>📚 Unit activities</b><strong>3 chests</strong><small>Score 80–100% to earn 5</small></div><div><b>⚔️ Study duels</b><strong>1 chest</strong><small>Per completed duel</small></div></section>
   <div class="ela-event-stats ela-event-stats-luck"><div><b>${totalChests.toLocaleString()}</b><span>Your chests opened</span></div><div><b>${luckCount.toLocaleString()}</b><span>5× Luck Chests opened</span></div><div><b>${nextLuckIn}</b><span>Chests until next 5×</span></div><div><b>${Number(u.elaTokenCount)||0}</b><span>ELA Tokens found</span></div><div><b>${(Number(u.tk)||0).toLocaleString()}</b><span>Current coins</span></div></div>
   <section class="ela-luck-panel"><div class="ela-luck-head"><div><h3>🍀 CHEST LUCK & LIVE ODDS</h3><p>Odds below are calculated for your next chest, using your current bonuses.</p></div><strong>${luck.weightMultiplier.toFixed(2).replace(/0+$/," ").replace(/\.$/,"").trim()}× rare-reward weight</strong></div><div class="ela-next-luck">${nextLuckText}</div><div class="ela-luck-chips">${boostChips}</div><p>5× Luck Chests happen on every 10th chest. Weekend luck runs Saturday–Sunday, Eastern Time. The Lucky badge adds 5% luck while owned, even if unequipped. Luck boosts multiply non-coin reward weights; all chances are then normalized to 100%. ${queuedPityTrack?`A pity reward is queued, so your next-chest odds below show the guaranteed result.`:"No pity reward is currently queued, so the next-chest odds below show the luck-adjusted random roll."}</p></section>
   ${passLeft?`<div class="ela-active-pass">${ELA_TOKEN_ICON}<div><b>All-shop free pass active</b><span>Expires ${elaDate(u.elaFreeUntil)} · ${Math.ceil(passLeft/86400000)} day(s) left</span></div></div>`:""}
@@ -5332,6 +5381,31 @@ elaStyle.textContent=`
 @media(max-width:520px){.ela-event-hero{align-items:flex-start;padding:14px}.ela-hero-icon .ela-token-icon{width:44px;height:44px}.ela-event-stats{gap:6px}.ela-event-stats b{font-size:19px}.ela-reward-card{padding:20px 15px}.ela-reward-card h2{font-size:23px}}
 @media(max-width:900px){.ela-event-stats-luck{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.ela-event-stats-luck{grid-template-columns:repeat(2,minmax(0,1fr))}.ela-luck-head{align-items:flex-start;flex-direction:column}.ela-luck-head>strong{font-size:15px}.ela-luck-panel{padding:11px}.ela-luck-chips{gap:5px}.ela-luck-chip{font-size:10px}}
+
+
+/* ELA coin page motion: subtle entrance, shimmer, and reward-card rhythm. */
+.ela-event-hero{position:relative;overflow:hidden;animation:elaPageRise .65s cubic-bezier(.2,.8,.2,1) both}
+.ela-event-hero::after{content:"";position:absolute;inset:-40% auto -40% -45%;width:30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,#ffffff22,transparent);animation:elaHeroSheen 6s ease-in-out infinite;pointer-events:none}
+.ela-hero-icon .ela-token-icon{filter:drop-shadow(0 0 13px #facc15aa);animation:elaHeroTokenFloat 3.2s ease-in-out infinite}
+.ela-earn-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.ela-earn-rules>div{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--panel);box-shadow:0 6px 18px #0f172a0d;animation:elaPageRise .55s cubic-bezier(.2,.8,.2,1) both}
+.ela-earn-rules>div:nth-child(2){animation-delay:90ms}.ela-earn-rules>div:nth-child(3){animation-delay:180ms}
+.ela-earn-rules b{font-size:13px;color:var(--muted)}.ela-earn-rules strong{font-size:22px;color:var(--heading)}.ela-earn-rules small{font-size:11px;color:var(--muted)}
+.ela-event-stats>div{animation:elaStatPop .55s cubic-bezier(.2,.9,.25,1.2) both;transition:transform .2s,box-shadow .2s}
+.ela-event-stats>div:nth-child(2){animation-delay:65ms}.ela-event-stats>div:nth-child(3){animation-delay:130ms}.ela-event-stats>div:nth-child(4){animation-delay:195ms}.ela-event-stats>div:nth-child(5){animation-delay:260ms}
+.ela-event-stats>div:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0f172a18}
+.ela-luck-panel,.ela-odds-intro,.ela-odds-details,.ela-token-limit-note{animation:elaPageRise .5s ease both}
+.ela-luck-chip{transition:transform .18s,box-shadow .18s}.ela-luck-chip:hover{transform:translateY(-2px);box-shadow:0 4px 12px #0f172a18}
+.ela-odds-card{animation:elaOddsReveal .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s,box-shadow .2s}
+.ela-odds-card:nth-child(2){animation-delay:60ms}.ela-odds-card:nth-child(3){animation-delay:120ms}.ela-odds-card:nth-child(4){animation-delay:180ms}.ela-odds-card:nth-child(5){animation-delay:240ms}.ela-odds-card:nth-child(6){animation-delay:300ms}.ela-odds-card:nth-child(7){animation-delay:360ms}
+.ela-odds-card:hover{transform:translateY(-4px);box-shadow:0 14px 28px #0f172a20}
+@keyframes elaPageRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes elaStatPop{0%{opacity:0;transform:translateY(12px) scale(.96)}75%{transform:translateY(-2px) scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes elaOddsReveal{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes elaHeroSheen{0%,28%{left:-45%}65%,100%{left:130%}}
+@keyframes elaHeroTokenFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+@media(max-width:620px){.ela-earn-rules{grid-template-columns:1fr}.ela-earn-rules>div{padding:10px 12px}.ela-earn-rules strong{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.ela-event-hero,.ela-event-hero::after,.ela-hero-icon .ela-token-icon,.ela-earn-rules>div,.ela-event-stats>div,.ela-luck-panel,.ela-odds-intro,.ela-odds-details,.ela-token-limit-note,.ela-odds-card{animation:none!important;transition:none!important}.ela-event-stats>div:hover,.ela-odds-card:hover,.ela-luck-chip:hover{transform:none!important}}
 
 @media(prefers-reduced-motion:reduce){.ela-reward-overlay,.ela-reward-card,.ela-chest,.ela-chest-lid,.ela-burst,.ela-orbit,.ela-reward-prize .ela-token-icon,.ela-token-spotlight .ela-token-icon,.ela-coin-prize,.ela-frame-prize,.ela-name-prize,.pfp.fr-elacrownlight,.nfx-elaprism{animation:none!important;transition:none!important}}
 /* Compact, consistent chest odds layout. */
