@@ -3722,6 +3722,32 @@ CLOUD_ON=!/YOUR-PROJECT/.test(CLOUD_URL);
 const enc=k=>String(k).replace(/[.#$\[\]\/]/g,c=>"_"+c.charCodeAt(0)+"_");
 let lastCloudError="";
 const cj=async(m,p,b,ka)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const tk=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+p.split("?")[0]+".json"+(p.includes("?")?"?"+p.split("?")[1]:"");if(tk)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(tk);const r=await fetch(url,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:c.signal,keepalive:!!ka,cache:"no-store"});if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}const e=new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));e.status=r.status;throw e}return await r.json()}finally{clearTimeout(t)}};
+/* Conditional account writes prevent one device from replacing a newer full
+   profile with a stale snapshot. Firebase ETags make the read/merge/write a
+   compare-and-set operation; a 412 means another device wrote first. */
+async function cjReadETag(path){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),7000);
+  try{
+    const token=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+path+".json";
+    if(token)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(token);
+    const r=await fetch(url,{method:"GET",headers:{"X-Firebase-ETag":"true"},signal:c.signal,cache:"no-store"});
+    if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}throw new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));}
+    const etag=r.headers.get("ETag");if(!etag)throw new Error("Firebase did not provide an ETag; safe multi-device save was stopped.");
+    return {value:await r.json(),etag};
+  }finally{clearTimeout(timer)}
+}
+async function cjPutIfMatch(path,value,etag){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),7000);
+  try{
+    const token=await getTok();let url=CLOUD_URL.replace(/\/$/,"")+"/"+path+".json";
+    if(token)url+=(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(token);
+    const r=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":etag},body:JSON.stringify(value),signal:c.signal,cache:"no-store"});
+    if(r.status===412)return {conflict:true};
+    if(!r.ok){let detail="";try{const j=await r.json();detail=String(j?.error||j?.message||"")}catch(_){}throw new Error("Firebase HTTP "+r.status+(detail?": "+detail:""));}
+    return {conflict:false,value:await r.json()};
+  }finally{clearTimeout(timer)}
+}
+
 const chip=el("div","");chip.id="xcloud";document.body.appendChild(chip);
 const setChip=t=>{if(!CLOUD_ON)return;chip.textContent=t==="ok"?"☁ Synced":"⚠ Offline – saving on this device";chip.dataset.s=t};
 const CLOUD_VERSION_CACHE_KEY="gannonCloudVersions.v2";
@@ -3752,6 +3778,20 @@ function storeCloudUserBase(m,snapshot,upd){
   if(!m||typeof snapshot!=="string")return;
   sent.u[m]=snapshot;sent.ru[m]=Number(upd)||0;
   try{localStorage.setItem(cloudUserBaseKey(m),JSON.stringify({snapshot,upd:Number(upd)||0,savedAt:Date.now()}))}catch(_){}
+}
+const CLOUD_PLUS_BASE_PREFIX="gannonCloudPlusBase.v1.";
+const cloudPlusBaseKey=m=>CLOUD_PLUS_BASE_PREFIX+encodeURIComponent(String(m));
+function restoreCloudPlusBase(m){
+  if(!m||typeof sent.p[m]==="string")return typeof sent.p[m]==="string";
+  try{const saved=JSON.parse(localStorage.getItem(cloudPlusBaseKey(m))||"null");
+    if(saved&&typeof saved.snapshot==="string"){sent.p[m]=saved.snapshot;sent.rp[m]=saved.snapshot;return true;}
+  }catch(_){}
+  return false;
+}
+function storeCloudPlusBase(m,snapshot){
+  if(!m||typeof snapshot!=="string")return;
+  sent.p[m]=snapshot;sent.rp[m]=snapshot;
+  try{localStorage.setItem(cloudPlusBaseKey(m),JSON.stringify({snapshot,savedAt:Date.now()}))}catch(_){}
 }
 async function bumpCloudVersion(kind){
   const value=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
@@ -3802,19 +3842,40 @@ async function cloudPush(){const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return
 
     const u=db.users[m];let directoryChanged=false,friendsChanged=false;
     if(u&&u.hash){
-      const sn=usnap(u);
-      if(sent.u[m]!==sn){
-        u.upd=Math.max(Date.now(),(Number(u.upd)||0)+1);const cloudUser={...u};delete cloudUser.siteTimeSecs;
-        const cloudPayload={j:JSON.stringify(cloudUser)};
-        const confirmation=await cj("PUT","users/"+enc(m),cloudPayload);
-        if(!confirmation||confirmation.j!==cloudPayload.j)throw new Error("Firebase did not confirm the account save.");
-        storeCloudUserBase(m,sn,u.upd);directoryChanged=true;
-        /* Tiny per-account version stamp lets other devices detect this update
-           without repeatedly downloading the whole users directory. */
-        try{await cj("PUT","meta/userVersions/"+enc(m),u.upd)}catch(_){}
+      const localSnapshot=JSON.parse(usnap(u));
+      const template={...u};
+      if(sent.u[m]!==usnap(u)){
+        const saved=await casMergeJSONRecord("users/"+enc(m),localSnapshot,sent.u[m],remote=>JSON.parse(usnap(remote)),(merged,remote)=>{
+          const cloudUser={...template,...merged};delete cloudUser.siteTimeSecs;
+          cloudUser.upd=Math.max(Number(template.upd)||0,Number(remote&&remote.upd)||0)+1;
+          return {j:JSON.stringify(cloudUser)};
+        });
+        const writtenUser=JSON.parse(saved.payload.j),live=db.users[m];
+        /* Keep edits made locally while the network request was in flight. They
+           remain dirty against the just-confirmed cloud snapshot and sync next. */
+        const postSnapshot=JSON.parse(usnap(live));
+        const finalSnapshot=m3(localSnapshot,postSnapshot,saved.merged);
+        const volatile={page:live.page,viewing:live.viewing,blk:live.blk,siteTimeSecs:live.siteTimeSecs,upd:Math.max(Number(live.upd)||0,Number(writtenUser.upd)||0)};
+        Object.keys(live).forEach(k=>delete live[k]);Object.assign(live,finalSnapshot,volatile);
+        if(J(finalSnapshot)!==J(localSnapshot))save(false);
+        storeCloudUserBase(m,usnap(writtenUser),writtenUser.upd);directoryChanged=true;
+        /* Tiny version stamp is a hint only; ETag compare-and-set protects data
+           even when this marker write is delayed or fails. */
+        try{await cj("PUT","meta/userVersions/"+enc(m),writtenUser.upd)}catch(_){}
       }
     }
-    const p=P[m];if(p){const sn=JSON.stringify(stripP(p));if(sent.p[m]!==sn){await cj("PUT","plus/"+enc(m),{j:sn});sent.p[m]=sn;sent.rp[m]=sn;directoryChanged=true}}
+    const p=P[m];if(p){
+      restoreCloudPlusBase(m);
+      const localSnapshot=JSON.parse(JSON.stringify(stripP(p))),sn=JSON.stringify(localSnapshot);
+      if(sent.p[m]!==sn){
+        const saved=await casMergeJSONRecord("plus/"+enc(m),localSnapshot,sent.p[m],remote=>stripP(remote),merged=>({j:JSON.stringify(merged)}));
+        const live=P[m]||{},postSnapshot=JSON.parse(JSON.stringify(stripP(live)));
+        const finalSnapshot=m3(localSnapshot,postSnapshot,saved.merged);
+        P[m]={...finalSnapshot,fr:live.fr,seen:live.seen,off:live.off,blk:live.blk,rd:live.rd,siteTimeSecs:live.siteTimeSecs};
+        if(J(finalSnapshot)!==J(localSnapshot))S(false);
+        storeCloudPlusBase(m,JSON.stringify(saved.merged));directoryChanged=true;
+      }
+    }
 
     /* Site-time is a tiny independent value. It no longer forces a full profile upload. */
     const siteTime=Math.max(0,Math.floor(Math.max(Number(U(m).siteTimeSecs)||0,Number(u&&u.siteTimeSecs)||0)));
@@ -3865,6 +3926,7 @@ window.syncAccountNow=async function(){
   if(ctimer){clearTimeout(ctimer);ctimer=0}
   /* A fresh read/merge is required before a multi-device write. If it fails,
      do not upload a stale local copy over the latest cloud account. */
+  restoreCloudPlusBase(m);
   try{await syncSelf(m,true)}catch(e){lastCloudError=e&&e.message?String(e.message):"Could not load the latest account before saving.";setChip("err");cloudDirty();return false}
   if(m!==db.current)return false;
   if(ctimer){clearTimeout(ctimer);ctimer=0}
@@ -3951,45 +4013,84 @@ function m3(b,l,r,path=""){
   if(sb===sl)return r;
   if(isO(l)&&isO(r)){
     const o={};
+    const sameDailyPeriod=path==="daily"&&isO(b)&&b.d===l.d&&l.d===r.d;
+    const sameDailyQuestPeriod=path==="dailyQuest"&&isO(b)&&b.day===l.day&&l.day===r.day;
+    const sameWeeklyQuestPeriod=path==="weeklyQuest"&&isO(b)&&b.week===l.week&&l.week===r.week;
     for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
-      const v=m3(isO(b)?b[k]:undefined,l[k],r[k],path?path+"."+k:k);
+      let childPath=path?path+"."+k:k;
+      if(sameDailyPeriod&&k==="n")childPath="daily.n.samePeriod";
+      if(sameDailyQuestPeriod&&k==="progress")childPath="dailyQuest.samePeriod.progress";
+      if(sameWeeklyQuestPeriod&&k==="progress")childPath="weeklyQuest.samePeriod.progress";
+      const v=m3(isO(b)?b[k]:undefined,l[k],r[k],childPath);
       if(v!==undefined)o[k]=v;
     }
-    /* Chest claims are an account-wide ledger. Derive the total from the
-       union of unique claims so two devices opening different chests from
-       the same old count cannot overwrite one another. The offset preserves
-       counts created before the claim ledger existed. */
+    /* Chest claims are an account-wide ledger. Union unique claims so separate
+       devices cannot overwrite one another's chest openings. */
     if("elaChestsOpened" in l||"elaChestsOpened" in r||"elaChestClaims" in l||"elaChestClaims" in r){
       const claimObject=x=>isO(x&&x.elaChestClaims)?x.elaChestClaims:{};
       const keys=new Set([...Object.keys(claimObject(b)),...Object.keys(claimObject(l)),...Object.keys(claimObject(r))]);
-      const offset=x=>{
-        if(!x)return 0;
-        const explicit=Number(x.elaChestClaimBaseOffset);
-        if(Number.isFinite(explicit)&&explicit>=0)return Math.floor(explicit);
-        return Math.max(0,Math.floor(Number(x.elaChestsOpened)||0)-Object.keys(claimObject(x)).length);
-      };
+      const offset=x=>{if(!x)return 0;const explicit=Number(x.elaChestClaimBaseOffset);if(Number.isFinite(explicit)&&explicit>=0)return Math.floor(explicit);return Math.max(0,Math.floor(Number(x.elaChestsOpened)||0)-Object.keys(claimObject(x)).length)};
       o.elaChestClaimBaseOffset=Math.max(offset(b),offset(l),offset(r));
-      o.elaChestClaims=o.elaChestClaims&&isO(o.elaChestClaims)?o.elaChestClaims:{...claimObject(b),...claimObject(l),...claimObject(r)};
+      o.elaChestClaims={...claimObject(b),...claimObject(l),...claimObject(r)};
       o.elaChestsOpened=o.elaChestClaimBaseOffset+keys.size;
     }
     return o;
   }
   /* Bot unlocks are monotonic: a win from either device must never be
      overwritten by an older local copy with false at the same tier. */
-  if((Array.isArray(l)||Array.isArray(r))&&[l,r].filter(Array.isArray).every(a=>a.every(x=>typeof x==="boolean")))return Array.from({length:Math.max(Array.isArray(l)?l.length:0,Array.isArray(r)?r.length:0)},(_,i)=>(Array.isArray(l)&&l[i]===true)||(Array.isArray(r)&&r[i]===true));
-  if(Array.isArray(l)&&Array.isArray(r)&&[...l,...r].every(isO)){const mp=new Map();[...r,...l].forEach(x=>mp.set(x.id!==undefined?"i"+x.id:J(x),x));const a=[...mp.values()];return a.every(x=>typeof x.t==="number")?a.sort((x,y)=>x.t-y.t):a}
+  if((Array.isArray(l)||Array.isArray(r))&&[l,r].filter(Array.isArray).every(a=>a.every(x=>typeof x==="boolean")))
+    return Array.from({length:Math.max(Array.isArray(l)?l.length:0,Array.isArray(r)?r.length:0)},(_,i)=>(Array.isArray(l)&&l[i]===true)||(Array.isArray(r)&&r[i]===true));
+  /* Deep-merge mutable records that share an ID (notably Mistake Locker items).
+     Replacing the whole item from one device used to discard the other device's
+     small practice-count updates. */
+  if(Array.isArray(l)&&Array.isArray(r)&&[...l,...r].every(isO)){
+    const keyOf=x=>x.id!==undefined?"i"+String(x.id):J(x);
+    const bm=new Map((Array.isArray(b)?b:[]).map(x=>[keyOf(x),x]));
+    const lm=new Map(l.map(x=>[keyOf(x),x])),rm=new Map(r.map(x=>[keyOf(x),x]));
+    const keys=new Set([...bm.keys(),...rm.keys(),...lm.keys()]),out=[];
+    for(const key of keys){const a=lm.get(key),z=rm.get(key);if(a&&z)out.push(m3(bm.get(key),a,z,path+"["+key+"]"));else out.push(a||z)}
+    if(path==="mistakes")out.sort((a,z)=>(Number(z.lastWrong)||0)-(Number(a.lastWrong)||0));
+    else if(out.every(x=>typeof x.t==="number"))out.sort((a,z)=>a.t-z.t);
+    return out;
+  }
   if(typeof l==="number"&&typeof r==="number"){
-    /* Independent coin earnings/spending from two devices are deltas from
-       the same baseline; combine the deltas instead of keeping only max(). */
-    if((path==="tk"||path==="elaChestsOpened")&&typeof b==="number")return Math.max(0,b+(l-b)+(r-b));
+    /* Skill mastery is a bounded 0–4 progression level. Combine independent
+       up/down steps from the same baseline rather than taking max(), which
+       could silently discard a level earned on the other device. */
+    if(path.startsWith("skills.")&&!path.slice(7).includes(".")&&typeof b==="number")return Math.max(0,Math.min(4,b+(l-b)+(r-b)));
+    const additive=path==="tk"||path==="sp"||path==="xp"||path==="elaChestsOpened"||
+      /^act\.\d{4}-\d{1,2}-\d{1,2}$/.test(path)||
+      /^totals\.[A-Za-z0-9_-]+$/.test(path)||
+      /^achievementStats\.(answers|rounds|perfectRounds|duels|duelWins|botWins|riddlesSolved|poemLines)$/.test(path)||
+      /^mistakes\[[^\]]+\]\.(wrongCount|practiceAttempts|practiceCorrect|practiceWrong)$/.test(path)||
+      /^(dailyQuest|weeklyQuest)\.samePeriod\.progress\.[A-Za-z0-9_-]+$/.test(path)||path==="daily.n.samePeriod";
+    if(additive&&typeof b==="number")return Math.max(0,b+Math.max(0,l-b)+Math.max(0,r-b));
     return Math.max(l,r);
   }
   return l;
 }
+async function casMergeJSONRecord(path,localSnapshot,baseText,decodeRemote,makePayload,maxAttempts=5){
+  const local=JSON.parse(JSON.stringify(localSnapshot));let base;
+  try{base=typeof baseText==="string"&&baseText!=="__legacy_cleanup__"?JSON.parse(baseText):undefined}catch(_){base=undefined}
+  for(let attempt=0;attempt<maxAttempts;attempt++){
+    const state=await cjReadETag(path);let remoteRaw=null,remoteSnapshot=null;
+    if(state.value!==null&&state.value!==undefined){
+      if(!state.value||typeof state.value.j!=="string")throw new Error("Cloud record at "+path+" has an unexpected format; save was stopped to protect progress.");
+      try{remoteRaw=JSON.parse(state.value.j);remoteSnapshot=decodeRemote(remoteRaw)}catch(e){throw new Error("Cloud record at "+path+" could not be read safely; save was stopped to protect progress.")}
+    }
+    const merged=remoteSnapshot?m3(base,local,remoteSnapshot):local;
+    const payload=makePayload(merged,remoteRaw);
+    const written=await cjPutIfMatch(path,payload,state.etag);
+    if(written.conflict)continue;
+    if(JSON.stringify(written.value)!==JSON.stringify(payload))throw new Error("Firebase did not confirm the conditional save at "+path+".");
+    return {merged,payload,remoteRaw};
+  }
+  throw new Error("This account was updated on another device repeatedly. Your local progress is safe; please tap Sync again.");
+}
 let selfSyncPromise=null,selfSyncKey="",lastSelfSyncAt=0;
 async function syncSelf(m,force=false){
   m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.current)return false;
-  restoreCloudUserBase(m);
+  restoreCloudUserBase(m);restoreCloudPlusBase(m);
   if(selfSyncPromise&&selfSyncKey===m)return selfSyncPromise;
   if(!force&&selfSyncKey===m&&Date.now()-lastSelfSyncAt<60000)return false;
   selfSyncKey=m;lastSelfSyncAt=Date.now();
@@ -4018,7 +4119,7 @@ async function syncSelf(m,force=false){
     if(rp&&rp.j&&rp.j!==sent.rp[m]){let r=null;try{r=JSON.parse(rp.j)}catch(_){}
       if(r){legacyRemoteTime=Math.max(0,Math.floor(Number(r.siteTimeSecs)||0));const staleLegacy="rd" in r||"blk" in r;const p=U(m),sl=stripP(p),sb=sent.p[m]&&sent.p[m]!=="__legacy_cleanup__"?JSON.parse(sent.p[m]):undefined,sr=stripP(r),mg=m3(sb,sl,sr);
         if(J(mg)!==J(sl)){P[m]={...mg,fr:p.fr,seen:p.seen,off:p.off,siteTimeSecs:p.siteTimeSecs};ch=true}
-        sent.p[m]=staleLegacy?"__legacy_cleanup__":J(stripP(r));sent.rp[m]=rp.j}}
+        if(staleLegacy){sent.p[m]="__legacy_cleanup__";sent.rp[m]=rp.j;}else storeCloudPlusBase(m,J(stripP(r)));}}
     const remoteTime=Math.max(0,Math.floor(Number(rt)||0),legacyRemoteTime,legacyRemoteUserTime),localTime=Math.max(Number(U(m).siteTimeSecs)||0,Number(u&&u.siteTimeSecs)||0);
     if(remoteTime>localTime){U(m).siteTimeSecs=remoteTime;if(u)u.siteTimeSecs=remoteTime;ch=true}
     sent.time=sent.time||{};sent.time[m]=Math.max(remoteTime,localTime);
