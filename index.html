@@ -4408,6 +4408,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const say=(m,ms)=>{try{window.xtoast&&window.xtoast(m,ms)}catch(_){}};
 const setPref=(k,v)=>{const u=me();if(!u)return;(u.settings=u.settings||{})[k]=v;save()};
 const root=$("settings");
+const codeStyle=document.createElement("style");
+codeStyle.textContent="#settings .codes-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}#settings .codes-controls input{flex:1;min-width:180px;max-width:320px;margin:0}#settings .codes-controls button{margin:0}#settings #redeemCodeMsg{margin:10px 0 0;min-height:1.3em}";
+document.head.appendChild(codeStyle);
 
 /* =====================  SETTINGS PAGE  ===================== */
 const SCHEMA=[
@@ -4470,7 +4473,14 @@ function row(g,it){
 function drawSettings(){
   if(!me())return;const guest=db.current===GUEST,keep=$("sq")?$("sq").value:"";
   root.innerHTML=`<p class="eyebrow">Make it yours</p><h2>⚙️ Settings</h2><p class="muted">Changes apply right away and are saved ${guest?"on this device":"to your account, so they follow you to other devices"}.</p><input id="sq" type="search" placeholder="Search settings…" aria-label="Search settings" value="${esc(keep)}">`+
-    SCHEMA.filter(g=>!(guest&&g.noguest)).map(g=>{const items=g.items.filter(it=>!(guest&&it.noguest));return items.length?`<div class="sgroup"><h3><span aria-hidden="true">${g.i}</span> ${g.g}</h3>${items.map(it=>row(g,it)).join("")}</div>`:""}).join("")+`<p class="muted" id="sNone" hidden>No settings match that search.</p>`;
+    SCHEMA.filter(g=>!(guest&&g.noguest)).map(g=>{const items=g.items.filter(it=>!(guest&&it.noguest));return items.length?`<div class="sgroup"><h3><span aria-hidden="true">${g.i}</span> ${g.g}</h3>${items.map(it=>row(g,it)).join("")}</div>`:""}).join("")+`
+    <div class="sgroup codes-group"><h3><span aria-hidden="true">🎟️</span> Codes</h3>
+      <div class="srow wide-row" data-s="codes redeem promo code elagod1 ela champion badge">
+        <div class="sl"><b>Redeem a code</b><small>Enter a code to unlock an exclusive reward. Each code can be redeemed once per account.</small></div>
+        <div class="codes-controls"><input id="redeemCodeInput" type="text" maxlength="40" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Redeem code"><button class="gray" type="button" data-act="redeemCode">Redeem</button></div>
+        <p id="redeemCodeMsg" class="muted" role="status" aria-live="polite"></p>
+      </div>
+    </div><p class="muted" id="sNone" hidden>No settings match that search.</p>`;
   if(keep)filter(keep)}
 function filter(s){s=s.trim().toLowerCase();let any=false;
   root.querySelectorAll(".srow").forEach(r=>r.classList.toggle("hidden",!!s&&!r.dataset.s.includes(s)));
@@ -4579,6 +4589,30 @@ function openDeleteAccountFlow(){
 
 root.addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="export")exportData();
+  else if(a==="redeemCode"){
+    const u=me(),input=$("redeemCodeInput"),status=$("redeemCodeMsg"),code=String(input&&input.value||"").trim().toUpperCase();
+    if(!u){if(status)status.textContent="Sign in before redeeming a code.";return}
+    if(!code){if(status)status.textContent="Enter a code first.";return}
+    if(code!=="ELAGOD1!"){if(status)status.textContent="That code is invalid. Check the spelling and try again.";return}
+    const prior=Array.isArray(u.redeemedCodes)?u.redeemedCodes:(u.redeemedCodes&&typeof u.redeemedCodes==="object"?Object.keys(u.redeemedCodes):[]);
+    if(prior.includes(code)){if(status)status.textContent="You already redeemed ELAGOD1! on this account.";return}
+    u.redeemedCodes=[...new Set([...prior,code])];
+    u.own=u.own||{};
+    const alreadyOwned=!!u.own["b_elachampion"];
+    u.own["b_elachampion"]=1;
+    if(Array.isArray(u.elaTempOwned))u.elaTempOwned=u.elaTempOwned.filter(k=>k!=="b_elachampion");
+    else if(u.elaTempOwned&&typeof u.elaTempOwned==="object")delete u.elaTempOwned["b_elachampion"];
+    const equippedSource=Array.isArray(u.badges)?u.badges:(u.badge?[u.badge]:[]);
+    const equipped=[...new Set(equippedSource.filter(id=>typeof id==="string"&&u.own["b_"+id]))].slice(0,3);
+    if(!equipped.includes("elachampion")&&equipped.length<3)equipped.push("elachampion");
+    u.badges=equipped;u.badge=equipped[0]||"";
+    save();
+    if(input)input.value="";
+    const guest=db.current===GUEST;
+    if(status)status.textContent=alreadyOwned?"Code redeemed. You already own ELA Champion, so no duplicate badge was added.":`Code redeemed! 📜 ELA Champion ${equipped.includes("elachampion")?"has been added and equipped":"has been added to your collection"}.${guest?" Guest rewards are saved on this device only.":""}`;
+    say(alreadyOwned?"Code redeemed — ELA Champion already owned.":"🎉 ELAGOD1! redeemed — ELA Champion unlocked!");
+    if(!guest&&typeof window.syncAccountNow==="function")window.syncAccountNow().catch(()=>{});
+  }
   else if(a==="deleteAccount")openDeleteAccountFlow();
   else if(a==="sync"){const c=$("xcloud");if(c&&c.textContent)c.click();else say("Online sync isn't available right now")}
   else if(a==="padclear"){wipe();say("Scratchpad cleared")}
