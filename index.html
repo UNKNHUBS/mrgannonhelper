@@ -3863,9 +3863,10 @@ cloudPush=async function(){
 window.syncAccountNow=async function(){
   const m=db.current;if(!CLOUD_ON||!m||m===GUEST)return false;
   if(ctimer){clearTimeout(ctimer);ctimer=0}
-  /* Merge any other-device changes before uploading this purchase, so a stale
-     browser cannot overwrite newer cloud data. */
-  try{await syncSelf(m,true)}catch(_){}
+  /* A fresh read/merge is required before a multi-device write. If it fails,
+     do not upload a stale local copy over the latest cloud account. */
+  try{await syncSelf(m,true)}catch(e){lastCloudError=e&&e.message?String(e.message):"Could not load the latest account before saving.";setChip("err");cloudDirty();return false}
+  if(m!==db.current)return false;
   if(ctimer){clearTimeout(ctimer);ctimer=0}
   const ok=await cloudPush();
   if(!ok)setChip("err");
@@ -3944,14 +3945,47 @@ async function cloudTick(){
 
 /* ---------- better multi-device sync: 3-way merge of your own data ---------- */
 const J=JSON.stringify,isO=x=>x&&typeof x==="object"&&!Array.isArray(x);
-function m3(b,l,r){const sl=J(l),sr=J(r),sb=J(b);if(sl===sr||sb===sr)return l;if(sb===sl)return r;
-  if(isO(l)&&isO(r)){const o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=m3(isO(b)?b[k]:undefined,l[k],r[k]);if(v!==undefined)o[k]=v}return o}
+function m3(b,l,r,path=""){
+  const sl=J(l),sr=J(r),sb=J(b);
+  if(sl===sr||sb===sr)return l;
+  if(sb===sl)return r;
+  if(isO(l)&&isO(r)){
+    const o={};
+    for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+      const v=m3(isO(b)?b[k]:undefined,l[k],r[k],path?path+"."+k:k);
+      if(v!==undefined)o[k]=v;
+    }
+    /* Chest claims are an account-wide ledger. Derive the total from the
+       union of unique claims so two devices opening different chests from
+       the same old count cannot overwrite one another. The offset preserves
+       counts created before the claim ledger existed. */
+    if("elaChestsOpened" in l||"elaChestsOpened" in r||"elaChestClaims" in l||"elaChestClaims" in r){
+      const claimObject=x=>isO(x&&x.elaChestClaims)?x.elaChestClaims:{};
+      const keys=new Set([...Object.keys(claimObject(b)),...Object.keys(claimObject(l)),...Object.keys(claimObject(r))]);
+      const offset=x=>{
+        if(!x)return 0;
+        const explicit=Number(x.elaChestClaimBaseOffset);
+        if(Number.isFinite(explicit)&&explicit>=0)return Math.floor(explicit);
+        return Math.max(0,Math.floor(Number(x.elaChestsOpened)||0)-Object.keys(claimObject(x)).length);
+      };
+      o.elaChestClaimBaseOffset=Math.max(offset(b),offset(l),offset(r));
+      o.elaChestClaims=o.elaChestClaims&&isO(o.elaChestClaims)?o.elaChestClaims:{...claimObject(b),...claimObject(l),...claimObject(r)};
+      o.elaChestsOpened=o.elaChestClaimBaseOffset+keys.size;
+    }
+    return o;
+  }
   /* Bot unlocks are monotonic: a win from either device must never be
      overwritten by an older local copy with false at the same tier. */
   if((Array.isArray(l)||Array.isArray(r))&&[l,r].filter(Array.isArray).every(a=>a.every(x=>typeof x==="boolean")))return Array.from({length:Math.max(Array.isArray(l)?l.length:0,Array.isArray(r)?r.length:0)},(_,i)=>(Array.isArray(l)&&l[i]===true)||(Array.isArray(r)&&r[i]===true));
   if(Array.isArray(l)&&Array.isArray(r)&&[...l,...r].every(isO)){const mp=new Map();[...r,...l].forEach(x=>mp.set(x.id!==undefined?"i"+x.id:J(x),x));const a=[...mp.values()];return a.every(x=>typeof x.t==="number")?a.sort((x,y)=>x.t-y.t):a}
-  if(typeof l==="number"&&typeof r==="number")return Math.max(l,r);
-  return l}
+  if(typeof l==="number"&&typeof r==="number"){
+    /* Independent coin earnings/spending from two devices are deltas from
+       the same baseline; combine the deltas instead of keeping only max(). */
+    if((path==="tk"||path==="elaChestsOpened")&&typeof b==="number")return Math.max(0,b+(l-b)+(r-b));
+    return Math.max(l,r);
+  }
+  return l;
+}
 let selfSyncPromise=null,selfSyncKey="",lastSelfSyncAt=0;
 async function syncSelf(m,force=false){
   m=m||db.current;if(!CLOUD_ON||!m||m===GUEST||m!==db.current)return false;
@@ -5345,16 +5379,21 @@ function elaShowReward(reward){
   const escClose=e=>{if(e.key==="Escape")close()};
   addEventListener("keydown",escClose);
 }
-async function grantELAChest(source,activityId){
+async function grantELAChest(source,activityId,options={}){
   const u=me();if(!u||db.current===GUEST||!elaEventActive())return false;
   elaCleanupFreeWeek(u);
   u.own=u.own||{};
   const claimKey="ela:"+String(source||"activity").slice(0,20)+":"+String(activityId||Date.now().toString(36)).slice(0,110);
   u.elaChestClaims=u.elaChestClaims&&typeof u.elaChestClaims==="object"&&!Array.isArray(u.elaChestClaims)?u.elaChestClaims:{};
   if(u.elaChestClaims[claimKey])return false;
+  if(!Number.isFinite(Number(u.elaChestClaimBaseOffset))||Number(u.elaChestClaimBaseOffset)<0){
+    u.elaChestClaimBaseOffset=Math.max(0,elaSafeChestCount(u.elaChestsOpened)-Object.keys(u.elaChestClaims).length);
+  }
   u.elaChestClaims[claimKey]=Date.now();
-  save();
-  u.elaChestsOpened=elaSafeChestCount(u.elaChestsOpened)+1;
+  /* Save the claim locally immediately, but wait until the full reward is
+     recorded before sending the account to Firebase. */
+  save(false);
+  u.elaChestsOpened=Math.max(0,Math.floor(Number(u.elaChestClaimBaseOffset)||0)+Object.keys(u.elaChestClaims).length);
   const pity=elaPityState(u),forcedId=pity.pending[0]||null;
   const chestNumber=Number(u.elaChestsOpened)||1;
   const luckProfile=elaLuckProfile(u,chestNumber);
@@ -5404,20 +5443,28 @@ async function grantELAChest(source,activityId){
   elaPityRecordChest(u,awardedId,failedForcedId);
   u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,weightMultiplier:luckProfile.weightMultiplier}};
   save();
-  if(typeof window.syncAccountNow==="function")window.syncAccountNow().catch(()=>{});
   if(u.page==="shop")drawShop();
   if(typeof showStats==="function")try{showStats()}catch(_){}
   elaShowReward(message);
+  if(options.deferSync!==true&&typeof window.syncAccountNow==="function"){
+    const synced=await window.syncAccountNow().catch(()=>false);
+    if(!synced)toast("Chest saved on this device. Cloud sync is pending; keep the page open until the cloud icon says Synced.");
+  }
   return true;
 }
 window.grantELAChest=grantELAChest;
-// Award a lesson's chest bundle one at a time so every reward animation is shown.
+// Bundle lesson chests locally, then perform one verified cloud sync for the
+// complete reward bundle instead of racing several uploads against each other.
 async function grantELAChests(source,activityId,amount){
   const count=Math.max(1,Math.min(5,Math.floor(Number(amount)||1)));
   let opened=0;
   for(let i=1;i<=count;i++){
-    const ok=await grantELAChest(source,String(activityId||"lesson")+":chest:"+i);
+    const ok=await grantELAChest(source,String(activityId||"lesson")+":chest:"+i,{deferSync:true});
     if(ok)opened++;
+  }
+  if(opened&&typeof window.syncAccountNow==="function"){
+    const synced=await window.syncAccountNow().catch(()=>false);
+    if(!synced)toast("Your "+opened+" chest"+(opened===1?" was":"s were")+" saved on this device. Cloud sync is pending; keep the page open until the cloud icon says Synced.");
   }
   return opened;
 }
