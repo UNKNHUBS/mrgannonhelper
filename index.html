@@ -4008,6 +4008,14 @@ async function cloudTick(){
 /* ---------- better multi-device sync: 3-way merge of your own data ---------- */
 const J=JSON.stringify,isO=x=>x&&typeof x==="object"&&!Array.isArray(x);
 function m3(b,l,r,path=""){
+  if(path==="elaPityBase"&&isO(l)&&isO(r))return (Number(l.at)||0)<=(Number(r.at)||0)?l:r;
+  /* Before a claim ledger exists (older accounts), prefer the most recently
+     updated full pity snapshot instead of mixing a stale reset with old misses. */
+  if(path==="elaPity"&&isO(l)&&isO(r)){
+    const lt=Number(l.updatedAt)||0,rt=Number(r.updatedAt)||0;
+    if(lt&&rt&&lt!==rt)return lt>rt?l:r;
+  }
+  if(path==="elaPity.pending"&&Array.isArray(l)&&Array.isArray(r))return [...new Set([...l,...r])];
   const sl=J(l),sr=J(r),sb=J(b);
   if(sl===sr||sb===sr)return l;
   if(sb===sl)return r;
@@ -4031,9 +4039,21 @@ function m3(b,l,r,path=""){
       const keys=new Set([...Object.keys(claimObject(b)),...Object.keys(claimObject(l)),...Object.keys(claimObject(r))]);
       const offset=x=>{if(!x)return 0;const explicit=Number(x.elaChestClaimBaseOffset);if(Number.isFinite(explicit)&&explicit>=0)return Math.floor(explicit);return Math.max(0,Math.floor(Number(x.elaChestsOpened)||0)-Object.keys(claimObject(x)).length)};
       o.elaChestClaimBaseOffset=Math.max(offset(b),offset(l),offset(r));
-      o.elaChestClaims={...claimObject(b),...claimObject(l),...claimObject(r)};
+      const claimMaps=[claimObject(b),claimObject(l),claimObject(r)];
+      o.elaChestClaims={...claimMaps[0],...claimMaps[1],...claimMaps[2]};
+      /* Prefer the completed pity event record over the timestamp-only claim
+         placeholder created just before the reward animation. */
+      keys.forEach(key=>{
+        const completed=claimMaps.map(map=>map[key]).find(value=>isO(value)&&Object.prototype.hasOwnProperty.call(value,"pityReward"));
+        if(completed)o.elaChestClaims[key]=completed;
+        else{
+          const times=claimMaps.map(map=>map[key]).filter(value=>typeof value==="number"&&Number.isFinite(value));
+          if(times.length)o.elaChestClaims[key]=Math.max(...times);
+        }
+      });
       o.elaChestsOpened=o.elaChestClaimBaseOffset+keys.size;
     }
+    if(path===""&&o.elaPityBase&&o.elaChestClaims&&typeof elaPityRebuildFromClaims==="function")elaPityRebuildFromClaims(o);
     return o;
   }
   /* Bot unlocks are monotonic: a win from either device must never be
@@ -5330,6 +5350,7 @@ function elaPityState(u=me()){
   if(!state||typeof state!=="object"||Array.isArray(state))state=u.elaPity={};
   if(!state.dry||typeof state.dry!=="object"||Array.isArray(state.dry))state.dry={};
   if(!Array.isArray(state.pending))state.pending=[];
+  if(!Number.isFinite(Number(state.updatedAt)))state.updatedAt=Math.max(0,Number(u.elaLastChest&&u.elaLastChest.at)||0);
   const tracks=elaPityTracksFor(u);
   const valid=new Set(tracks.map(x=>x.id));
   state.pending=state.pending.filter((id,i,a)=>valid.has(id)&&a.indexOf(id)===i);
@@ -5345,8 +5366,7 @@ function elaPityState(u=me()){
   }
   return state;
 }
-function elaPityRecordChest(u,awardedId,failedForcedId=""){
-  const state=elaPityState(u);
+function elaPityApplyEvent(state,u,awardedId,failedForcedId=""){
   const tokenClaimed=elaHasToken(u);
   elaPityTracksFor(u).forEach(track=>{
     const id=track.id;
@@ -5356,6 +5376,41 @@ function elaPityRecordChest(u,awardedId,failedForcedId=""){
     state.dry[id]=Math.min(track.guarantee-1,(Number(state.dry[id])||0)+1);
     if(state.dry[id]>=track.guarantee-1&&!state.pending.includes(id))state.pending.push(id);
   });
+  return state;
+}
+/* Pity is reconstructed from a compact baseline plus the unique chest-claim
+   ledger. This lets two devices merge separate chest openings without losing
+   misses or letting an older device undo a pity reset from a rare drop. */
+function elaPityRebuildFromClaims(u){
+  if(!u||!u.elaPityBase||!u.elaChestClaims||typeof u.elaChestClaims!=="object")return null;
+  const base=u.elaPityBase,tracks=elaPityTracksFor(u);
+  const state={dry:{},pending:Array.isArray(base.pending)?base.pending.filter((id,i,a)=>tracks.some(t=>t.id===id)&&a.indexOf(id)===i):[]};
+  tracks.forEach(track=>{state.dry[track.id]=Math.max(0,Math.min(track.pityMisses,Number(base.dry&&base.dry[track.id])||0));});
+  const events=Object.entries(u.elaChestClaims)
+    .filter(([,v])=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.prototype.hasOwnProperty.call(v,"pityReward"))
+    .map(([key,v])=>({key,at:Number(v.at)||0,reward:v.pityReward,failed:String(v.pityFailed||"")}))
+    .sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
+  events.forEach(event=>elaPityApplyEvent(state,u,event.reward,event.failed));
+  if(elaHasToken(u)){state.dry.token=0;state.pending=state.pending.filter(id=>id!=="token");}
+  state.updatedAt=Math.max(Number(base.at)||0,...events.map(event=>event.at));
+  u.elaPity=state;
+  return state;
+}
+function elaPityRecordChest(u,awardedId,failedForcedId="",claimKey=""){
+  if(!u.elaPityBase||typeof u.elaPityBase!=="object"||Array.isArray(u.elaPityBase)){
+    const initial=elaPityState(u);
+    u.elaPityBase={dry:{...initial.dry},pending:[...initial.pending],at:Date.now()};
+  }
+  if(claimKey&&u.elaChestClaims&&Object.prototype.hasOwnProperty.call(u.elaChestClaims,claimKey)){
+    const priorClaim=u.elaChestClaims[claimKey];
+    const openedAt=Number(priorClaim&&priorClaim.at)||Number(priorClaim)||Date.now();
+    u.elaChestClaims[claimKey]={at:openedAt,finalizedAt:Date.now(),pityReward:awardedId==null?null:String(awardedId),pityFailed:String(failedForcedId||"")};
+    elaPityRebuildFromClaims(u);
+    return;
+  }
+  const state=elaPityState(u);
+  elaPityApplyEvent(state,u,awardedId,failedForcedId);
+  state.updatedAt=Date.now();
   u.elaPity=state;
 }
 function elaPityHTML(u){
@@ -5490,6 +5545,10 @@ async function grantELAChest(source,activityId,options={}){
   if(!Number.isFinite(Number(u.elaChestClaimBaseOffset))||Number(u.elaChestClaimBaseOffset)<0){
     u.elaChestClaimBaseOffset=Math.max(0,elaSafeChestCount(u.elaChestsOpened)-Object.keys(u.elaChestClaims).length);
   }
+  if(!u.elaPityBase||typeof u.elaPityBase!=="object"||Array.isArray(u.elaPityBase)){
+    const startingPity=elaPityState(u);
+    u.elaPityBase={dry:{...startingPity.dry},pending:[...startingPity.pending],at:Date.now()};
+  }
   u.elaChestClaims[claimKey]=Date.now();
   /* Save the claim locally immediately, but wait until the full reward is
      recorded before sending the account to Firebase. */
@@ -5541,7 +5600,7 @@ async function grantELAChest(source,activityId,options={}){
     message.body+=` Luck boosts applied: ${luckNotes.join(" · ")}.`;
   }
   if(forcedId)message.body+=" A pity guarantee took priority over the random roll.";
-  elaPityRecordChest(u,awardedId,failedForcedId);
+  elaPityRecordChest(u,awardedId,failedForcedId,claimKey);
   u.elaLastChest={source:String(source||"activity"),at:Date.now(),reward:message.title,coins,chestNumber,luck:{luckyChest:luckProfile.luckyChest,weekend:luckProfile.weekend,luckyBadge:luckProfile.luckyBadge,weightMultiplier:luckProfile.weightMultiplier}};
   save();
   if(u.page==="shop")drawShop();
