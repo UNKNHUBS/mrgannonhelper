@@ -915,6 +915,11 @@ table{display:block;max-width:100%;overflow-x:auto}
 @media(max-width:480px){.podium.coins{padding:26px 6px 0;gap:6px}.coinwrap{padding:5px}.podium.coins .pod .pv{font-size:15px}.podium.coins .pod .pn{font-size:13px}.podium.coins .pod .step{font-size:26px}.coinwrap::after{font-size:17px;right:-4px}.podium.coins .pod .crown{font-size:26px;height:30px;line-height:30px}}
 </style>
 <style>
+/* User-added PDF books */
+.reading-upload-panel{display:grid;grid-template-columns:minmax(210px,1fr) minmax(240px,1.2fr);gap:12px;align-items:center;margin:14px 0 18px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--tile)}
+.reading-upload-copy strong{display:block;color:var(--heading);font-size:17px}.reading-upload-copy p{margin:3px 0 5px;font-size:13px}.reading-upload-copy small,.reading-upload-status{color:var(--muted);font-size:11px}
+.reading-upload-fields{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.reading-upload-fields input[type=text]{min-width:140px;flex:1;margin:0}.reading-pdf-pick{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);cursor:pointer;font-size:13px;font-weight:700}.reading-upload-fields button{margin:0;min-height:42px}.reading-upload-status{grid-column:1/-1;margin:0}
+@media(max-width:680px){.reading-upload-panel{grid-template-columns:1fr}.reading-upload-status{grid-column:auto}.reading-upload-fields input[type=text]{flex-basis:100%}.reading-upload-fields .reading-pdf-pick,.reading-upload-fields button{flex:1}}
 /* shop v2 */
 .shophead{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:6px}.shophead p{margin:0;flex:1;min-width:240px}
 .stabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 16px}
@@ -925,7 +930,8 @@ body[data-theme=chalkboard] .stabs button.on,body[data-theme=matrix] .stabs butt
 .scard{transition:transform .15s,box-shadow .15s}.scard:hover{transform:translateY(-3px);box-shadow:0 10px 22px -14px rgba(0,0,0,.5)}
 .scard .owned{font-size:12px;font-weight:700;color:#16A34A}
 .npv{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:10px;background:var(--panel);border:1px solid var(--border);font-size:22px;padding:8px;overflow:hidden;text-align:center}.npv.big{font-size:38px}
-@media(max-width:820px){.stabs{grid-template-columns:repeat(2,1fr)}.shopgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.bundle-card{gap:10px}.bundle-card.bundle-featured{border:2px solid #d6a52e;background:radial-gradient(circle at 100% 0,#facc1524,transparent 55%),var(--tile);box-shadow:0 8px 22px -17px #a16207}.bundle-hero{display:flex;align-items:center;gap:12px;padding:13px;border-radius:11px;background:linear-gradient(120deg,#101a38,#3b2c67 55%,#9a6b18);color:#fff}.bundle-hero>span{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:12px;background:#ffffff18;font-size:29px}.bundle-hero small{font-size:9px;font-weight:900;letter-spacing:.13em;color:#fce7a3}.bundle-hero h3{margin:2px 0 0;color:#fff;font-size:19px}.bundle-includes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bundle-item{min-width:0;padding:8px;border:1px solid var(--border);border-radius:9px;background:var(--panel)}.bundle-item b,.bundle-item small{display:block;overflow:hidden;text-overflow:ellipsis}.bundle-item b{font-size:10px;color:var(--muted)}.bundle-item small{font-size:12px;font-weight:700}.bundle-item.already-owned{border-color:color-mix(in srgb,#16a34a 50%,var(--border));background:color-mix(in srgb,#16a34a 7%,var(--panel))}.bundle-buy-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.bundle-buy-row strong{color:var(--heading);font-size:16px}.bundle-buy-row button{margin:0}
+@media(max-width:820px){.stabs{grid-template-columns:repeat(2,1fr)}.shopgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.bundle-includes{grid-template-columns:1fr}.bundle-hero h3{font-size:16px}}
 </style>
 <style>
 /* ===== profile v2 (two columns) ===== */
@@ -2660,7 +2666,9 @@ const PLATES=[
 {id:"starlight",n:"Starlight",p:190,bg:"radial-gradient(circle at 15% 35%,#fff 0 1px,transparent 2px),radial-gradient(circle at 75% 60%,#c4b5fd 0 1px,transparent 2px),linear-gradient(90deg,#090b24,#312e81,#6d28d9)"},
 {id:"sapphire",n:"Sapphire Glass",p:160,bg:"linear-gradient(110deg,#082f49,#0369a1 48%,#67e8f9)"},
 {id:"tropical",n:"Tropical",p:155,bg:"linear-gradient(90deg,#065f46,#0d9488,#84cc16,#facc15)"},
-{id:"hologram",n:"Hologram",p:240,bg:"linear-gradient(110deg,#0ea5e9,#8b5cf6,#ec4899,#fbbf24,#0ea5e9)",a:"7s"}];
+{id:"hologram",n:"Hologram",p:240,bg:"linear-gradient(110deg,#0ea5e9,#8b5cf6,#ec4899,#fbbf24,#0ea5e9)",a:"7s"},{id:"checkered",n:"Checkered Court",p:0,bg:"repeating-conic-gradient(#18251c 0% 25%,#d4af37 0% 50%) 50% / 22px 22px,linear-gradient(90deg,#111827,#374151)",bundleOnly:true},
+{id:"doomsigil",n:"Latverian Sigil",p:0,bg:"linear-gradient(110deg,#050806,#12351d 30%,#9aa9a1 48%,#1a6b32 62%,#070b08)",a:"5s",bundleOnly:true,bundleName:"Doctor Doom Bundle"},
+];
 const plateCls=u=>{const o=(u&&u.own)||{};return u&&u.plate&&o["p_"+u.plate]&&PLATES.some(x=>x.id===u.plate)?" plate plate-"+u.plate:""};
 (()=>{const st=document.createElement("style");st.textContent=PLATES.map(x=>`.plate-${x.id}{background:${x.bg}!important;${x.a?`background-size:300% 100%!important;animation:plateS ${x.a} linear infinite;`:""}}`).join("\n")+"\n@keyframes plateS{to{background-position:300% 0}}@media(prefers-reduced-motion:reduce){.plate{animation:none!important}}.plate{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.65);border:0!important}.plate small,.plate .muted{color:rgba(255,255,255,.88)!important}.frow.plate{padding:10px 14px;border-radius:14px;margin:7px 0}h2.plate{display:inline-block;padding:6px 18px;border-radius:12px;margin:8px 0 4px}";document.head.appendChild(st)})();
 const NFX=[
@@ -2675,13 +2683,17 @@ const NFX=[
 {id:"electric",n:"Electric Bolt",p:135,s:"color:#FDE047;text-shadow:0 0 5px #FACC15,0 0 13px #EAB308"},
 {id:"candystripe",n:"Candy Stripe",p:145,g:"linear-gradient(90deg,#F472B6,#FDE68A,#60A5FA,#F472B6)"},
 {id:"elaprism",n:"ELA Prism Surge",p:0,g:"linear-gradient(90deg,#FDE68A,#F0ABFC,#67E8F9,#A3E635,#FDE68A)",a:"1.35s",eventOnly:true},
-{id:"elatoken",n:"ELA Token Aura",p:0,g:"linear-gradient(90deg,#fff7bf,#facc15,#c084fc,#67e8f9,#fff7bf)",a:"2s",eventOnly:true}];
+{id:"elatoken",n:"ELA Token Aura",p:0,g:"linear-gradient(90deg,#fff7bf,#facc15,#c084fc,#67e8f9,#fff7bf)",a:"2s",eventOnly:true},{id:"checkmate",n:"Checkmate Shine",p:0,g:"linear-gradient(90deg,#F4EEDC,#D4AF37,#F8E7A1,#56704E,#F4EEDC)",a:"3.2s",bundleOnly:true},
+{id:"doompulse",n:"Doom Reactor",p:0,g:"linear-gradient(90deg,#A7F3D0,#39FF14,#D1D5DB,#176B32,#A7F3D0)",a:"2.1s",bundleOnly:true,bundleName:"Doctor Doom Bundle"},
+];
 const BADGES=[{id:"fire",e:"🔥",n:"On Fire",p:30},{id:"star",e:"⭐",n:"Star",p:30},{id:"book",e:"📚",n:"Bookworm",p:40},{id:"owl",e:"🦉",n:"Wise Owl",p:45},{id:"clover",e:"🍀",n:"Lucky",p:50},{id:"rocket",e:"🚀",n:"Rocket",p:55},{id:"brain",e:"🧠",n:"Big Brain",p:70},{id:"dragon",e:"🐉",n:"Dragon",p:90},{id:"gem",e:"💎",n:"Diamond",p:130},{id:"crown",e:"👑",n:"Royalty",p:200},
 {id:"medal",e:"🏅",n:"Honor Roll",p:65},{id:"comet",e:"☄️",n:"Comet",p:75},{id:"panda",e:"🐼",n:"Panda Pal",p:55},
 {id:"trophy",e:"🏆",n:"Champion",p:115},{id:"lightning",e:"⚡",n:"Lightning Mind",p:95},{id:"planet",e:"🪐",n:"Space Explorer",p:125},
 {id:"elachampion",e:"📜",n:"ELA Champion",p:0,eventOnly:true},
 {id:"pitybreaker",e:"🛡️",n:"Pity Breaker",p:1000,fixedPrice:true},
-{id:"elalegend",e:"🌟",n:"ELA Legend",p:3205,fixedPrice:true}];
+{id:"elalegend",e:"🌟",n:"ELA Legend",p:3205,fixedPrice:true},{id:"knight",e:"♞",n:"Knight Strategist",p:0,bundleOnly:true},
+{id:"doommask",e:"🛡️",n:"Doom Mask",p:0,bundleOnly:true,bundleName:"Doctor Doom Bundle"},
+];
 function equippedBadgeIds(u){
   if(!u)return [];
   const own=u.own||{};
@@ -4299,8 +4311,8 @@ const pg=n=>{const s=document.createElement("section");s.id=n;s.className="panel
 ["xdash","xduel","reading"].forEach(pg);$("notes").dataset.hl="notes";
 
 /* ---------- READING LIBRARY ----------
-   All class PDFs are embedded in this HTML file. The reader does not need
-   separate PDF assets, a file picker, or a relative URL that can break on hosting. */
+   Class PDFs are embedded in this HTML file; optional user PDFs are stored
+   locally in IndexedDB so they do not inflate account sync payloads. */
 const readingBooks=[
   /* Source PDF page numbers to omit: cover and contents/front matter. */
   {id:"tkam",title:"To Kill a Mockingbird",author:"Harper Lee",pages:"283 reading pages",icon:"🐦",skipPages:[1,2],short:"Read here, zoom in on the pages, and save highlights and notes."},
@@ -4310,6 +4322,40 @@ const readingBooks=[
 let embeddedReadingPdfs={};
 try{embeddedReadingPdfs=JSON.parse($("embeddedReadingPdfData")?.textContent||"{}")}catch(error){console.error("Embedded book data could not be read",error)}
 const pdfByteCache=new Map();
+const customBooksStorageKey="gannon.customReadingBooks.v1";
+let customPdfDbPromise=null;
+function openCustomPdfDb(){
+  if(!("indexedDB" in window))return Promise.reject(new Error("This browser does not support local PDF storage."));
+  if(customPdfDbPromise)return customPdfDbPromise;
+  customPdfDbPromise=new Promise((resolve,reject)=>{
+    const request=indexedDB.open("gannon-reading-library",1);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("pdfs"))db.createObjectStore("pdfs",{keyPath:"id"});};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open local book storage."));
+    request.onblocked=()=>reject(new Error("Book storage is busy in another tab. Close the other tab and try again."));
+  }).catch(error=>{customPdfDbPromise=null;throw error});
+  return customPdfDbPromise;
+}
+async function saveCustomPdfBytes(id,buffer){
+  const db=await openCustomPdfDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("pdfs","readwrite");
+    tx.objectStore("pdfs").put({id,data:buffer});
+    tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error("Could not save this PDF."));tx.onabort=()=>reject(tx.error||new Error("PDF save was cancelled."));
+  });
+}
+async function getCustomPdfBytes(id){
+  const db=await openCustomPdfDb();
+  return new Promise((resolve,reject)=>{
+    const request=db.transaction("pdfs","readonly").objectStore("pdfs").get(id);
+    request.onsuccess=()=>{if(!request.result?.data){reject(new Error("This uploaded PDF is missing from this browser. Add the PDF again to read it."));return;}resolve(new Uint8Array(request.result.data));};
+    request.onerror=()=>reject(request.error||new Error("Could not load this uploaded PDF."));
+  });
+}
+async function deleteCustomPdfBytes(id){
+  const db=await openCustomPdfDb();
+  return new Promise((resolve,reject)=>{const tx=db.transaction("pdfs","readwrite");tx.objectStore("pdfs").delete(id);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error("Could not remove this PDF."));});
+}
 function readingPdfBytes(bookId){
   if(pdfByteCache.has(bookId))return pdfByteCache.get(bookId);
   const encoded=embeddedReadingPdfs[bookId];
@@ -4318,6 +4364,62 @@ function readingPdfBytes(bookId){
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
   pdfByteCache.set(bookId,bytes);
   return bytes;
+}
+async function readingPdfBytesAsync(bookId){
+  if(pdfByteCache.has(bookId))return pdfByteCache.get(bookId);
+  const book=readingBookById(bookId);
+  if(book?.custom){const bytes=await getCustomPdfBytes(bookId);pdfByteCache.set(bookId,bytes);return bytes;}
+  return readingPdfBytes(bookId);
+}
+function customReadingMetadata(){
+  try{const data=JSON.parse(localStorage.getItem(customBooksStorageKey)||"[]");return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&/^custom_[a-z0-9_]{1,80}$/.test(x.id)&&typeof x.title==="string").map(x=>({id:x.id,title:x.title.slice(0,120),author:String(x.author||"Your PDF").slice(0,80),pages:"PDF book",icon:"📄",skipPages:[],short:"Your uploaded PDF · saved on this browser.",custom:true})):[]}catch(_){return [];}
+}
+function saveCustomReadingMetadata(){
+  const custom=readingBooks.filter(b=>b.custom).map(({id,title,author})=>({id,title,author}));
+  localStorage.setItem(customBooksStorageKey,JSON.stringify(custom));
+}
+function renderReadingBookCards(){
+  const grid=document.querySelector("#reading .reading-book-grid");if(!grid)return;
+  grid.innerHTML=readingBooks.map(b=>`<article class="reading-book-card" data-book-card="${b.id}">
+    <div class="reading-book-art"><span class="art-icon">${b.icon}</span><strong>${esc(b.title)}</strong><small>${b.custom?"YOUR PDF":"CLASS READING"}</small></div>
+    <div><h3>${esc(b.title)}</h3><p class="reading-book-meta">${esc(b.author)} · ${esc(b.pages)}</p></div>
+    <p class="reading-book-desc">${esc(b.short)}</p>
+    <div class="reading-book-actions"><button type="button" data-open-book="${b.id}">Read book ↓</button>${b.custom?`<button type="button" class="gray" data-remove-custom-book="${b.id}">Remove</button>`:""}</div>
+  </article>`).join("");
+  const count=document.getElementById("readingBookCount");if(count)count.textContent=`${readingBooks.length} BOOK${readingBooks.length===1?"":"S"}`;
+}
+async function loadCustomReadingBooks(){
+  const custom=customReadingMetadata();
+  custom.forEach(book=>{if(!readingBooks.some(x=>x.id===book.id))readingBooks.push(book)});
+  renderReadingBookCards();
+}
+async function importCustomReadingBook(file){
+  if(!file)return;
+  if(!(file.type==="application/pdf"||/\.pdf$/i.test(file.name||"")))throw new Error("Please choose a PDF file.");
+  if(file.size<8)throw new Error("That PDF file appears to be empty.");
+  if(file.size>75*1024*1024)throw new Error("This PDF is larger than 75 MB. Choose a smaller file.");
+  const buffer=await file.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buffer,0,Math.min(8,buffer.byteLength)));
+  if(!head.startsWith("%PDF-"))throw new Error("That file does not look like a valid PDF.");
+  const id="custom_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+  const titleInput=document.getElementById("readingCustomTitle"),authorInput=document.getElementById("readingCustomAuthor");
+  const fallbackTitle=String(file.name||"My Book").replace(/\.pdf$/i,"").replace(/[_-]+/g," ").trim();
+  const title=(titleInput?.value||fallbackTitle||"My Book").trim().slice(0,120);
+  const author=(authorInput?.value||"Your PDF").trim().slice(0,80)||"Your PDF";
+  await saveCustomPdfBytes(id,buffer);
+  const book={id,title,author,pages:"PDF book",icon:"📄",skipPages:[],short:"Your uploaded PDF · saved on this browser.",custom:true};
+  readingBooks.push(book);
+  try{saveCustomReadingMetadata();}catch(error){readingBooks.pop();await deleteCustomPdfBytes(id);throw new Error("The PDF was saved temporarily, but this browser could not save its book details. Check browser storage settings and try again.");}
+  if(titleInput)titleInput.value="";if(authorInput)authorInput.value="";
+  renderReadingBookCards();
+  readingToast("📚 Added “"+title+"” to your reading library.");
+}
+async function removeCustomReadingBook(id){
+  const index=readingBooks.findIndex(b=>b.id===id&&b.custom);if(index<0)return;
+  const book=readingBooks[index];if(!confirm("Remove “"+book.title+"” from this browser's reading library?"))return;
+  if(activePdfBook?.id===id){pdfRenderToken++;if(pdfPageObserver)pdfPageObserver.disconnect();activePdfBook=null;activePdfDoc=null;activePdfPages=[];pdfPageNodes.clear();pdfPageRefs.clear();$("readingPages").replaceChildren();$("readingReaderTitle").textContent="Choose a book above";readingMessage("Choose a book above, then drag across the text you want to highlight or annotate.");}
+  readingBooks.splice(index,1);pdfByteCache.delete(id);saveCustomReadingMetadata();
+  try{await deleteCustomPdfBytes(id)}catch(error){console.warn("Uploaded PDF cleanup failed:",error)}
+  renderReadingBookCards();readingToast("Removed “"+book.title+"”.");
 }
 let pdfJsPromise=null,activePdfBook=null,activePdfDoc=null,pdfPageObserver=null,pdfRenderToken=0,pdfZoom=1,activePdfPages=[];
 let pdfSearchTerm="",pdfSearchHits=[],pdfSearchIndex=-1,pdfSearchToken=0;
@@ -4352,6 +4454,7 @@ function loadPdfJs(){
   })().catch(error=>{pdfJsPromise=null;throw error});
   return pdfJsPromise;
 }
+function readingToast(message){try{if(typeof window.xtoast==="function")window.xtoast(message);else console.info(message)}catch(_){console.info(message)}}
 function readingMessage(message,isError=false){
   const status=$("readingStatus");if(!status)return;
   status.textContent=message;status.classList.toggle("hidden",!message);
@@ -4442,9 +4545,11 @@ async function openPdfBook(id,scrollToTop=true){
   $("readingPages").replaceChildren();
   readingMessage("Loading book…");
   readingBooks.forEach(b=>{const card=$(`[data-book-card="${b.id}"]`);if(card)card.classList.toggle("active",b.id===id)});
+  let bookBytes=null;
   try{
+    bookBytes=await readingPdfBytesAsync(id);
     const pdfjs=await loadPdfJs();
-    const loading=pdfjs.getDocument({data:readingPdfBytes(id),withCredentials:false,useSystemFonts:true});
+    const loading=pdfjs.getDocument({data:bookBytes,withCredentials:false,useSystemFonts:true});
     const doc=await loading.promise;
     if(token!==pdfRenderToken)return;
     activePdfDoc=doc;
@@ -4480,7 +4585,8 @@ async function openPdfBook(id,scrollToTop=true){
     console.error("Book reader failed:",error);
     /* Native PDF viewer fallback keeps the book readable if a browser blocks PDF.js. */
     try{
-      const blob=new Blob([readingPdfBytes(id)],{type:"application/pdf"});
+      if(!bookBytes)throw fallbackError;
+      const blob=new Blob([bookBytes],{type:"application/pdf"});
       const url=URL.createObjectURL(blob);
       if(window.activePdfFallbackUrl)URL.revokeObjectURL(window.activePdfFallbackUrl);
       window.activePdfFallbackUrl=url;
@@ -4523,14 +4629,19 @@ window.openPdfHighlightPage=async function(key){
 
 $("reading").innerHTML=`
   <div class="reading-hero">
-    <div><p class="eyebrow">YOUR CLASS BOOKS</p><h2>📚 Reading Library</h2><p class="muted">Choose a book to read in the page viewer. Cover and contents pages are hidden.</p></div>
-    <span class="mb-tag">3 BOOKS</span>
+    <div><p class="eyebrow">YOUR READING LIBRARY</p><h2>📚 Reading Library</h2><p class="muted">Choose a class book or add your own PDF to read in the built-in viewer.</p></div>
+    <span class="mb-tag" id="readingBookCount">3 BOOKS</span>
   </div>
+  <section class="reading-upload-panel" aria-label="Add your own PDF book">
+    <div class="reading-upload-copy"><strong>＋ Add your own book</strong><p>Upload a PDF and read it here with page controls, search, highlights, and notes.</p><small>PDF files up to 75 MB · Stored in this browser only, not synced to other devices.</small></div>
+    <div class="reading-upload-fields"><input id="readingCustomTitle" type="text" maxlength="120" placeholder="Book title (optional)" aria-label="Book title"><input id="readingCustomAuthor" type="text" maxlength="80" placeholder="Author (optional)" aria-label="Author"><label class="reading-pdf-pick" for="readingCustomPdf">📄 Choose PDF</label><input id="readingCustomPdf" class="hidden" type="file" accept="application/pdf,.pdf"><button type="button" id="readingImportPdf">Add book</button></div>
+    <p class="reading-upload-status" id="readingUploadStatus" aria-live="polite">Choose a PDF, then press Add book.</p>
+  </section>
   <div class="reading-book-grid">
     ${readingBooks.map(b=>`<article class="reading-book-card" data-book-card="${b.id}">
-      <div class="reading-book-art"><span class="art-icon">${b.icon}</span><strong>${b.title}</strong><small>CLASS READING</small></div>
-      <div><h3>${b.title}</h3><p class="reading-book-meta">${b.author} · ${b.pages}</p></div>
-      <p class="reading-book-desc">${b.short}</p>
+      <div class="reading-book-art"><span class="art-icon">${b.icon}</span><strong>${esc(b.title)}</strong><small>CLASS READING</small></div>
+      <div><h3>${esc(b.title)}</h3><p class="reading-book-meta">${esc(b.author)} · ${esc(b.pages)}</p></div>
+      <p class="reading-book-desc">${esc(b.short)}</p>
       <div class="reading-book-actions"><button type="button" data-open-book="${b.id}">Read book ↓</button></div>
     </article>`).join("")}
   </div>
@@ -4571,7 +4682,7 @@ $("reading").innerHTML=`
     <div class="reading-error hidden" id="readingError" role="alert"></div>
     <div class="reading-pages" id="readingPages" aria-label="PDF pages"></div>
   </section>
-  <p class="reading-privacy">📝 <b>Highlights and notes:</b> Select text on a page, then choose a highlight color or “Add note”. Your saved annotations use the site's existing Highlights &amp; Notes system and are tied to the book and page. All three PDFs are embedded in this website file, so no separate PDF uploads are needed.</p>`;
+  <p class="reading-privacy">📝 <b>Highlights and notes:</b> Select text on a page, then choose a highlight color or “Add note”. Your saved annotations use the site's existing Highlights &amp; Notes system and are tied to the book and page. The class books are built in. Your own uploaded PDFs are saved in this browser only and do not sync to other devices.</p>`;
 
 /* Reader-only comfort settings. Font and line spacing apply in Reflow text;
    the original PDF remains faithful to its printed layout. */
@@ -4611,8 +4722,17 @@ function applyReaderPrefs(){
 applyReaderPrefs();
 
 $("reading").addEventListener("click",event=>{
-  const button=event.target.closest("[data-open-book]");if(button)openPdfBook(button.dataset.openBook);
+  const button=event.target.closest("button");if(!button)return;
+  if(button.dataset.openBook!==undefined){openPdfBook(button.dataset.openBook);return;}
+  if(button.dataset.removeCustomBook!==undefined){removeCustomReadingBook(button.dataset.removeCustomBook);return;}
+  if(button.id==="readingImportPdf"){
+    const input=$("readingCustomPdf"),status=$("readingUploadStatus");
+    if(!input?.files?.length){if(status)status.textContent="Choose a PDF file first.";return;}
+    button.disabled=true;button.textContent="Adding…";if(status)status.textContent="Saving your PDF in this browser…";
+    importCustomReadingBook(input.files[0]).then(()=>{input.value="";if(status)status.textContent="Book added. It will still be here when you return on this browser.";}).catch(error=>{console.error("PDF import failed:",error);if(status)status.textContent=error.message||"Could not add that PDF.";}).finally(()=>{button.disabled=false;button.textContent="Add book";});
+  }
 });
+loadCustomReadingBooks().catch(error=>{console.warn("Custom reading books could not be loaded:",error);const status=$("readingUploadStatus");if(status)status.textContent="Your saved PDF list could not be loaded in this browser.";});
 $("readingPrevPage").addEventListener("click",()=>scrollToPdfPage(visibleReadingPage()-1));
 $("readingNextPage").addEventListener("click",()=>scrollToPdfPage(visibleReadingPage()+1));
 $("readingGoPage").addEventListener("click",()=>scrollToPdfPage($("readingPageNumber").value));
@@ -6646,7 +6766,9 @@ const SHOP=[
 {id:"citrus",e:"🍋",n:"Citrus Pop",p:130,d:"Bright lemon and lime colors for an energetic workspace.",c:{page:"#F8F8E6",header:"#ECEFC6",panel:"#FFFFF5",tile:"#F0F2D7",border:"#D5DCA2",text:"#303A22",muted:"#69734A",heading:"#55751E",button:"#7E9F25",hover:"#617D1D",option:"#FCFDEB",correct:"#D1EAC8",incorrect:"#F7E6A9",head:"'Nunito',sans-serif",font:"'Nunito',sans-serif"}},
 {id:"icecream",e:"🍦",n:"Ice Cream",p:145,d:"Pastel vanilla, strawberry, and blueberry shades.",c:{page:"#F4F0FF",header:"#E7E0F8",panel:"#FFFCFF",tile:"#FCEAF2",border:"#DDCBEA",text:"#3E3550",muted:"#796B8C",heading:"#7655A8",button:"#9B6CC7",hover:"#8053AA",option:"#FFF9FD",correct:"#D1EEDB",incorrect:"#F8E5B5",head:"'Quicksand',sans-serif",font:"'Quicksand',sans-serif"}},
 {id:"ember",e:"🔥",n:"Ember Glow",p:190,d:"Charcoal panels with warm ember-orange highlights.",dark:1,c:{page:"#17100E",header:"#251714",panel:"#2C1B16",tile:"#3B241C",border:"#70402B",text:"#FFF0E7",muted:"#D1A28C",heading:"#FFB06A",button:"#D45B27",hover:"#F0783E",option:"#352018",correct:"#24583C",incorrect:"#71501A",head:"'Bangers',cursive",font:"'Poppins',sans-serif"},x:"body[data-theme=ember] h1,body[data-theme=ember] h2,body[data-theme=ember] h3{font-weight:400;letter-spacing:.7px}"},
-{id:"elatoken",e:"🪙",n:"ELA Token Ascendant",p:0,eventOnly:true,d:"An exclusive midnight-violet, royal-gold and cyan theme. Anyone can preview it in the Coin Shop; it is permanently unlocked only by finding the ELA Token.",dark:1,c:{page:"#090817",header:"#17102D",panel:"#1D1740",tile:"#292052",border:"#6D55A5",text:"#F5F1FF",muted:"#B9AEDB",heading:"#FDE68A",button:"#8B5CF6",hover:"#A78BFA",option:"#241B49",correct:"#145A4A",incorrect:"#71521B",head:"'Orbitron',monospace",font:"'Nunito',sans-serif"},x:"body[data-theme=elatoken]{background:radial-gradient(850px 480px at 10% 0,rgba(168,85,247,.24),transparent 58%),radial-gradient(750px 460px at 95% 18%,rgba(34,211,238,.18),transparent 56%),var(--page)}body[data-theme=elatoken] .topbar{box-shadow:0 3px 22px #a855f733}body[data-theme=elatoken] h1,body[data-theme=elatoken] h2{text-shadow:0 0 16px #a78bfa33}"}
+{id:"elatoken",e:"🪙",n:"ELA Token Ascendant",p:0,eventOnly:true,d:"An exclusive midnight-violet, royal-gold and cyan theme. Anyone can preview it in the Coin Shop; it is permanently unlocked only by finding the ELA Token.",dark:1,c:{page:"#090817",header:"#17102D",panel:"#1D1740",tile:"#292052",border:"#6D55A5",text:"#F5F1FF",muted:"#B9AEDB",heading:"#FDE68A",button:"#8B5CF6",hover:"#A78BFA",option:"#241B49",correct:"#145A4A",incorrect:"#71521B",head:"'Orbitron',monospace",font:"'Nunito',sans-serif"},x:"body[data-theme=elatoken]{background:radial-gradient(850px 480px at 10% 0,rgba(168,85,247,.24),transparent 58%),radial-gradient(750px 460px at 95% 18%,rgba(34,211,238,.18),transparent 56%),var(--page)}body[data-theme=elatoken] .topbar{box-shadow:0 3px 22px #a855f733}body[data-theme=elatoken] h1,body[data-theme=elatoken] h2{text-shadow:0 0 16px #a78bfa33}"},
+{id:"checkmate",e:"♟️",n:"Checkmate",p:420,d:"A chessboard study room with forest-green squares, ivory panels, and antique-gold details.",dark:1,bundleOnly:true,c:{page:"#101813",header:"#17251C",panel:"#1C2C21",tile:"#263A2B",border:"#64745A",text:"#F4EEDC",muted:"#B7C1A9",heading:"#E5C56A",button:"#A78336",hover:"#C19A45",option:"#203326",correct:"#286044",incorrect:"#705324",head:"'Playfair Display',Georgia,serif",font:"'Poppins',sans-serif"},x:"body[data-theme=checkmate]{background:radial-gradient(900px 500px at 85% 0,rgba(212,175,55,.12),transparent 60%),linear-gradient(135deg,#0d1711,#15251a 52%,#101813)}body[data-theme=checkmate] .topbar{box-shadow:0 4px 22px #0008;border-bottom:1px solid #a7833666}body[data-theme=checkmate] .panel,body[data-theme=checkmate] .scard{border-color:#64745A}body[data-theme=checkmate] h1,body[data-theme=checkmate] h2{text-shadow:0 2px 14px #d4af3722}"},
+{id:"doombastion",e:"🛡️",n:"Latverian Doom",p:0,d:"A dark armored-metal theme with radioactive green energy and silver details.",dark:1,bundleOnly:true,bundleName:"Doctor Doom Bundle",c:{page:"#090d0b",header:"#111a15",panel:"#151f19",tile:"#1b2b20",border:"#42634b",text:"#e4eee7",muted:"#9bb4a1",heading:"#6dff84",button:"#176b32",hover:"#239845",option:"#122018",correct:"#14532d",incorrect:"#65451a",head:"'Playfair Display',Georgia,serif",font:"'Poppins',sans-serif"},x:"body[data-theme=doombastion]{background:radial-gradient(850px 440px at 82% 0,rgba(57,255,20,.16),transparent 58%),radial-gradient(700px 420px at 0% 45%,rgba(176,195,184,.08),transparent 58%),linear-gradient(135deg,#070a08,#101b14 55%,#080d0a)}body[data-theme=doombastion] .topbar{border-bottom:1px solid #39ff1466;box-shadow:0 4px 24px #39ff1422}body[data-theme=doombastion] .panel,body[data-theme=doombastion] .scard{border-color:#42634b}body[data-theme=doombastion] h1,body[data-theme=doombastion] h2{text-shadow:0 0 16px #39ff1433}"},
 ];
 SHOP.forEach(t=>t.p=Math.round(t.p*1.5/5)*5);
 const IDS=new Set(SHOP.map(t=>t.id)),by=id=>SHOP.find(t=>t.id===id);
@@ -6729,7 +6851,9 @@ const FR=[
 {id:"emeraldpulse",n:"Emerald Pulse",p:155,t:"Animated",k:["#065F46","#34D399","#A7F3D0","#065F46"],g:1,d:"2.5s"},
 {id:"solarflare",n:"Solar Flare",p:175,t:"Animated",k:["#F97316","#FDE047","#FBBF24","#F97316"],g:1,d:"2.8s"},
 {id:"stardusthalo",n:"Stardust Halo",p:190,t:"Animated",k:["#E0E7FF","#A78BFA","#F0ABFC","#E0E7FF"],g:1,d:"3.8s"},
-{id:"elacrownlight",n:"ELA Crownlight",p:0,t:"Event Exclusive",k:["#FDE68A","#F0ABFC","#67E8F9","#A3E635","#FDE68A"],g:1,d:"1.2s",eventOnly:true}
+{id:"elacrownlight",n:"ELA Crownlight",p:0,t:"Event Exclusive",k:["#FDE68A","#F0ABFC","#67E8F9","#A3E635","#FDE68A"],g:1,d:"1.2s",eventOnly:true},
+{id:"chessboard",n:"Chessboard Crown",p:0,t:"Chess Bundle Exclusive",s:"0 0 0 2px #111827,0 0 0 5px #D4AF37,0 0 0 7px #F4EEDC,0 0 0 10px #111827",x:"outline:2px solid #D4AF37;outline-offset:11px",bundleOnly:true},
+{id:"doomaura",n:"Doom Reactor Aura",p:0,t:"Doctor Doom Bundle Exclusive",k:["#101512","#39FF14","#C7D2CC","#176B32","#101512"],g:1,d:"1.8s",bundleOnly:true,bundleName:"Doctor Doom Bundle"},
 ];
 FR.forEach(f=>f.p=Math.round(f.p*1.5/5)*5);
 const FRIDS=new Set(FR.map(f=>f.id)),fby=id=>FR.find(f=>f.id===id);
@@ -6739,7 +6863,7 @@ document.head.appendChild(fst);
 const fOwn=(u,id)=>!!(u&&u.own&&u.own["f_"+id]);
 function frameCard(f,u,b){const own=fOwn(u,f.id),on=u.frame===f.id,pv=avatar(Object.assign({},u,{frame:f.id,own:{["f_"+f.id]:1}}),true);pv.style.marginTop="0";
   return `<div class="scard"><div class="fprev">${pv.outerHTML}</div><h3>${esc(f.n)}</h3><p class="muted">${esc(f.t)} frame</p>
-  <div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-fuse="${f.id}">Equip</button>`):f.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 3%</span>`:`<button data-fbuy="${f.id}" ${b>=f.p?"":"disabled"}>${b>=f.p?"Buy":"Need "+(f.p-b)+" more"} · ${f.p} 🪙</button>`}</div>${own?`<p class="muted">Owned</p>`:""}</div>`}
+  <div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-fuse="${f.id}">Equip</button>`):f.bundleOnly?`<span class="ela-event-only">🔒 ${esc(f.bundleName||"Chess Bundle")} exclusive</span>`:f.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 3%</span>`:`<button data-fbuy="${f.id}" ${b>=f.p?"":"disabled"}>${b>=f.p?"Buy":"Need "+(f.p-b)+" more"} · ${f.p} 🪙</button>`}</div>${own?`<p class="muted">Owned</p>`:""}</div>`}
 function framesHTML(u,b){
   return `<p class="muted">Frames go around your profile picture. <b>Everyone</b> sees yours on the leaderboard, in People, in Friends and on your profile. Items are sorted from lowest to highest price.</p>
   ${u.frame&&fOwn(u,u.frame)?`<p><button class="gray" data-fnone="1">Remove my frame</button></p>`:""}
@@ -6774,6 +6898,9 @@ const PROFILE_FRAMES=[
   {id:"starlitrose",n:"Starlit Rose",p:235,icon:"🌠",desc:"A romantic-looking rose-pink shimmer with starlight accents."},
   {id:"monochrome",n:"Monochrome",p:140,icon:"◐",desc:"A clean black, white, and silver layered frame."}
 ];
+PROFILE_FRAMES.push({id:"grandmaster",n:"Grandmaster's Board",p:0,icon:"♟️",desc:"A custom checkered border with carved-wood tones and antique-gold rails.",bundleOnly:true});
+PROFILE_FRAMES.push({id:"doomarmor",n:"Doom's Armor",p:0,icon:"🛡️",desc:"Layered dark-steel armor rails with a pulsing radioactive-green reactor glow.",bundleOnly:true,bundleName:"Doctor Doom Bundle"});
+(()=>{const st=document.createElement("style");st.textContent="#profileView.pframe-doomarmor::after,.pframe-sample.pframe-doomarmor::after{border:5px solid #39ff14;outline:3px solid #9aa9a1;outline-offset:-10px;box-shadow:inset 0 0 0 4px #101512,0 0 0 2px #176b32,0 0 30px #39ff1499;animation:pframeDoomArmor 2.1s ease-in-out infinite}@keyframes pframeDoomArmor{50%{border-color:#c7d2cc;box-shadow:inset 0 0 0 4px #101512,0 0 0 3px #39ff14,0 0 38px #39ff14cc}}@media(prefers-reduced-motion:reduce){#profileView.pframe-doomarmor::after,.pframe-sample.pframe-doomarmor::after{animation:none!important}}";document.head.appendChild(st)})();
 PLATES.push({id:"elatoken",n:"ELA Token Crownplate",p:0,bg:"linear-gradient(105deg,#24104f,#6d28d9 42%,#0e7490 72%,#facc15)",eventOnly:true});
 /* Raise every shop category by 30% above the current effective prices.
    The previous multiplier was 1.20, so 1.56 preserves the prior adjustments and adds 30%. */
@@ -6787,6 +6914,36 @@ BADGES.forEach(item=>{item.p=Math.round(item.p*2);});
 [SHOP,FR,PROFILE_FRAMES,NFX,BADGES,PLATES].forEach(catalog=>{
   catalog.sort((a,b)=>(Number(a.p)||0)-(Number(b.p)||0)||String(a.n||"").localeCompare(String(b.n||"")));
 });
+/* Bundles grant permanent items from the regular cosmetic inventories. */
+const SHOP_BUNDLES=[
+  {id:"chess",e:"♟️",n:"Chess Bundle",p:12000,d:"The complete Checkmate collection: a chessboard theme, custom chess-piece avatar frame, grandmaster profile styling, animated name effect, knight badge, and checkered name plate.",items:{themes:["checkmate"],frames:["chessboard"],profileFrames:["grandmaster"],names:["checkmate"],badges:["knight"],plates:["checkered"]}},
+  {id:"galaxy",e:"🌌",n:"Galaxy Bundle",p:3500,d:"A deep-space set with a glowing galaxy theme, cosmic avatar frame, starfield profile frame, animated Galaxy name, Comet badge, and Galaxy name plate.",items:{themes:["galaxy"],frames:["galaxyring"],profileFrames:["galaxy"],names:["galaxy"],badges:["comet"],plates:["galaxy"]}},
+  {id:"inferno",e:"🔥",n:"Inferno Bundle",p:3200,d:"A fiery collection with the Lava theme, animated Lava Flow avatar frame, Inferno profile frame, Fire name effect, On Fire badge, and Lava name plate.",items:{themes:["lava"],frames:["lavaflow"],profileFrames:["flame"],names:["fire"],badges:["fire"],plates:["lava"]}},
+  {id:"ocean",e:"🌊",n:"Ocean Bundle",p:2900,d:"A cool deep-sea set with the Deep Sea theme, Ocean Wave avatar frame, Ocean Glow profile frame, Ocean Shift name effect, Panda Pal badge, and Deep Ocean name plate.",items:{themes:["deepsea"],frames:["oceanwave"],profileFrames:["ocean"],names:["ocean"],badges:["panda"],plates:["ocean"]}},
+  {id:"scholar",e:"📚",n:"Scholar Bundle",p:1800,d:"A study-inspired set with the Notebook theme, Platinum avatar frame, Cloud Nine profile frame, Silver Frost name effect, Bookworm badge, and Forest name plate.",items:{themes:["notebook"],frames:["platinum"],profileFrames:["cloudnine"],names:["silver"],badges:["book"],plates:["forest"]}},
+  {id:"drdoom",e:"🛡️",n:"Doctor Doom Bundle",p:15000,d:"A six-piece Latverian collection inspired by the dark steel mask and radioactive-green aura: exclusive theme, reactor avatar frame, armored profile frame, animated Doom name effect, Doom Mask badge, and Latverian name plate.",items:{themes:["doombastion"],frames:["doomaura"],profileFrames:["doomarmor"],names:["doompulse"],badges:["doommask"],plates:["doomsigil"]}}
+];
+const bundleBy=id=>SHOP_BUNDLES.find(x=>x.id===id);
+(()=>{const st=document.createElement("style");st.textContent=".bundle-card.bundle-doom{border:2px solid #39ff14;background:radial-gradient(circle at 100% 0,#39ff1422,transparent 58%),linear-gradient(145deg,#0a100c,#15251a 65%,#0c120e);box-shadow:0 8px 26px -17px #39ff1488}.bundle-doom .bundle-hero.doom-bundle-hero{background:radial-gradient(circle at 28% 40%,#39ff1440,transparent 50%),linear-gradient(115deg,#060907,#17231b 58%,#26332b);border:1px solid #39ff1466}.doom-bundle-art{width:76px;height:64px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:13px;background:radial-gradient(circle,#39ff1433,transparent 68%),linear-gradient(145deg,#27342c,#080c09);border:1px solid #8b9a91;box-shadow:inset 0 0 0 3px #0b120d,0 0 18px #39ff1466;color:#e7eee9}.doom-bundle-art span{display:block!important;width:auto!important;height:auto!important;background:none!important;font-size:26px;line-height:1.1;color:#aebbb2;text-shadow:0 0 10px #39ff14}.doom-bundle-art b{font-size:10px;letter-spacing:.22em;color:#7cff8d}.doom-bundle-art small{font-size:7px;letter-spacing:.26em;color:#b4c1b8}.bundle-doom .bundle-buy-row strong{color:#7cff8d}.bundle-doom .bundle-buy-row button{background:#176b32;border-color:#39ff14;color:#fff}";document.head.appendChild(st)})();
+function bundleContents(pack){
+  const groups=[
+    ["themes","🎨 Theme",id=>SHOP.find(x=>x.id===id)?.n],
+    ["frames","🖼 Avatar frame",id=>FR.find(x=>x.id===id)?.n],
+    ["profileFrames","✨ Profile frame",id=>PROFILE_FRAMES.find(x=>x.id===id)?.n],
+    ["names","🔤 Name effect",id=>NFX.find(x=>x.id===id)?.n],
+    ["badges","🏅 Badge",id=>BADGES.find(x=>x.id===id)?.n],
+    ["plates","🪪 Name plate",id=>PLATES.find(x=>x.id===id)?.n]
+  ];
+  return groups.flatMap(([key,label,lookup])=>(pack.items[key]||[]).map(id=>({key,id,label,name:lookup(id)||id})));
+}
+function bundleOwnKey(key,id){return ({themes:id,frames:"f_"+id,profileFrames:"pf_"+id,names:"n_"+id,badges:"b_"+id,plates:"p_"+id})[key];}
+function bundleCards(u,b){
+  const own=u.own||{};
+  return `<p class="muted">Bundles include several cosmetics in one purchase. Every item is added permanently to its normal inventory, so you can equip or switch pieces later. Each bundle can be purchased once.</p><div class="shopgrid bundle-grid">${SHOP_BUNDLES.map(pack=>{
+    const bought=!!own["bundle_"+pack.id],contents=bundleContents(pack),ownedCount=contents.filter(item=>own[bundleOwnKey(item.key,item.id)]).length,allOwned=ownedCount===contents.length;
+    return `<article class="scard bundle-card ${pack.id==="chess"?"bundle-featured":pack.id==="drdoom"?"bundle-doom":""}"><div class="bundle-hero ${pack.id==="drdoom"?"doom-bundle-hero":""}">${pack.id==="chess"?`<div class="chess-bundle-art" aria-label="Chess pieces on a checkered board"><span>♜</span><span>♞</span><span>♝</span><span>♛</span><span>♟</span><span>♟</span><span>♟</span><span>♟</span><span>♙</span><span>♙</span><span>♙</span><span>♙</span><span>♖</span><span>♘</span><span>♗</span><span>♕</span></div>`:pack.id==="drdoom"?`<div class="doom-bundle-art" aria-label="Doctor Doom green reactor armor"><span>🛡️</span><b>DOOM</b><small>LATVERIA</small></div>`:`<span>${pack.e}</span>`}<div><small>${esc(pack.n.toUpperCase())} COLLECTION</small><h3>${esc(pack.n)}</h3></div></div><p class="muted">${esc(pack.d)}</p><div class="bundle-includes">${contents.map(item=>`<span class="bundle-item ${own[bundleOwnKey(item.key,item.id)]?"already-owned":""}"><b>${item.label}</b><small>${esc(item.name)}${own[bundleOwnKey(item.key,item.id)]?" · owned":""}</small></span>`).join("")}</div><div class="bundle-buy-row"><strong>🪙 ${pack.p.toLocaleString()} coins</strong>${bought?`<button disabled>✅ Purchased</button>`:allOwned?`<button disabled>All items owned</button>`:`<button data-bundle-buy="${pack.id}" ${b>=pack.p?"":"disabled"}>${b>=pack.p?"Buy bundle":"Need "+(pack.p-b).toLocaleString()+" more"}</button>`}</div><small class="muted">${bought?"Bundle unlocked":ownedCount?`${ownedCount}/${contents.length} included items already owned`:contents.length+" items included"}</small></article>`;
+  }).join("")}</div>`;
+}
 const profileFrameOwned=(u,id)=>!!(u&&u.own&&u.own["pf_"+id]);
 function profileFrameDemo(u,x){
   return `<div class="pframe-sample pframe-${x.id}"><div class="pfs-banner"></div><div class="pfs-body">${avatar(Object.assign({},u,{coinRing:false}),true).outerHTML}<span><b>${esc(nameOf(u))}</b><small>Profile preview</small></span></div></div>`;
@@ -6795,7 +6952,7 @@ function profileFrameCards(u,b){
   const current=u.profileFrame&&profileFrameOwned(u,u.profileFrame)?u.profileFrame:"";
   return `<p class="muted">These decorations frame the full profile card, just like Discord profile effects. <b>They only appear when someone opens your profile by clicking your picture or name.</b> They will not appear around small avatars in lists or on the leaderboard.</p>${current?`<p><button class="gray" data-pcardnone="1">Remove my profile frame</button></p>`:""}<div class="shopgrid">${PROFILE_FRAMES.map(x=>{
     const own=profileFrameOwned(u,x.id),on=current===x.id;
-    return `<div class="scard pframe-shop-card">${profileFrameDemo(u,x)}<h3>${x.icon} ${esc(x.n)}</h3><p class="muted">${esc(x.desc)}</p><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-pcarduse="${x.id}">Equip</button>`):`<button data-pcardbuy="${x.id}" ${b>=x.p?"":"disabled"}>${b>=x.p?"Buy":"Need "+(x.p-b)+" more"} · ${x.p} 🪙</button>`}</div>${own?`<p class="owned">Owned</p>`:""}</div>`;
+    return `<div class="scard pframe-shop-card">${profileFrameDemo(u,x)}<h3>${x.icon} ${esc(x.n)}</h3><p class="muted">${esc(x.desc)}</p><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-pcarduse="${x.id}">Equip</button>` ):x.bundleOnly?`<span class="ela-event-only">🔒 ${esc(x.bundleName||"Chess Bundle")} exclusive</span>`:`<button data-pcardbuy="${x.id}" ${b>=x.p?"":"disabled"}>${b>=x.p?"Buy":"Need "+(x.p-b)+" more"} · ${x.p} 🪙</button>`}</div>${own?`<p class="owned">Owned</p>`:""}</div>`;
   }).join("")}</div>`;
 }
 const _drawProfileBeforeDecorations=drawProfile;
@@ -6888,23 +7045,23 @@ const _dpP=drawProfile;drawProfile=function(){_dpP();drawPremade()};
 
 /* ---- the shop page ---- */
 function swatch(t){const c=t.c;return `<div class="sw" style="background:${c.page}"><span class="aa" style="color:${c.heading};font-family:${c.head}">Aa</span><span class="pn" style="background:${c.panel};border:1px solid ${c.border}"></span><span class="bt" style="background:${c.button};color:${t.btn||"#fff"}">Go</span></div>`}
-let shopTab="themes";
+let shopTab="bundles";
 const NFXby=id=>NFX.find(x=>x.id===id),BDby=id=>BADGES.find(x=>x.id===id);
 NFX.forEach(x=>x.p=Math.round(x.p*1.5/5)*5);BADGES.forEach(x=>{if(!x.fixedPrice)x.p=Math.round(x.p*1.5/5)*5});
 const ELA_LEGEND_BADGE=BADGES.find(x=>x.id==="elalegend");if(ELA_LEGEND_BADGE)ELA_LEGEND_BADGE.p=10000;
 const pbtn=(attr,id,p,b)=>`<button data-${attr}="${id}" ${b>=p?"":"disabled"}>${b>=p?"Buy":"Need "+(p-b)+" more"} · ${p} 🪙</button>`;
 function nameCards(u,b){const nm=esc(nameOf(u));return `<p class="muted">Name effects change how your name looks <b>everywhere</b>: leaderboards, People, Friends and your profile.</p>${u.nameFx&&u.own&&u.own["n_"+u.nameFx]?`<p><button class="gray" data-nnone="1">Remove my name effect</button></p>`:""}<div class="shopgrid">${NFX.map(x=>{const own=u.own&&u.own["n_"+x.id],on=u.nameFx===x.id&&own;
-  return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ${x.id==="elatoken"?"ELA Token exclusive":"ELA Chest reward · 1.5%"}</span>`:pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+  return `<div class="scard"><div class="npv"><span class="nfx nfx-${x.id}">${nm}</span></div><h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-nuse="${x.id}">Equip</button>`):x.bundleOnly?`<span class="ela-event-only">🔒 ${esc(x.bundleName||"Chess Bundle")} exclusive</span>`:x.eventOnly?`<span class="ela-event-only">🎁 ${x.id==="elatoken"?"ELA Token exclusive":"ELA Chest reward · 1.5%"}</span>`:pbtn("nbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 function badgeCards(u,b){
   const equipped=equippedBadgeIds(u);
   return `<p class="muted">Badges appear next to your name. You can equip up to <b>3 badges total</b> (${equipped.length}/3 equipped). Most owned badges add coin bonuses to every payout. <b>Bonuses stack, even when a badge is not equipped.</b> Your current stacked bonus: <b>+${badgeCoinBoost(u)} 🪙 per payout.</b> The <b>Lucky 🍀 badge gives +5% chest luck</b>; <b>ELA Champion 📜 gives +45% ELA Token luck only</b>; <b>Pity Breaker 🛡️ reduces ELA Token pity by 30%</b>; and <b>ELA Legend 🌟 gives +30% rare-reward luck and reduces every rare-reward pity limit by 35%</b>. These perks work while owned, even when unequipped.</p>${equipped.length?`<p><button class="gray" data-bnone="1">Unequip all badges</button></p>`:""}<div class="shopgrid">${BADGES.map(x=>{const own=u.own&&u.own["b_"+x.id],on=equipped.includes(x.id),boost=BADGE_COIN_BOOSTS[x.id]??0;
     const equipButton=on?`<button data-buse="${x.id}">Unequip</button>`:equipped.length>=3?`<button disabled>Slots full · 3/3</button>`:`<button data-buse="${x.id}">Equip</button>`;
-    return `<div class="scard"><div class="npv big ${x.eventOnly?"ela-badge-preview":""}">${x.e}</div><h3>${esc(x.n)}</h3>${boost?`<p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p>`:`<p class="badge-boost">Special effect · no coin payout bonus</p>`}${x.id==="clover"?`<p class="badge-boost ela-lucky-badge-note">🍀 +5% rare-reward chest luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="elachampion"?`<p class="badge-boost ela-lucky-badge-note">📜 +45% ELA Token luck only ${own?"· active":"· when owned"}</p>`:""}${x.id==="pitybreaker"?`<p class="badge-boost ela-lucky-badge-note">🛡️ −30% ELA Token hard pity ${own?"· active":"· when owned"}</p>`:""}${x.id==="elalegend"?`<p class="badge-boost ela-lucky-badge-note">🌟 +30% rare-reward luck · −35% pity for all four rare rewards ${own?"· active":"· when owned"}</p>`:""}<div class="row">${own?equipButton:x.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 0.49%</span>`:pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">${on?"Owned · Equipped":"Owned"}</p>`:""}</div>`}).join("")}</div>`;
+    return `<div class="scard"><div class="npv big ${x.eventOnly?"ela-badge-preview":""}">${x.e}</div><h3>${esc(x.n)}</h3>${boost?`<p class="badge-boost">+${boost} 🪙 per payout ${own?"· included in your stack":"· after purchase"}</p>`:`<p class="badge-boost">Special effect · no coin payout bonus</p>`}${x.id==="clover"?`<p class="badge-boost ela-lucky-badge-note">🍀 +5% rare-reward chest luck ${own?"· active":"· when owned"}</p>`:""}${x.id==="elachampion"?`<p class="badge-boost ela-lucky-badge-note">📜 +45% ELA Token luck only ${own?"· active":"· when owned"}</p>`:""}${x.id==="pitybreaker"?`<p class="badge-boost ela-lucky-badge-note">🛡️ −30% ELA Token hard pity ${own?"· active":"· when owned"}</p>`:""}${x.id==="elalegend"?`<p class="badge-boost ela-lucky-badge-note">🌟 +30% rare-reward luck · −35% pity for all four rare rewards ${own?"· active":"· when owned"}</p>`:""}<div class="row">${own?equipButton:x.bundleOnly?`<span class="ela-event-only">🔒 ${esc(x.bundleName||"Chess Bundle")} exclusive</span>`:x.eventOnly?`<span class="ela-event-only">🎁 ELA Chest reward · 0.49%</span>`:pbtn("bbuy",x.id,x.p,b)}</div>${own?`<p class="owned">${on?"Owned · Equipped":"Owned"}</p>`:""}</div>`}).join("")}</div>`;
 }
 const PLby=id=>PLATES.find(x=>x.id===id);
 const platePv=(u,x)=>`<div class="platepv plate plate-${x.id}">${avatar(Object.assign({},u,{coinRing:false})).outerHTML}<b>${esc(nameOf(u))}</b></div>`;
 function plateCards(u,b){const o=u.own||{};return `<p class="muted">Name plates put a colorful card behind your name on the <b>People page, Friends and your profile</b>, like Discord.</p>${u.plate&&o["p_"+u.plate]?`<p><button class="gray" data-pnone="1">Remove my name plate</button></p>`:""}<div class="shopgrid">${PLATES.map(x=>{const own=o["p_"+x.id],on=u.plate===x.id&&own;
-  return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):x.eventOnly?`<span class="ela-event-only">🎁 ELA Token exclusive</span>`:pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
+  return `<div class="scard">${platePv(u,x)}<h3>${esc(x.n)}</h3><div class="row">${own?(on?`<button disabled>✅ Equipped</button>`:`<button data-puse="${x.id}">Equip</button>`):x.bundleOnly?`<span class="ela-event-only">🔒 ${esc(x.bundleName||"Chess Bundle")} exclusive</span>`:x.eventOnly?`<span class="ela-event-only">🎁 ELA Token exclusive</span>`:pbtn("pbuy",x.id,x.p,b)}</div>${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div>`}
 /* ---------- ELA TOKEN EVENT: 45 days, chest rewards, cosmetics, and one-week shop pass ---------- */
 const ELA_START=Date.parse("2026-12-12T00:00:00-05:00");
 const ELA_END=ELA_START+45*24*60*60*1000;
@@ -7510,12 +7667,17 @@ document.head.appendChild(elaStyle);
 
 let shopCardObserver=null;
 function drawShop(){const box=$("shop"),u=me();if(!u||db.current===GUEST){if(box){box.innerHTML="";box.classList.add("hidden");}return;}if(elaCleanupFreeWeek(u)){save();syncOpts();applyTheme()}if(elaHasToken(u)){u.elaTokenCount=1;if(!u.own||!u.own["n_elatoken"]||!u.own["p_elatoken"]||!u.own["elatoken"]){elaGrantTokenCosmetic(u,false);if(!u.nameFx)u.nameFx="elatoken";save()}}box.classList.remove("hidden");const b=bal(u),cur=u.theme||db.theme||"scholar",o=u.own||{};
+  if(o["bundle_chess"]){let migrated=false;bundleContents(bundleBy("chess")).forEach(item=>{const key=bundleOwnKey(item.key,item.id);if(!o[key]){o[key]=1;migrated=true;}});if(migrated){u.own=o;save();}}
+  // The Chessboard Crown was accidentally purchasable for zero coins in an earlier build.
+  // Keep it only for accounts that actually own the Chess Bundle.
+  if(!o["bundle_chess"]&&o["f_chessboard"]){delete o["f_chessboard"];if(u.frame==="chessboard")u.frame="";u.own=o;save();}
   const cnt=(arr,pre)=>arr.filter(x=>o[pre+x.id]).length;
-  const TABS=[["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["profileframes","✨","Profile Frames",cnt(PROFILE_FRAMES,"pf_"),PROFILE_FRAMES.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
+  const TABS=[["bundles","🎁","Bundles",SHOP_BUNDLES.filter(x=>o["bundle_"+x.id]).length,SHOP_BUNDLES.length],["themes","🎨","Themes",SHOP.filter(t=>owns(u,t.id)).length,SHOP.length],["frames","🖼","Frames",cnt(FR,"f_"),FR.length],["profileframes","✨","Profile Frames",cnt(PROFILE_FRAMES,"pf_"),PROFILE_FRAMES.length],["names","✨","Name Effects",cnt(NFX,"n_"),NFX.length],["badges","🏅","Badges",cnt(BADGES,"b_"),BADGES.length],["plates","🪪","Name Plates",cnt(PLATES,"p_"),PLATES.length]];
   let body="";
-  if(shopTab==="themes")body=`<div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
+  if(shopTab==="bundles")body=bundleCards(u,b);
+  else if(shopTab==="themes")body=`<div class="shopgrid">${SHOP.map(t=>{const own=owns(u,t.id),on=cur===t.id;
    return `<div class="scard">${swatch(t)}<h3>${t.e} ${esc(t.n)}</h3><p class="muted">${esc(t.d)}</p>
-   <div class="row">${own?(on?`<button disabled>✅ In use</button>`:`<button data-use="${t.id}">Use theme</button>`):t.eventOnly?`<span class="ela-event-only">🔒 Token-exclusive · unlock permanently by finding the ELA Token</span><button class="gray" data-try="${t.id}">👀 Try theme</button>`:
+   <div class="row">${own?(on?`<button disabled>✅ In use</button>`:`<button data-use="${t.id}">Use theme</button>`):t.eventOnly?`<span class="ela-event-only">🔒 Token-exclusive · unlock permanently by finding the ELA Token</span><button class="gray" data-try="${t.id}">👀 Try theme</button>`:t.bundleOnly?`<span class="ela-event-only">🔒 ${esc(t.bundleName||"Chess Bundle")} exclusive</span><button class="gray" data-try="${t.id}">👀 Try theme</button>`:
      `<button data-buy="${t.id}" ${b>=t.p?"":"disabled"}>${b>=t.p?"Buy":"Need "+(t.p-b)+" more"} · ${t.p} 🪙</button><button class="gray" data-try="${t.id}">👀 Try</button>`}</div>
    ${own?`<p class="owned">Owned</p>`:""}</div>`}).join("")}</div><p class="muted" style="margin-top:16px">Bought themes also show up in the theme menu and in Settings.</p>`;
   else if(shopTab==="frames")body=framesHTML(u,b);
@@ -7562,23 +7724,39 @@ $("shop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
   if(b.dataset.elaOpenOdds!==undefined){shopTab="ela";drawShop();box.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(b.dataset.elaBack!==undefined){shopTab="themes";drawShop();return}
   if(b.dataset.stab){shopTab=b.dataset.stab;drawShop();return}
-  if(b.dataset.pcardbuy){const x=PROFILE_FRAMES.find(x=>x.id===b.dataset.pcardbuy);if(!x||profileFrameOwned(u,x.id)||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" profile frame for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["pf_"+x.id]=1;u.profileFrame=x.id;save()});say("✨ You bought "+x.n+"! It will appear on your full profile.");return}
+  if(b.dataset.bundleBuy){
+    const pack=bundleBy(b.dataset.bundleBuy);if(!pack||u.own?.["bundle_"+pack.id]||bundleContents(pack).every(item=>u.own?.[bundleOwnKey(item.key,item.id)])||bal(u)<pack.p)return;
+    if(!confirm("Buy the "+pack.n+" for "+pack.p.toLocaleString()+" coins? It includes "+bundleContents(pack).length+" cosmetics."))return;
+    keep(()=>{
+      u.sp=(u.sp||0)+pack.p;u.own=u.own||{};u.own["bundle_"+pack.id]=1;
+      Object.entries(pack.items).forEach(([category,ids])=>ids.forEach(id=>{u.own[bundleOwnKey(category,id)]=1}));
+      if(pack.items.themes?.[0]){u.theme=pack.items.themes[0];db.theme=u.theme;}
+      if(pack.items.frames?.[0])u.frame=pack.items.frames[0];
+      if(pack.items.profileFrames?.[0])u.profileFrame=pack.items.profileFrames[0];
+      if(pack.items.names?.[0])u.nameFx=pack.items.names[0];
+      if(pack.items.plates?.[0])u.plate=pack.items.plates[0];
+      if(pack.items.badges?.[0]){const equipped=equippedBadgeIds(u);if(equipped.length<3&&!equipped.includes(pack.items.badges[0]))equipped.push(pack.items.badges[0]);setEquippedBadgeIds(u,equipped);}
+      save();applyTheme();
+    });
+    say("🎁 "+pack.n+" unlocked! All "+bundleContents(pack).length+" cosmetics were added to your inventory.");return;
+  }
+  if(b.dataset.pcardbuy){const x=PROFILE_FRAMES.find(x=>x.id===b.dataset.pcardbuy);if(!x||x.bundleOnly||profileFrameOwned(u,x.id)||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" profile frame for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["pf_"+x.id]=1;u.profileFrame=x.id;save()});say("✨ You bought "+x.n+"! It will appear on your full profile.");return}
   if(b.dataset.pcarduse){const x=PROFILE_FRAMES.find(x=>x.id===b.dataset.pcarduse);if(x&&profileFrameOwned(u,x.id))keep(()=>{u.profileFrame=x.id;save()});return}
   if(b.dataset.pcardnone){keep(()=>{u.profileFrame="";save()});return}
-  if(b.dataset.nbuy){const x=NFXby(b.dataset.nbuy);if(!x||(u.own&&u.own["n_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name effect for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["n_"+x.id]=1;u.nameFx=x.id;save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.nbuy){const x=NFXby(b.dataset.nbuy);if(!x||x.bundleOnly||(u.own&&u.own["n_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name effect for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["n_"+x.id]=1;u.nameFx=x.id;save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.nuse){const x=NFXby(b.dataset.nuse);if(x&&u.own&&u.own["n_"+x.id])keep(()=>{u.nameFx=x.id;save()});return}
-  if(b.dataset.pbuy){const x=PLby(b.dataset.pbuy);if(!x||(u.own&&u.own["p_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name plate for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["p_"+x.id]=1;u.plate=x.id;save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.pbuy){const x=PLby(b.dataset.pbuy);if(!x||x.bundleOnly||(u.own&&u.own["p_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" name plate for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["p_"+x.id]=1;u.plate=x.id;save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.puse){const x=PLby(b.dataset.puse);if(x&&u.own&&u.own["p_"+x.id])keep(()=>{u.plate=x.id;save()});return}
   if(b.dataset.pnone){keep(()=>{u.plate="";save()});return}
   if(b.dataset.nnone){keep(()=>{u.nameFx="";save()});return}
-  if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;const equipped=equippedBadgeIds(u);if(equipped.length<3)equipped.push(x.id);setEquippedBadgeIds(u,equipped);save()});say("🎉 You bought "+x.n+"!");return}
+  if(b.dataset.bbuy){const x=BDby(b.dataset.bbuy);if(!x||x.bundleOnly||(u.own&&u.own["b_"+x.id])||bal(u)<x.p)return;if(!confirm("Buy the "+x.n+" badge for "+x.p+" coins?"))return;keep(()=>{u.sp=(u.sp||0)+x.p;u.own=u.own||{};u.own["b_"+x.id]=1;const equipped=equippedBadgeIds(u);if(equipped.length<3)equipped.push(x.id);setEquippedBadgeIds(u,equipped);save()});say("🎉 You bought "+x.n+"!");return}
   if(b.dataset.buse){const x=BDby(b.dataset.buse);if(x&&u.own&&u.own["b_"+x.id]){if(!equippedBadgeIds(u).includes(x.id)&&equippedBadgeIds(u).length>=3)return say("You can equip up to 3 badges. Unequip one first.");keep(()=>{toggleEquippedBadge(u,x.id);save()});say(equippedBadgeIds(u).includes(x.id)?"Badge equipped":"Badge unequipped")}return}
   if(b.dataset.bnone){keep(()=>{setEquippedBadgeIds(u,[]);save()});return}
-  if(b.dataset.buy){const t=by(b.dataset.buy);if(!t||t.eventOnly||owns(u,t.id)||bal(u)<t.p)return;
+  if(b.dataset.buy){const t=by(b.dataset.buy);if(!t||t.eventOnly||t.bundleOnly||owns(u,t.id)||bal(u)<t.p)return;
     if(!confirm("Buy "+t.n+" for "+t.p+" tokens?"))return;
     u.sp=(u.sp||0)+t.p;u.own=u.own||{};u.own[t.id]=1;setTheme(t.id);chip();drawShop();syncShopAccountChange();say("🎉 You bought "+t.n+"!")}
   else if(b.dataset.use){if(owns(u,b.dataset.use)){setTheme(b.dataset.use);chip();drawShop()}}
-  else if(b.dataset.fbuy){const f=fby(b.dataset.fbuy);if(!f||fOwn(u,f.id)||bal(u)<f.p)return;if(!confirm("Buy the "+f.n+" frame for "+f.p+" tokens?"))return;
+  else if(b.dataset.fbuy){const f=fby(b.dataset.fbuy);if(!f||f.bundleOnly||fOwn(u,f.id)||bal(u)<f.p)return;if(!confirm("Buy the "+f.n+" frame for "+f.p+" tokens?"))return;
     const y=window.scrollY;u.sp=(u.sp||0)+f.p;u.own=u.own||{};u.own["f_"+f.id]=1;u.frame=f.id;save();chip();drawShop();scrollTo(0,y);syncShopAccountChange();say("🎉 You bought the "+f.n+" frame!")}
   else if(b.dataset.fuse){if(fOwn(u,b.dataset.fuse)){const y=window.scrollY;u.frame=b.dataset.fuse;save();drawShop();scrollTo(0,y);say("Frame equipped")}}
   else if(b.dataset.fnone){const y=window.scrollY;u.frame="";save();drawShop();scrollTo(0,y)}
@@ -8404,6 +8582,7 @@ img,iframe,video,canvas,svg{max-width:100%}
 
 
 <style id="expanded-shop-catalog-polish">
+.chess-bundle-art{width:76px;height:76px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);border:2px solid #d4af37;border-radius:9px;overflow:hidden;box-shadow:0 5px 15px #0008,0 0 0 2px #18251c}.chess-bundle-art span{display:grid;place-items:center;font-family:"DejaVu Sans",serif;font-size:17px;line-height:1;color:#f8efd7;text-shadow:0 1px 2px #000}.chess-bundle-art span:nth-child(8n+1),.chess-bundle-art span:nth-child(8n+3),.chess-bundle-art span:nth-child(8n+6),.chess-bundle-art span:nth-child(8n+8){background:#1b2a20}.chess-bundle-art span:nth-child(8n+2),.chess-bundle-art span:nth-child(8n+4),.chess-bundle-art span:nth-child(8n+5),.chess-bundle-art span:nth-child(8n+7){background:#d8c89b;color:#172019;text-shadow:none}.nfx-checkmate{filter:drop-shadow(0 1px 4px #d4af3755);font-weight:900!important}
 .shop-catalog-note{margin:10px 0 12px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:var(--tile);color:var(--muted);font-size:13px;font-weight:700}
 @media(max-width:560px){.shopgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px}.scard{min-width:0}.shophead p{min-width:0}}
 </style>
@@ -8465,6 +8644,8 @@ img,iframe,video,canvas,svg{max-width:100%}
 #profileView.pframe-electriclime::after,.pframe-sample.pframe-electriclime::after{border:4px solid #a3e635;box-shadow:inset 0 0 0 3px #3f621288,0 0 24px #a3e63599;animation:pframeToxic 1.7s ease-in-out infinite}
 #profileView.pframe-starlitrose::after,.pframe-sample.pframe-starlitrose::after{border:5px double #f0abfc;box-shadow:inset 0 0 0 3px #83184388,0 0 0 2px #c4b5fd,0 0 24px #f0abfc99;animation:pframeSakura 4s ease-in-out infinite}
 #profileView.pframe-monochrome::after,.pframe-sample.pframe-monochrome::after{border:5px double #e5e7eb;outline:2px solid #475569;outline-offset:-10px;box-shadow:inset 0 0 0 3px #11182799,0 0 18px #94a3b877}
+#profileView.pframe-grandmaster::after,.pframe-sample.pframe-grandmaster::after{border:6px solid #d4af37;outline:3px dashed #18251c;outline-offset:-11px;box-shadow:inset 0 0 0 3px #f4eedc,0 0 0 2px #785a24,0 0 26px #d4af3777;animation:pframeGrandmaster 3.4s ease-in-out infinite}
+@keyframes pframeGrandmaster{50%{border-color:#f4d77c;box-shadow:inset 0 0 0 3px #f4eedc,0 0 0 3px #18251c,0 0 32px #d4af37aa}}
 @keyframes pframeToxic{50%{box-shadow:inset 0 0 0 3px #365314bb,0 0 32px #a3e635dd}}
 @keyframes pframeSolar{50%{border-color:#fff7ae;box-shadow:inset 0 0 0 4px #713f12aa,0 0 0 4px #f97316,0 0 38px #facc15cc}}
 @keyframes pframePrism{50%{border-color:#22d3ee;box-shadow:inset 0 0 0 3px #ec4899aa,0 0 0 2px #a78bfa,0 0 34px #22d3eecc}}
