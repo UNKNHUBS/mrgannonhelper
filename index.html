@@ -1524,6 +1524,71 @@ body.out .topnav-wrap{display:none!important}
 #readingReader .pdf-highlight-rect{box-sizing:border-box;clip-path:none!important}
 </style>
 
+
+<style id="announcements-area-styles">
+.announcement-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--button) 22%,transparent),transparent 42%),linear-gradient(135deg,color-mix(in srgb,var(--button) 8%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--button) 28%,var(--border))}
+.announcement-hero h2{margin:0 0 6px;font-size:clamp(25px,3vw,34px)}
+.announcement-hero p:last-child{margin-bottom:0}
+.announcement-post{position:relative;border:1px solid color-mix(in srgb,var(--button) 30%,var(--border));border-left:5px solid var(--button);}
+.announcement-post h3{margin:12px 0 8px;font-size:clamp(19px,2vw,23px)}
+.announcement-post p{margin:0;color:var(--text);line-height:1.65}
+.announcement-list{margin:12px 0 0;padding-left:22px;display:grid;gap:14px;line-height:1.65}
+.announcement-list>li{padding-left:3px}
+.announcement-list>li>p{margin:5px 0 0}
+.announcement-list>li>p+p{margin-top:7px}
+.announcement-post-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.announcement-chip,.announcement-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;letter-spacing:.02em}
+.announcement-chip{background:var(--tile);border:1px solid var(--border);color:var(--text)}
+.announcement-status{background:color-mix(in srgb,#16a34a 13%,var(--panel));border:1px solid color-mix(in srgb,#16a34a 35%,var(--border));color:color-mix(in srgb,#15803d 80%,var(--text))}
+.announcement-date{font-size:12px;color:var(--muted);font-weight:600}
+.announcement-home{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.announcement-home-main{min-width:0;flex:1}
+.announcement-home h3{margin:4px 0;font-size:17px}
+.announcement-home p{margin:0;color:var(--muted);font-size:14px}
+.announcement-home .announcement-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;background:var(--tile);font-size:22px}
+.announcement-home .announcement-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.announcement-nav{position:relative}
+.announcement-nav::after{content:"NEW";display:inline-block;margin-left:6px;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,#16a34a 16%,var(--panel));color:color-mix(in srgb,#15803d 85%,var(--text));font-size:9px;font-weight:900;vertical-align:middle}
+@media(max-width:640px){.announcement-home{align-items:flex-start;flex-wrap:wrap}.announcement-home .announcement-actions{width:100%;padding-left:56px}.announcement-home .announcement-actions button{width:100%}.announcement-post-head{align-items:flex-start}}
+</style>
+
+
+<style id="notification-reminder-styles">
+body.out #notificationBell{display:none!important}
+.notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:8px 11px;font-size:18px;line-height:1}
+.notification-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:#dc2626;color:#fff;border:2px solid var(--header);font:800 10px/1 var(--font)}
+.notification-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--button) 22%,transparent),transparent 42%),linear-gradient(135deg,color-mix(in srgb,var(--button) 8%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--button) 28%,var(--border))}
+.notification-hero h2{margin:0 0 6px}.notification-hero p:last-child{margin:0;color:var(--muted)}
+.notification-hero-count{width:76px;height:76px;flex:0 0 76px;border-radius:22px;background:var(--tile);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.notification-hero-count strong{font:700 27px var(--head);color:var(--heading)}.notification-hero-count span{font-size:11px;color:var(--muted);font-weight:700}
+.reminder-create-panel h3,.reminder-list-panel h3,.notification-list-panel h3,.browser-notification-panel h3{margin:0 0 5px;font-size:19px}
+.reminder-create-panel>p,.notification-section-head p,.browser-notification-panel p{margin:0 0 14px;font-size:13px}
+.reminder-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.reminder-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--text);min-width:0}
+.reminder-field input,.reminder-field select,.reminder-field textarea{width:100%;min-width:0;margin:0}
+.reminder-field-full{grid-column:1/-1}.reminder-form-actions{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.reminder-form-actions button{margin:0}.reminder-form-actions span{font-size:12px}
+.notification-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.notification-section-head p{margin:0}.notification-count-pill{border:1px solid var(--border);background:var(--tile);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.reminder-list,.notification-list{display:grid;gap:9px}.reminder-card,.notification-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--tile);min-width:0}
+.reminder-card-main,.notification-card-main{min-width:0;flex:1}.reminder-card h4,.notification-card h4{margin:0 0 4px;font-size:15px;color:var(--heading)}
+.reminder-card p,.notification-card p{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.reminder-card .reminder-when{color:var(--button);font-weight:800;margin-bottom:4px}
+.reminder-card-actions,.notification-card-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}.reminder-card-actions button,.notification-card-actions button{margin:0;padding:6px 9px;min-height:32px;font-size:11px}
+.reminder-repeat-tag{display:inline-flex;margin-top:7px;padding:3px 8px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:800;color:var(--muted)}
+.reminder-completed-details{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}.reminder-completed-details summary{color:var(--muted)}
+.notification-card.unread{border-color:color-mix(in srgb,var(--button) 55%,var(--border));background:color-mix(in srgb,var(--button) 7%,var(--tile))}.notification-card.unread h4:before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:var(--button)}
+.notification-card time{display:block;margin-top:5px;font-size:11px;color:var(--muted)}
+.notification-empty{padding:22px 14px;text-align:center;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13px}
+.notification-actions{display:flex;gap:6px;flex-wrap:wrap}.notification-actions button{margin:0;padding:6px 9px;min-height:34px;font-size:11px}
+.browser-notification-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.browser-notification-panel p{max-width:540px}.browser-notification-panel button{margin:0}.browser-notification-status{font-size:12px!important;font-weight:700;color:var(--button)!important;margin:8px 0 0!important}
+#inSiteReminderToast{position:fixed;z-index:2147482000;top:18px;right:18px;width:min(390px,calc(100vw - 36px));padding:15px 16px;border:1px solid color-mix(in srgb,var(--button) 50%,var(--border));border-left:5px solid var(--button);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 18px 55px rgba(0,0,0,.24);animation:reminderToastIn .22s ease-out}
+#inSiteReminderToast[hidden]{display:none}#inSiteReminderToast .toast-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--button)}
+#inSiteReminderToast strong{display:block;color:var(--heading);font-size:15px;margin-bottom:3px}#inSiteReminderToast p{margin:0;font-size:12px;color:var(--muted)}#inSiteReminderToast .toast-buttons{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}#inSiteReminderToast button{margin:0;padding:5px 9px;min-height:31px;font-size:11px}
+@keyframes reminderToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px){.reminder-form{grid-template-columns:1fr 1fr}.notification-hero{align-items:flex-start;padding:22px}.notification-hero-count{width:62px;height:62px;flex-basis:62px}.reminder-card,.notification-card{flex-direction:column}.reminder-card-actions,.notification-card-actions{width:100%;justify-content:flex-start}.browser-notification-panel button{width:100%}}
+@media(max-width:420px){.reminder-form{grid-template-columns:1fr}.reminder-field-full{grid-column:auto}.notification-actions{width:100%}.notification-actions button{flex:1}}
+</style>
+
 </head>
 <body>
 <script>
@@ -1536,6 +1601,9 @@ body.out .topnav-wrap{display:none!important}
   const nativeSetTimeout=window.setTimeout.bind(window);
   const nativeClearTimeout=window.clearTimeout.bind(window);
   const nativeFetch=window.fetch.bind(window);
+  /* Lightweight reminder checks are intentionally exempt from study-timer pausing. */
+  window.__sitePowerNativeSetInterval=nativeSetInterval;
+  window.__sitePowerNativeClearInterval=nativeClearInterval;
   const intervals=new Map();
   const requests=new Set();
   let nextId=1;
@@ -1653,6 +1721,7 @@ body.out .topnav-wrap{display:none!important}
   <div class="topnav-wrap" aria-label="Main navigation controls">
   <button class="nav-scroll-btn" type="button" data-nav-scroll="-1" aria-label="Scroll navigation left" title="Scroll left">‹</button>
   <nav class="topnav" aria-label="Main navigation">
+  <button class="text-link announcement-nav" data-go="announcements">📢 Announcements</button>
   <button class="text-link" data-go="reading">📚 Read</button>
   <button class="text-link signedin" id="achievementLink" data-go="achievements" aria-label="Achievement Collection"><span class="nav-icon" aria-hidden="true">🏅</span><span class="nav-label">Achievement Collection</span></button>
   <button class="text-link signedin noguest" data-go="board">🏆 Leaderboard</button>
@@ -1667,6 +1736,7 @@ body.out .topnav-wrap{display:none!important}
   </nav>
   <button class="nav-scroll-btn" type="button" data-nav-scroll="1" aria-label="Scroll navigation right" title="Scroll right">›</button>
   </div>
+  <button class="gray notification-bell" id="notificationBell" type="button" aria-label="Open notifications" title="Notifications">🔔<span id="notificationBellCount" class="notification-badge" hidden>0</span></button>
   <button class="gray" id="muteButton" aria-label="Sound on or off">🔊</button>
   <select id="themeSelect" aria-label="Theme">
     <option value="scholar">🎓 Scholar</option><option value="chalkboard">🖤 Chalkboard</option><option value="forest">🌲 Forest</option><option value="cream">📜 Cream</option>
@@ -1730,8 +1800,12 @@ body.out .topnav-wrap{display:none!important}
   <p class="muted" id="saveWarning"></p>
 </section>
 
-<section id="home" class="hidden">
-  <div id="resumeBox"></div>
+<section id="home" class="hidden">   <div id="resumeBox"></div>
+  <div class="panel announcement-home" aria-label="Latest announcement">
+    <div class="announcement-icon" aria-hidden="true">📢</div>
+    <div class="announcement-home-main"><p class="eyebrow">LATEST ANNOUNCEMENT · <time datetime="2026-12-30">DECEMBER 30, 2026</time></p><h3>🐦 Mockingbird Quiz for Section 211 — Coming Soon!</h3><p>A new To Kill a Mockingbird quiz for Section 211 is on the way. Check Announcements for updates.</p></div>
+    <div class="announcement-actions"><button class="gray" data-go="announcements">View announcement →</button></div>
+  </div>
   <div class="panel"><h2 id="welcome">Welcome!</h2>
     <p>Each square is one skill. Answer it right on the first try, without hints, to level it up.</p>
     <div class="legend"><span><b class="skill"></b>Not started</span><span><b class="skill l1"></b>Attempted</span><span><b class="skill l2"></b>Familiar</span><span><b class="skill l3"></b>Proficient</span><span><b class="skill l4"></b>Mastered</span></div>
@@ -1759,6 +1833,80 @@ body.out .topnav-wrap{display:none!important}
     <div class="tile-grid"><button class="tile" data-go="cards"><h3>Flashcards</h3><p>All 24 words</p></button><button class="tile" data-start="vocab"><h3>Vocabulary Quiz</h3><p>24 questions</p></button><button class="tile" data-start="fill"><h3>Drop the Word</h3><p>10 sentences</p></button></div></div>
 </section>
 
+
+<section id="announcements" class="hidden">
+  <div class="announcement-hero panel">
+    <p class="eyebrow">CLASS UPDATES</p>
+    <h2>📢 Announcements</h2>
+    <p>Important updates and upcoming activities for Mr. Gannon's Test Helper.</p>
+  </div>
+  <article class="announcement-post panel">
+    <div class="announcement-post-head">
+      <div><span class="announcement-chip">SECTION 211</span> <span class="announcement-status">COMING SOON</span></div>
+      <time class="announcement-date" datetime="2026-12-30">Posted December 30, 2026</time>
+    </div>
+    <h3>🐦 Mockingbird Quiz for 211 — Coming Soon!</h3>
+    <p>A new <em>To Kill a Mockingbird</em> quiz for Section 211 is coming soon. Check back here for the quiz and more details when it is ready.</p>
+  </article>
+  <article class="announcement-post panel">
+    <div class="announcement-post-head">
+      <div><span class="announcement-chip">ALL STUDENTS</span> <span class="announcement-status">CLASS UPDATE</span></div>
+      <time class="announcement-date" datetime="2026-12-30">Posted December 30, 2026</time>
+    </div>
+    <h3>📚 Class Reminders (January 3–8)</h3>
+    <p><strong>Students,</strong></p>
+    <p>For January 3–8, please review the following reminders:</p>
+    <ol class="announcement-list">
+      <li>
+        <strong>Outside Pleasure Reading</strong>
+        <p>This is Week 3 of the new reading sheet. Be sure to read at least 50 pages each week. The sheet will be collected January 6/7.</p>
+      </li>
+      <li>
+        <strong>Literature Circles — <em>To Kill a Mockingbird</em></strong>
+        <p>Please read Chapters 4–6 by Tuesday, December 22, and answer the individual comprehension questions in your folder. You can reread or read ahead using the book in the site's <strong>Read</strong> section.</p>
+        <p>Comprehension question packets will be collected shortly after Winter Break. Completed packets may also be turned in early, during advisory on Tuesday.</p>
+        <p>There will most likely be a quiz on Chapters 1–10 during the week of January 11.</p>
+      </li>
+      <li>
+        <strong><em>Things Fall Apart</em></strong>
+        <p>We will continue reading chapters from the novel this week. Please stay focused in class. If you are absent or need to catch up, use the book in the site's <strong>Read</strong> section.</p>
+        <p>You will also continue working on the new comprehension sheet in class. Pay careful attention as we read because this is a graded worksheet.</p>
+      </li>
+    </ol>
+  </article>
+</section>
+
+<section id="notifications" class="hidden">
+  <div class="notification-hero panel">
+    <div><p class="eyebrow">YOUR PERSONAL REMINDERS</p><h2>🔔 Notifications &amp; Reminders</h2><p>Create reminders for assignments, reading, quizzes, and anything else you need to remember.</p></div>
+    <div class="notification-hero-count"><strong id="notificationUnreadTotal">0</strong><span>unread</span></div>
+  </div>
+  <div class="panel reminder-create-panel">
+    <h3>＋ Create a reminder</h3>
+    <p class="muted">Choose when it should notify you. The time uses your device's local time.</p>
+    <form id="reminderForm" class="reminder-form">
+      <label class="reminder-field reminder-field-full">Reminder title<input id="reminderTitle" maxlength="90" required placeholder="Example: Finish Mockingbird chapters 4–6"></label>
+      <label class="reminder-field">Date<input id="reminderDate" type="date" required></label>
+      <label class="reminder-field">Time<input id="reminderTime" type="time" required></label>
+      <label class="reminder-field">Repeat<select id="reminderRepeat"><option value="once">Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option></select></label>
+      <label class="reminder-field reminder-field-full">Details (optional)<textarea id="reminderDetails" rows="2" maxlength="350" placeholder="Add a little more information..."></textarea></label>
+      <div class="reminder-form-actions"><button type="submit">＋ Save reminder</button><span id="reminderFormMessage" class="muted" role="status"></span></div>
+    </form>
+  </div>
+  <div class="panel reminder-list-panel">
+    <div class="notification-section-head"><div><h3>⏰ Upcoming reminders</h3><p class="muted">Reminders stay saved with your site data on this device.</p></div><span id="reminderUpcomingCount" class="notification-count-pill">0 scheduled</span></div>
+    <div id="reminderUpcomingList" class="reminder-list"></div>
+    <details class="reminder-completed-details"><summary>Completed reminders</summary><div id="reminderCompletedList" class="reminder-list"></div></details>
+  </div>
+  <div class="panel notification-list-panel">
+    <div class="notification-section-head"><div><h3>📬 Notification center</h3><p class="muted">When a reminder is due, it appears here and a pop-up appears inside the site.</p></div><div class="notification-actions"><button type="button" class="gray" id="notificationReadAll">Mark all read</button><button type="button" class="gray" id="notificationClearRead">Clear read</button></div></div>
+    <div id="notificationList" class="notification-list"></div>
+  </div>
+  <div class="panel browser-notification-panel">
+    <div><h3>🖥️ Browser alerts</h3><p class="muted">Allow browser notifications to get an alert when this tab is in the background. Keep the site open for reminders to trigger; closing the site stops its reminder checks.</p><p id="browserNotificationStatus" class="browser-notification-status" role="status"></p></div>
+    <button type="button" id="enableBrowserNotifications">Enable browser alerts</button>
+  </div>
+</section>
 
 <section id="mockingbird" class="hidden">
   <div class="mb-hero panel">
@@ -2489,10 +2637,10 @@ function drawAchievements(){
 $("achievements").addEventListener("click",e=>{const b=e.target.closest("[data-ach-filter]");if(!b)return;achievementFilter=b.dataset.achFilter;drawAchievements()});
 
 /* ---------- NAVIGATION ---------- */
-const PAGES=["login","home","mockingbird","tkamrecaps","tkamcharacters","tkamquiz","tkamtimeline","tkamthemes","tkamtest","preview","progress","mistakes","achievements","reviews","profile","admin","cards","notes","round","board","credits","settings","poem","riddle","shop"];
+const PAGES=["login","home","announcements","mockingbird","tkamrecaps","tkamcharacters","tkamquiz","tkamtimeline","tkamthemes","tkamtest","preview","progress","mistakes","achievements","reviews","profile","admin","cards","notes","round","board","credits","settings","poem","riddle","shop"];
 let timer=null;
 function show(page){
-  if(!me()&&page!=="reviews")page="login";
+  if(!me()&&page!=="reviews"&&page!=="announcements")page="login";
   if(page==="admin"&&!isAdmin()&&!isTeacher())page="home";
   if(page!=="round"){clearInterval(timer);round=null;}
   PAGES.forEach(p=>$(p).classList.toggle("hidden",p!==page));
@@ -9250,5 +9398,149 @@ body { padding-top:var(--tbh,64px) !important; }
   #profileEdit .pcard2 label { overflow-wrap:anywhere; }
 }
 </style>
+
+<script id="notifications-and-reminders-system">
+(()=>{
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const root=$("notifications"),bell=$("notificationBell");
+  if(!root||!bell||typeof me!=="function"||typeof save!=="function"||typeof show!=="function")return;
+  if(Array.isArray(PAGES)&&!PAGES.includes("notifications"))PAGES.push("notifications");
+
+  const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+  const id=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const activeUser=()=>{const u=me();if(!u)return null;if(!Array.isArray(u.reminders))u.reminders=[];if(!Array.isArray(u.notifications))u.notifications=[];return u;};
+  const dateInputValue=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const timeInputValue=d=>`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const formatDate=ms=>{try{return new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(ms));}catch(_){return new Date(ms).toLocaleString();}};
+  const formatCreated=ms=>{try{return new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(ms));}catch(_){return new Date(ms).toLocaleString();}};
+  let pendingToasts=[];
+  let toastTimer=0;
+
+  function updateBell(){
+    const u=activeUser();const unread=u?u.notifications.filter(n=>!n.read).length:0;
+    const badge=$("notificationBellCount");if(badge){badge.textContent=unread>99?"99+":String(unread);badge.hidden=unread===0;}
+    const total=$("notificationUnreadTotal");if(total)total.textContent=String(unread);
+    bell?.setAttribute("aria-label",unread?`Open notifications, ${unread} unread`:"Open notifications");
+  }
+  function setBrowserStatus(){
+    const status=$("browserNotificationStatus"),button=$("enableBrowserNotifications");if(!status||!button)return;
+    if(!("Notification" in window)){status.textContent="Browser alerts are not supported here. In-site notifications will still work while the site is open.";button.disabled=true;button.textContent="Not supported";return;}
+    if(Notification.permission==="granted"){status.textContent="Browser alerts are enabled on this browser.";button.textContent="Browser alerts enabled";button.disabled=true;}
+    else if(Notification.permission==="denied"){status.textContent="Browser alerts are blocked in browser settings. In-site notifications will still work.";button.textContent="Blocked in browser settings";button.disabled=true;}
+    else{status.textContent="Optional: allow browser alerts for reminders when this tab is in the background.";button.textContent="Enable browser alerts";button.disabled=false;}
+  }
+  function addNotification(title,body,reminderId){
+    const u=activeUser();if(!u)return null;
+    const note={id:id(),title:String(title||"Reminder").slice(0,100),body:String(body||"").slice(0,400),createdAt:Date.now(),read:false,reminderId:reminderId||null};
+    u.notifications.unshift(note);u.notifications=u.notifications.slice(0,100);save();updateBell();return note;
+  }
+  function showToast(note){
+    if(!note)return;
+    let el=$("inSiteReminderToast");
+    if(!el){el=document.createElement("div");el.id="inSiteReminderToast";el.hidden=true;el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);}
+    el.innerHTML=`<div class="toast-top"><span>🔔 REMINDER DUE</span><button type="button" class="gray" data-toast-close aria-label="Dismiss reminder notification">✕</button></div><strong>${escapeHTML(note.title)}</strong><p>${escapeHTML(note.body||"Your reminder is due.")}</p><div class="toast-buttons"><button type="button" class="gray" data-toast-open>Open notifications</button></div>`;
+    el.hidden=false;
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>{el.hidden=true;},12000);
+  }
+  function sendBrowserAlert(note){
+    if(!note||!("Notification" in window)||Notification.permission!=="granted")return;
+    try{const n=new Notification("Reminder: "+note.title,{body:note.body||"Your reminder is due.",tag:note.reminderId||note.id});n.onclick=()=>{window.focus();show("notifications");n.close();};}catch(err){console.warn("Browser reminder alert unavailable:",err);}
+  }
+  function deliver(note){
+    if(document.hidden||!document.hasFocus()||window.__sitePowerPaused){sendBrowserAlert(note);pendingToasts.push(note.id);}
+    else showToast(note);
+  }
+  function flushPendingToasts(){
+    if(document.hidden||!document.hasFocus()||!pendingToasts.length)return;
+    const u=activeUser();if(!u){pendingToasts=[];return;}
+    const target=pendingToasts[pendingToasts.length-1];pendingToasts=[];
+    const note=u.notifications.find(n=>n.id===target);if(note&&!note.read)showToast(note);
+  }
+  function nextRepeatAt(timestamp,repeat,now){
+    const d=new Date(timestamp);const amount=repeat==="daily"?1:7;let guard=0;
+    do{d.setDate(d.getDate()+amount);guard++;}while(d.getTime()<=now&&guard<500);
+    return d.getTime();
+  }
+  function checkDueReminders(){
+    const u=activeUser();if(!u)return;const now=Date.now();let changed=false;const due=[];
+    for(const r of u.reminders){
+      if(!r||r.done||!Number.isFinite(Number(r.at))||Number(r.at)>now)continue;
+      const note=addNotification("⏰ "+(r.title||"Reminder"),r.details||"Your reminder is due.",r.id);
+      if(note)due.push(note);
+      if(r.repeat==="daily"||r.repeat==="weekly"){r.at=nextRepeatAt(Number(r.at),r.repeat,now);}else{r.done=true;r.completedAt=now;}
+      changed=true;
+    }
+    if(changed){save();renderCenter();due.forEach(deliver);}
+    updateBell();
+  }
+  function reminderCard(r,completed){
+    const repeatLabel={once:"One time",daily:"Repeats daily",weekly:"Repeats weekly"}[r.repeat]||"One time";
+    return `<article class="reminder-card"><div class="reminder-card-main"><p class="reminder-when">${completed?"Completed":"⏰ "+formatDate(Number(r.at))}</p><h4>${escapeHTML(r.title||"Untitled reminder")}</h4>${r.details?`<p>${escapeHTML(r.details)}</p>`:""}<span class="reminder-repeat-tag">${repeatLabel}</span></div><div class="reminder-card-actions"><button type="button" class="gray" data-reminder-delete="${escapeHTML(r.id)}">Delete</button></div></article>`;
+  }
+  function notificationCard(n){
+    return `<article class="notification-card ${n.read?"":"unread"}"><div class="notification-card-main"><h4>${escapeHTML(n.title||"Notification")}</h4><p>${escapeHTML(n.body||"")}</p><time>${formatCreated(Number(n.createdAt)||Date.now())}</time></div><div class="notification-card-actions">${n.read?"":`<button type="button" class="gray" data-notification-read="${escapeHTML(n.id)}">Mark read</button>`}<button type="button" class="gray" data-notification-delete="${escapeHTML(n.id)}">Delete</button></div></article>`;
+  }
+  function renderCenter(){
+    const u=activeUser();if(!u)return;
+    const upcoming=u.reminders.filter(r=>r&&!r.done).sort((a,b)=>Number(a.at)-Number(b.at));
+    const completed=u.reminders.filter(r=>r&&r.done).sort((a,b)=>Number(b.completedAt||0)-Number(a.completedAt||0)).slice(0,20);
+    const notes=u.notifications.slice().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt));
+    $("reminderUpcomingCount").textContent=`${upcoming.length} scheduled`;
+    $("reminderUpcomingList").innerHTML=upcoming.length?upcoming.map(r=>reminderCard(r,false)).join(""):`<div class="notification-empty">No upcoming reminders yet. Create one above.</div>`;
+    $("reminderCompletedList").innerHTML=completed.length?completed.map(r=>reminderCard(r,true)).join(""):`<div class="notification-empty">No completed reminders yet.</div>`;
+    $("notificationList").innerHTML=notes.length?notes.map(notificationCard).join(""):`<div class="notification-empty">You're all caught up. Reminders will show up here when they are due.</div>`;
+    updateBell();setBrowserStatus();
+  }
+  function setInitialDateTime(){
+    const d=new Date(Date.now()+10*60*1000);d.setSeconds(0,0);
+    if($("reminderDate")){ $("reminderDate").min=dateInputValue(new Date()); if(!$("reminderDate").value)$("reminderDate").value=dateInputValue(d); }
+    if($("reminderTime")&&!$("reminderTime").value)$("reminderTime").value=timeInputValue(d);
+  }
+
+  bell.addEventListener("click",()=>show("notifications"));
+  $("reminderForm").addEventListener("submit",e=>{
+    e.preventDefault();const u=activeUser();if(!u)return;
+    const title=$("reminderTitle").value.trim(),date=$("reminderDate").value,time=$("reminderTime").value,repeat=$("reminderRepeat").value,details=$("reminderDetails").value.trim();
+    const at=new Date(`${date}T${time}:00`).getTime();const message=$("reminderFormMessage");
+    if(!title){message.textContent="Enter a reminder title.";return;}
+    if(!date||!time||!Number.isFinite(at)){message.textContent="Choose a valid date and time.";return;}
+    if(at<=Date.now()){message.textContent="Choose a future date and time.";return;}
+    u.reminders.push({id:id(),title:title.slice(0,90),details:details.slice(0,350),at,repeat:repeat==="daily"||repeat==="weekly"?repeat:"once",done:false,createdAt:Date.now()});
+    save();$("reminderTitle").value="";$("reminderDetails").value="";message.textContent="Reminder saved!";renderCenter();
+    setTimeout(()=>{if(message)message.textContent="";},3500);
+  });
+  root.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.hasAttribute("data-reminder-delete")){const u=activeUser();if(!u)return;const rid=b.getAttribute("data-reminder-delete");u.reminders=u.reminders.filter(r=>r.id!==rid);save();renderCenter();return;}
+    if(b.hasAttribute("data-notification-read")){const u=activeUser();const nid=b.getAttribute("data-notification-read");const n=u?.notifications.find(x=>x.id===nid);if(n)n.read=true;save();renderCenter();return;}
+    if(b.hasAttribute("data-notification-delete")){const u=activeUser();const nid=b.getAttribute("data-notification-delete");if(u)u.notifications=u.notifications.filter(x=>x.id!==nid);save();renderCenter();return;}
+  });
+  $("notificationReadAll").addEventListener("click",()=>{const u=activeUser();if(!u)return;u.notifications.forEach(n=>n.read=true);save();renderCenter();});
+  $("notificationClearRead").addEventListener("click",()=>{const u=activeUser();if(!u)return;u.notifications=u.notifications.filter(n=>!n.read);save();renderCenter();});
+  $("enableBrowserNotifications").addEventListener("click",async()=>{
+    if(!("Notification" in window))return;
+    try{await Notification.requestPermission();}catch(err){console.warn("Notification permission request failed:",err);}
+    setBrowserStatus();
+  });
+  document.body.addEventListener("click",e=>{
+    if(e.target.closest("[data-toast-close]")){const el=$("inSiteReminderToast");if(el)el.hidden=true;return;}
+    if(e.target.closest("[data-toast-open]")){const el=$("inSiteReminderToast");if(el)el.hidden=true;show("notifications");}
+  });
+  const originalShow=show;
+  show=function(page){originalShow(page);if(page==="notifications"){setInitialDateTime();checkDueReminders();renderCenter();}};
+  window.addEventListener("focus",flushPendingToasts);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkDueReminders();flushPendingToasts();}});
+  window.addEventListener("sitepowerresume",()=>{checkDueReminders();flushPendingToasts();});
+  window.addEventListener("storage",()=>{updateBell();});
+
+  updateBell();setInitialDateTime();setBrowserStatus();
+  checkDueReminders();
+  const schedule=window.__sitePowerNativeSetInterval||window.setInterval;
+  schedule(checkDueReminders,10000);
+})();
+</script>
+
 </body>
 </html>
